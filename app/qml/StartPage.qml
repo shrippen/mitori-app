@@ -20,6 +20,8 @@ Kirigami.ScrollablePage {
     // and the style's page ground (Look: Kante or Shinki).
     property Item lookScope: LookScope { target: page }
     background: Rectangle { color: Look.backgroundColor }
+    // Tab and the arrow keys keep the focused tile in view.
+    property LookFocusFollow focusFollow: LookFocusFollow { flickable: page.flickable }
 
     // The mark of the app and the small caps line (the head shows them; the other pages have
     // the way back instead).
@@ -52,7 +54,7 @@ Kirigami.ScrollablePage {
     // A tablet gives its height to the tiles; a phone keeps what they need (0).
     readonly property real tilesHeight: tablet && flickable
         ? flickable.height - topPadding - bottomPadding - head.height - column.spacing : 0
-    // The tiles of one cell.
+    // The tiles of one cell; the last takes the whole row of a phone when it would stand alone there.
     readonly property var smallTiles: [examTile, statsTile, coursesTile, mapTile, glossaryTile, notesTile, lessonsTile]
 
     actions: [

@@ -25,7 +25,7 @@ ShinkiTile {
     property bool shown: true
 
     // The summary has arrived.
-    property bool filled: false
+    property bool filled: true
     // The body takes the tile's free height (a map, the programme tile's stand); else it sits in
     // the middle.
     property bool stretch: false

@@ -266,6 +266,14 @@ TestCase {
                 keyClick(key)
                 verify(tile(next).visualFocus, "style " + style + ": " + next + " in focus")
             }
+            // Down to the last row the page goes along: the tile in focus stands whole in view.
+            for (const next of ["exam", "courses", "glossary"]) {
+                keyClick(Qt.Key_Down)
+                verify(tile(next).visualFocus, "style " + style + ": " + next + " in focus")
+                const top = () => tile(next).mapToItem(start.flickable, 0, 0).y
+                tryVerify(() => top() >= 0 && top() + tile(next).height <= start.flickable.height + 1, 2000,
+                          "style " + style + ": " + next + " in view, from " + top())
+            }
         }
     }
 
