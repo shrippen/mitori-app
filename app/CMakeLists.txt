@@ -128,13 +128,14 @@ qt_add_qml_module(mitori_app
         qml/LookSample.qml
         qml/AppearancePage.qml
         qml/WelcomePage.qml
-        qml/StartTile.qml
         qml/StartRing.qml
         qml/StartDays.qml
         qml/StartMap.qml
         qml/Look/Look.qml
         qml/Look/LookRoles.qml
         qml/Look/LookTile.qml
+        qml/Look/LookBento.qml
+        qml/Look/LookBentoTile.qml
         qml/Look/LookHint.qml
         qml/Look/LookButton.qml
         qml/Look/LookScope.qml

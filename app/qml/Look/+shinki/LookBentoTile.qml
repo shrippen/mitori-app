@@ -1,12 +1,12 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 import Mitori
+import Shinki
 
-// A tile of the start menu (the bento). The kanji stands top left at once, the title (and the hint)
-// at the bottom; what the tile shows once its summary has arrived (StartBoard) lies between them,
-// until then a quiet placeholder. The ground, frame and focus are the look's tile (LookTile).
+// A tile of the start menu with the places of KanteBentoTile on Shinki's tile. The kanji stands top
+// left at once, the title (and the hint) at the bottom; what the tile shows once its summary has
+// arrived (StartBoard) lies between them, until then a quiet placeholder.
 //
 //   ┌───────────────────────────┐
 //   │ kanji               aside │   aside: top right (a figure, the discipline)
@@ -15,11 +15,17 @@ import Mitori
 //   └───────────────────────────┘
 //
 // `titleOnTop`: the big programme tile puts its title with the aside, and its bottom is the body's.
-LookTile {
+ShinkiTile {
     id: tile
 
+    // Its place in the grid (KanteBento).
+    property string key: ""
+    property int columnSpan: 1
+    property int rowSpan: 1
+    property bool shown: true
+
     // The summary has arrived.
-    property bool filled: false
+    property bool filled: true
     // The body takes the tile's free height (a map, the programme tile's stand); else it sits in
     // the middle.
     property bool stretch: false
@@ -30,8 +36,6 @@ LookTile {
     property bool showHint: true
     // A line under the title at the top (the discipline on the programme tile).
     property string subtitle: ""
-    // The height of one cell of the grid, and so of this tile: its rows, with the gaps between.
-    property real cellHeight: 0
     default property alias body: bodyLayout.data
     property alias aside: asideLayout.data
     property alias corner: cornerLayout.data
@@ -40,12 +44,8 @@ LookTile {
     // The spacing between the tile's blocks.
     readonly property real gap: Look.unit(6)
 
-    Layout.fillWidth: true
-    Layout.preferredWidth: 1            // equal columns, whatever the content
-    Layout.minimumWidth: 0
-    Layout.preferredHeight: cellHeight * Layout.rowSpan + Kirigami.Units.largeSpacing * (Layout.rowSpan - 1)
-    Layout.minimumHeight: Layout.preferredHeight
-    Layout.maximumHeight: Layout.preferredHeight
+    visible: shown
+    big: rowSpan > 1
 
     contentItem: ColumnLayout {
         spacing: tile.gap

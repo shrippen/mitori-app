@@ -2,11 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import Kante
 
-// A start-menu tile: kanji, name, one line under it; `big` the wide programme tile. Kante:
-// KanteOptionTile as a launch tile; tiles of one row as high as the highest. Under Shinki +shinki/LookTile.qml (ShinkiTile).
+// A launch tile in a row (the courses page): kanji, name, one line under it. Kante: KanteOptionTile;
+// tiles of one row as high as the highest. Under Shinki +shinki/LookTile.qml (ShinkiTile). The start
+// menu's tiles are LookBentoTile.
 KanteOptionTile {
-    property bool big: false
-
     Layout.fillHeight: true
 
     checkable: false

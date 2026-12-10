@@ -251,6 +251,69 @@ TestCase {
         verify(fastest <= switchBudget, fastest + " ms CPU")
     }
 
+    // The arrow keys go from tile to tile in every style: the grid is Kante's, the tile the look's.
+    function test_start_tiles_by_arrows() {
+        window.width = 420
+        window.height = 800
+        for (const style of [Appearance.Style.Breeze, Appearance.Style.Kante, Appearance.Style.Shinki]) {
+            toStyle(style)
+            const start = window.pageStack.get(0)
+            const tile = key => findChild(start, key + "Tile")
+            tryVerify(() => tile("stats").visible && tile("stats").height > 0)
+            wait(100)
+            tile("today").forceActiveFocus(Qt.TabFocusReason)
+            for (const [key, next] of [[Qt.Key_Down, "exam"], [Qt.Key_Right, "stats"], [Qt.Key_Up, "today"]]) {
+                keyClick(key)
+                verify(tile(next).visualFocus, "style " + style + ": " + next + " in focus")
+            }
+            // Down to the last row the page goes along: the tile in focus stands whole in view.
+            for (const next of ["exam", "courses", "glossary"]) {
+                keyClick(Qt.Key_Down)
+                verify(tile(next).visualFocus, "style " + style + ": " + next + " in focus")
+                const top = () => tile(next).mapToItem(start.flickable, 0, 0).y
+                tryVerify(() => top() >= 0 && top() + tile(next).height <= start.flickable.height + 1, 2000,
+                          "style " + style + ": " + next + " in view, from " + top())
+            }
+        }
+    }
+
+    // Back on the start page it stands where it was left, not at the tile touched last: the focus
+    // returns to that tile. Enter opens the tile in focus, as Space does.
+    function test_start_stays_after_back() {
+        window.width = 420
+        window.height = 800
+        for (const style of [Appearance.Style.Kante, Appearance.Style.Shinki]) {
+            toStyle(style)
+            const start = window.pageStack.get(0)
+            const glossary = findChild(start, "glossaryTile")
+            tryVerify(() => glossary.visible && glossary.height > 0)
+            wait(100)
+            glossary.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Return)
+            tryCompare(window.pageStack, "depth", 2, 5000, "style " + style + ": Enter opens the tile")
+            popPage()
+            start.flickable.contentY = 0
+            push("AppearancePage")
+            popPage()
+            tryVerify(() => glossary.activeFocus, 5000, "style " + style + ": the focus is back")
+            wait(100)
+            compare(start.flickable.contentY, 0, "style " + style)
+            // Nor does it move when another app came to the front and went.
+            const other = createTemporaryQmlObject("import QtQuick; Window { width: 100; height: 100; transientParent: null }", window)
+            other.show()
+            other.requestActivate()
+            tryVerify(() => !window.active)
+            window.requestActivate()
+            tryVerify(() => window.active && glossary.activeFocus)
+            wait(100)
+            compare(start.flickable.contentY, 0, "style " + style + ": after another app")
+            // The next move of the focus is followed.
+            keyClick(Qt.Key_Up)
+            verify(findChild(start, "coursesTile").activeFocus)
+            tryVerify(() => start.flickable.contentY > 0, 2000, "style " + style + ": follows again")
+        }
+    }
+
     // The start tiles are all as high, in every style, on a phone and a tablet: the exam tile's
     // short hint made it smaller than the others.
     function test_start_tiles_equal_height() {

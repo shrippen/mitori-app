@@ -28,7 +28,7 @@ app/store/searchkey.h	searchExcerpt	ccn=22
 app/store/searchkey.h	searchKey	ccn=19 nesting=5
 app/store/tablemerge.cpp	TableMerge::run	ccn=23
 app/store/webdav.cpp	WebDav::list	ccn=18 nesting=7
-app/tests/qml/tst_ui.qml	-	lines=9560
+app/tests/qml/tst_ui.qml	-	lines=9555
 app/tests/qml/tst_ui.qml	test_3d_backup_choices	length=108
 app/tests/qml/tst_ui.qml	test_4t_player_kino	ccn=20
 app/tests/qml/tst_ui.qml	test_4t_player_switches	ccn=25 length=83

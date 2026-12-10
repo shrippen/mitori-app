@@ -20,6 +20,13 @@ Kirigami.ScrollablePage {
     // and the style's page ground (Look: Kante or Shinki).
     property Item lookScope: LookScope { target: page }
     background: Rectangle { color: Look.backgroundColor }
+    // Tab and the arrow keys keep the focused tile in view, nothing else: when another page, a
+    // popup or another app closes, the focus returns to the tile touched last, and the page would
+    // jump there, away from where it was left.
+    property LookFocusFollow focusFollow: LookFocusFollow {
+        flickable: page.flickable
+        enabled: [Qt.TabFocusReason, Qt.BacktabFocusReason].includes(focusItem?.focusReason)
+    }
 
     // The mark of the app and the small caps line (the head shows them; the other pages have
     // the way back instead).
@@ -49,24 +56,11 @@ Kirigami.ScrollablePage {
     // The tiles grow with a tall page (a tablet), up to this: higher they would read as stretched.
     readonly property real tileMaxHeight: Look.unit(240)
     readonly property real gap: Kirigami.Units.largeSpacing
-    // The smallest height of a cell: what the tiles of one cell need (the programme tile's two cells
-    // and the gap between), and a floor, so that the tiles do not jump when their content arrives.
-    readonly property real cellNeed: Math.max.apply(null, [Look.unit(120), (programmeTile.implicitHeight - gap) / 2]
-                                                    .concat(smallTiles.filter(t => t.visible).map(t => t.implicitHeight)))
-    // The rows of the grid: the programme tile's two, today's, and the others by the columns.
-    readonly property int gridRows: {
-        const others = smallTiles.filter(t => t.visible && t !== todayTile).length
-        return wide ? 3 + (lessonsTile.visible ? 1 : 0) : 3 + Math.ceil(others / 2)
-    }
-    // A tablet gives its height to the tiles, to the maximum; a phone keeps what they need.
-    readonly property real cellHeight: {
-        if (!tablet || !flickable) {
-            return cellNeed
-        }
-        const free = flickable.height - topPadding - bottomPadding - head.height - column.spacing
-        return Math.max(cellNeed, Math.min(tileMaxHeight, (free - (gridRows - 1) * gap) / gridRows))
-    }
-    readonly property var smallTiles: [todayTile, examTile, statsTile, coursesTile, mapTile, glossaryTile, notesTile, lessonsTile]
+    // A tablet gives its height to the tiles; a phone keeps what they need (0).
+    readonly property real tilesHeight: tablet && flickable
+        ? flickable.height - topPadding - bottomPadding - head.height - column.spacing : 0
+    // The tiles of one cell; the last takes the whole row of a phone when it would stand alone there.
+    readonly property var smallTiles: [examTile, statsTile, coursesTile, mapTile, glossaryTile, notesTile, lessonsTile]
 
     actions: [
         Kirigami.Action {
@@ -154,31 +148,28 @@ Kirigami.ScrollablePage {
 
         // Two columns on the phone, four on a tablet in landscape. The programme tile takes two
         // columns and two rows, today's practice two columns; every cell is as high as the next.
-        GridLayout {
+        LookBento {
             id: tiles
 
             objectName: "tiles"
-            // The small tiles shown (all but the big programme tile).
-            readonly property int smallTiles: visibleChildren.length - (programmeTile.visible ? 1 : 0)
-
             Layout.fillWidth: true
             columns: page.wide ? 4 : 2
-            uniformCellWidths: true
-            rowSpacing: page.gap
-            columnSpacing: page.gap
+            spacing: page.gap
+            minCellHeight: Look.unit(120)
+            maxCellHeight: page.tileMaxHeight
+            fillHeight: page.tilesHeight
 
-            StartTile {
+            LookBentoTile {
                 id: programmeTile
 
                 objectName: "programmeTile"
-                cellHeight: page.cellHeight
+                key: "programme"
                 readonly property var t: page.board.programme || ({})
                 readonly property var current: page.disciplineInfo(Programme.discipline)
 
-                Layout.columnSpan: 2
-                Layout.rowSpan: 2
-                visible: Programme.errorString === ""
-                big: true
+                columnSpan: 2
+                rowSpan: 2
+                shown: Programme.errorString === ""
                 titleOnTop: true
                 stretch: true
                 filled: !!t.ready
@@ -325,16 +316,16 @@ Kirigami.ScrollablePage {
                 }
             }
 
-            StartTile {
+            LookBentoTile {
                 id: todayTile
 
                 objectName: "todayTile"
-                cellHeight: page.cellHeight
+                key: "today"
                 readonly property var t: page.board.today || ({})
                 readonly property int due: t.due || 0
 
-                Layout.columnSpan: 2
-                visible: Programme.errorString === ""
+                columnSpan: 2
+                shown: Programme.errorString === ""
                 filled: !!t.ready
                 showHint: false
                 glyph: "稽"
@@ -369,17 +360,17 @@ Kirigami.ScrollablePage {
                 }
             }
 
-            StartTile {
+            LookBentoTile {
                 id: examTile
 
                 objectName: "examTile"
-                cellHeight: page.cellHeight
+                key: "exam"
                 readonly property var t: page.board.exam || ({})
                 readonly property bool planned: !!t.planned
                 readonly property int days: t.days || 0
                 readonly property int percent: Math.round((t.share || 0) * 100)
 
-                visible: Programme.errorString === ""
+                shown: Programme.errorString === ""
                 filled: !!t.ready
                 glyph: "試"
                 text: qsTr("Exam mode")
@@ -432,15 +423,15 @@ Kirigami.ScrollablePage {
                 }
             }
 
-            StartTile {
+            LookBentoTile {
                 id: statsTile
 
                 objectName: "statsTile"
-                cellHeight: page.cellHeight
+                key: "stats"
                 readonly property var t: page.board.stats || ({})
                 readonly property int days: t.days || 0
 
-                visible: Programme.errorString === ""
+                shown: Programme.errorString === ""
                 filled: !!t.ready
                 glyph: "記"
                 text: qsTr("Statistics")
@@ -469,11 +460,11 @@ Kirigami.ScrollablePage {
                 }
             }
 
-            StartTile {
+            LookBentoTile {
                 id: coursesTile
 
                 objectName: "coursesTile"
-                cellHeight: page.cellHeight
+                key: "courses"
                 readonly property var t: page.board.courses || ({})
                 readonly property bool has: !!t.has
                 readonly property int days: t.days || 0
@@ -526,14 +517,14 @@ Kirigami.ScrollablePage {
                 }
             }
 
-            StartTile {
+            LookBentoTile {
                 id: mapTile
 
                 objectName: "mapTile"
-                cellHeight: page.cellHeight
+                key: "map"
                 readonly property var t: page.board.map || ({})
 
-                visible: Programme.errorString === ""
+                shown: Programme.errorString === ""
                 stretch: true
                 filled: !!t.ready
                 glyph: "図"
@@ -551,14 +542,14 @@ Kirigami.ScrollablePage {
                 }
             }
 
-            StartTile {
+            LookBentoTile {
                 id: glossaryTile
 
                 objectName: "glossaryTile"
-                cellHeight: page.cellHeight
+                key: "glossary"
                 readonly property var t: page.board.glossary || ({})
 
-                visible: Programme.errorString === ""
+                shown: Programme.errorString === ""
                 filled: !!t.ready
                 glyph: "辞"
                 text: qsTr("Glossary")
@@ -591,15 +582,15 @@ Kirigami.ScrollablePage {
                 }
             }
 
-            StartTile {
+            LookBentoTile {
                 id: notesTile
 
                 objectName: "notesTile"
-                cellHeight: page.cellHeight
+                key: "notes"
                 readonly property var t: page.board.notes || ({})
                 readonly property int count: (t.techniques || 0) + (t.courses || 0)
 
-                visible: Programme.errorString === ""
+                shown: Programme.errorString === ""
                 filled: !!t.ready
                 glyph: "帳"
                 text: qsTr("Notes")
@@ -636,16 +627,16 @@ Kirigami.ScrollablePage {
 
             // The Lernpakete: video bundles with techniques of their own (not part of any exam). Only
             // with a package: before its code the app shows nothing of them.
-            StartTile {
+            LookBentoTile {
                 id: lessonsTile
 
                 objectName: "lessonsTile"
-                cellHeight: page.cellHeight
+                key: "lessons"
                 readonly property int techniques: Library.packages.reduce((sum, p) => sum + p.count, 0)
 
                 // Last of an odd number of small tiles on the phone: over both columns, no gap.
-                Layout.columnSpan: !page.wide && (tiles.smallTiles - 1) % 2 === 1 ? 2 : 1
-                visible: Library.packages.length > 0
+                columnSpan: !page.wide && page.smallTiles.filter(t => t.shown).length % 2 === 1 ? 2 : 1
+                shown: Library.packages.length > 0
                 filled: true
                 glyph: "学"
                 text: qsTr("Learning videos")
