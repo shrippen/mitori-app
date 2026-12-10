@@ -174,8 +174,8 @@ Reihenfolge der Kacheln. Offen, nach Gewicht:
 - **Einstellungen** als drei Unterseiten (Videos, Sicherung, Darstellung): erledigt.
 - **Startmenü**: Bento nach Entscheidung des Owners (12.11.2026, `entwuerfe/app-entscheidungen.md`): Programm-Kachel
   immer 2 × 2 mit Stand, Gradleiter und „Weiter mit“, Telefon zwei Spalten, Heute 2 × 1, Countdown der Prüfung statt
-  Hinweisfeld, 30-Tage-Kalender, Landkarten-Miniatur, Wort des Tages, letzte Notiz, Werte asynchron aus `StartBoard`:
-  erledigt. Noch offen: Bundle-Update mit Namen (der Hinweis zählt nur).
+  Hinweisfeld, 30-Tage-Kalender, Landkarten-Miniatur, Wort des Tages, letzte Notiz, Werte asynchron aus `StartBoard`,
+  Raster und Kachel aus Kante (`KanteBento`, seit 10.12.2026): erledigt. Noch offen: Bundle-Update mit Namen (der Hinweis zählt nur).
 - **Programm**: Shinki-Toho-Infokarte (Bedeutung, Inhalt, Mindestabstand); Beschreibung von Suburi und
   Kiriotoshi; Lupe im Kopf. Lange Ô-dachi-Zeilen der Tablet-Liste: erledigt (Zeilen brechen um, #150).
 - **Kommentar**: Fußnoten und Listen setzen; Gruppe und Kanji im Text (Überschriften und ganzer Titel: erledigt).

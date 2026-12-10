@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### English
+
+The arrow keys move between the tiles of the start menu.
+
+#### Improved
+- Start menu: with the keyboard, the arrow keys move from tile to tile. Before, only Tab did.
+
+### Deutsch
+
+Die Pfeiltasten führen durch die Kacheln des Startmenüs.
+
+#### Verbessert
+- Startmenü: Mit der Tastatur führen die Pfeiltasten von Kachel zu Kachel. Vorher ging das nur mit Tab.
+
 ## [0.4.1] — 2026-11-14
 
 ### English

@@ -251,6 +251,24 @@ TestCase {
         verify(fastest <= switchBudget, fastest + " ms CPU")
     }
 
+    // The arrow keys go from tile to tile in every style: the grid is Kante's, the tile the look's.
+    function test_start_tiles_by_arrows() {
+        window.width = 420
+        window.height = 800
+        for (const style of [Appearance.Style.Breeze, Appearance.Style.Kante, Appearance.Style.Shinki]) {
+            toStyle(style)
+            const start = window.pageStack.get(0)
+            const tile = key => findChild(start, key + "Tile")
+            tryVerify(() => tile("stats").visible && tile("stats").height > 0)
+            wait(100)
+            tile("today").forceActiveFocus(Qt.TabFocusReason)
+            for (const [key, next] of [[Qt.Key_Down, "exam"], [Qt.Key_Right, "stats"], [Qt.Key_Up, "today"]]) {
+                keyClick(key)
+                verify(tile(next).visualFocus, "style " + style + ": " + next + " in focus")
+            }
+        }
+    }
+
     // The start tiles are all as high, in every style, on a phone and a tablet: the exam tile's
     // short hint made it smaller than the others.
     function test_start_tiles_equal_height() {

@@ -2983,14 +2983,9 @@ TestCase {
     // The start menu in German (the run stays English: the catalog, not installed), Shinki only
     // (its tile is ours). A single word too long for a line may end in an ellipsis.
     function checkStartTiles() {
-        const tiles = findChild(window.pageStack.items[0], "tiles")
+        const start = window.pageStack.items[0]
         wait(100)
-        const shown = []
-        for (let i = 0; i < tiles.children.length; i++) {
-            if (tiles.children[i].visible && tiles.children[i].glyph !== undefined) {
-                shown.push(tiles.children[i])
-            }
-        }
+        const shown = findChild(start, "tiles").shownKeys.map(key => findChild(start, key + "Tile"))
         verify(shown.length >= 6, "the start tiles: " + shown.length)
         for (const tile of shown) {
             const english = tile.text
@@ -3249,9 +3244,9 @@ TestCase {
         const start = window.pageStack.items[0]
         tryCompare(Library.packages, "length", 0)
         verify(!findChild(start, "lessonsTile").visible)
-        // 7 small tiles (today's practice spans both columns): the rest in pairs.
+        // Beside the programme 7 tiles (today's practice spans both columns): the rest in pairs.
         const tiles = findChild(start, "tiles")
-        compare(tiles.smallTiles, 7)
+        compare(tiles.shownKeys.length, 8)
         verify(findChild(start, "glossaryTile").width < tiles.width)
         push("LessonsPage")
         tryVerify(() => window.pageStack.depth === 2)
@@ -3280,7 +3275,7 @@ TestCase {
         const start = window.pageStack.items[0]
         const tile = findChild(start, "lessonsTile")
         tryVerify(() => tile.visible)
-        // Last of 8 small tiles on the phone: after the notes, over both columns.
+        // The last tile on the phone: after the notes, over both columns.
         const glossary = findChild(start, "notesTile")
         tryVerify(() => tile.mapToItem(start, 0, 0).y > glossary.mapToItem(start, 0, 0).y)
         tryCompare(tile, "width", findChild(start, "tiles").width)
@@ -3631,7 +3626,7 @@ TestCase {
         // The tile, four to a row: after the notes, in a row of its own.
         popPage()
         const tiles = findChild(start, "tiles")
-        compare(tiles.smallTiles, 8)
+        compare(tiles.shownKeys.length, 9)
         compare(findChild(start, "lessonsTile").width, findChild(start, "glossaryTile").width)
     }
 
@@ -6437,7 +6432,7 @@ TestCase {
         compare(at("programmeTile").x, 0)
         compare(at("programmeTile").y, 0)
         verify(Math.abs(at("todayTile").y) < 1, "today beside the programme tile")
-        verify(Math.abs(at("todayTile").x - (programme.width + tiles.columnSpacing)) < 1, "today right of it")
+        verify(Math.abs(at("todayTile").x - (programme.width + tiles.spacing)) < 1, "today right of it")
         const row2 = ["examTile", "statsTile"].map(at)
         verify(row2[0].y > 0 && Math.abs(row2[0].y - row2[1].y) < 1, "exam and statistics in a row")
         verify(Math.abs(row2[0].x - at("todayTile").x) < 1 && row2[1].x > row2[0].x, "under today's practice")
@@ -6485,7 +6480,7 @@ TestCase {
         const names = ["programmeTile", "todayTile", "examTile", "statsTile", "coursesTile", "mapTile", "glossaryTile", "notesTile"]
         tryVerify(() => names.every(n => findChild(start, n).filled), 5000, "every tile has its value")
         wait(100)
-        const gap = tiles.columnSpacing
+        const gap = tiles.spacing
         const programme = findChild(start, "programmeTile")
         const where = data.tag + ": "
         for (const n of names.slice(2)) {
