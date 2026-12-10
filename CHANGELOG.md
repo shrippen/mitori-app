@@ -10,6 +10,7 @@ The arrow keys move between the tiles of the start menu.
 - Start menu: with the keyboard, the arrow keys move from tile to tile, and the page follows the tile in focus. Before, only Tab did.
 
 #### Fixed
+- Shinki: Enter opens the tile in focus, as Space does.
 - Kante and Leinen: labels in capitals kept the small ß between them (“SCHLIEßEN”); now “SCHLIESSEN”.
 
 ### Deutsch
@@ -20,6 +21,7 @@ Die Pfeiltasten führen durch die Kacheln des Startmenüs.
 - Startmenü: Mit der Tastatur führen die Pfeiltasten von Kachel zu Kachel, und die Seite rollt zur Kachel im Fokus. Vorher ging das nur mit Tab.
 
 #### Behoben
+- Shinki: Enter öffnet die Kachel im Fokus, wie die Leertaste.
 - Kante und Leinen: Beschriftungen in Großbuchstaben behielten ein kleines ß („SCHLIEßEN“); jetzt „SCHLIESSEN“.
 
 ## [0.4.1] — 2026-11-14

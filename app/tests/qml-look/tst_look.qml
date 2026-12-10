@@ -277,6 +277,34 @@ TestCase {
         }
     }
 
+    // Back on the start page it stands where it was left, not at the tile touched last: the focus
+    // returns to that tile. Enter opens the tile in focus, as Space does.
+    function test_start_stays_after_back() {
+        window.width = 420
+        window.height = 800
+        for (const style of [Appearance.Style.Kante, Appearance.Style.Shinki]) {
+            toStyle(style)
+            const start = window.pageStack.get(0)
+            const glossary = findChild(start, "glossaryTile")
+            tryVerify(() => glossary.visible && glossary.height > 0)
+            wait(100)
+            glossary.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Return)
+            tryCompare(window.pageStack, "depth", 2, 5000, "style " + style + ": Enter opens the tile")
+            popPage()
+            start.flickable.contentY = 0
+            push("AppearancePage")
+            popPage()
+            tryVerify(() => glossary.activeFocus, 5000, "style " + style + ": the focus is back")
+            wait(100)
+            compare(start.flickable.contentY, 0, "style " + style)
+            // The next move of the focus is followed again.
+            keyClick(Qt.Key_Up)
+            verify(findChild(start, "coursesTile").activeFocus)
+            tryVerify(() => start.flickable.contentY > 0, 2000, "style " + style + ": follows again")
+        }
+    }
+
     // The start tiles are all as high, in every style, on a phone and a tablet: the exam tile's
     // short hint made it smaller than the others.
     function test_start_tiles_equal_height() {

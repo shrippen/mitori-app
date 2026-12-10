@@ -20,8 +20,24 @@ Kirigami.ScrollablePage {
     // and the style's page ground (Look: Kante or Shinki).
     property Item lookScope: LookScope { target: page }
     background: Rectangle { color: Look.backgroundColor }
-    // Tab and the arrow keys keep the focused tile in view.
+    // Tab and the arrow keys keep the focused tile in view. Not when another page closes: the focus
+    // returns to the tile touched last, and the page would jump there, away from where it was left.
+    // So it follows again only once the focus is back.
     property LookFocusFollow focusFollow: LookFocusFollow { flickable: page.flickable }
+    onIsCurrentPageChanged: {
+        if (isCurrentPage) {
+            Qt.callLater(followAgain)
+            return
+        }
+        focusFollow.enabled = false
+    }
+    onActiveFocusChanged: Qt.callLater(followAgain)
+
+    function followAgain() {
+        if (isCurrentPage && activeFocus) {
+            focusFollow.enabled = true
+        }
+    }
 
     // The mark of the app and the small caps line (the head shows them; the other pages have
     // the way back instead).

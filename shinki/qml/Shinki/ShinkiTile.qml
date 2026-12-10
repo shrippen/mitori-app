@@ -14,6 +14,9 @@ QQC2.AbstractButton {
 
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
+    // As Space does.
+    Keys.onReturnPressed: tile.click()
+    Keys.onEnterPressed: tile.click()
     padding: ShinkiStyle.cardSpace
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
     implicitHeight: Math.max(ShinkiStyle.rowMinSpace, implicitContentHeight + topPadding + bottomPadding)
