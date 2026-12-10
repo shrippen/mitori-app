@@ -298,7 +298,16 @@ TestCase {
             tryVerify(() => glossary.activeFocus, 5000, "style " + style + ": the focus is back")
             wait(100)
             compare(start.flickable.contentY, 0, "style " + style)
-            // The next move of the focus is followed again.
+            // Nor does it move when another app came to the front and went.
+            const other = createTemporaryQmlObject("import QtQuick; Window { width: 100; height: 100; transientParent: null }", window)
+            other.show()
+            other.requestActivate()
+            tryVerify(() => !window.active)
+            window.requestActivate()
+            tryVerify(() => window.active && glossary.activeFocus)
+            wait(100)
+            compare(start.flickable.contentY, 0, "style " + style + ": after another app")
+            // The next move of the focus is followed.
             keyClick(Qt.Key_Up)
             verify(findChild(start, "coursesTile").activeFocus)
             tryVerify(() => start.flickable.contentY > 0, 2000, "style " + style + ": follows again")
