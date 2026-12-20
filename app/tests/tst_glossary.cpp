@@ -124,7 +124,7 @@ private slots:
     void silentWithoutVoice()
     {
         Glossary glossary(loaded(), QStringLiteral("mock"));
-        QVERIFY(glossary.speech() != Glossary::Speech::Ready);
+        QTRY_VERIFY(glossary.speech() == Glossary::Speech::NoVoice || glossary.speech() == Glossary::Speech::Unsupported);
         glossary.say(QStringLiteral("合気道"));
         glossary.say(QString());
     }

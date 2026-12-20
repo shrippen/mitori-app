@@ -53,7 +53,7 @@ aussieht und sich verhält, steht im Clickdummy (`entwuerfe/clickdummy/index.htm
   TextToSpeech mit japanischer Stimme (Kanji, sonst die Lesung); ohne Stimme oder Sprachausgabe kein Knopf, ein
   Hinweis. Sprechen kann: Android (Plugin im APK, japanische Stimme der Sprachausgabe nötig), Linux mit qt6-speech
   und einer japanischen Stimme (speech-dispatcher), das AppImage (bringt das speech-dispatcher-Plugin mit). Nicht:
-  Flatpak (die KDE-Runtime hat nur das Test-Plugin). Offen: Aussprache auf dem Telefon prüfen, qtspeech für
+  Flatpak (die KDE-Runtime hat nur das Test-Plugin). Auf dem Pixel 4 geprüft (20.12.2026, Googles Sprachausgabe). Offen: qtspeech für
   Flatpak, A–Z-Sprungleiste, Lesungen ohne lange Vokale (Umschrift ohne ô, „aikido“ → あいきど), in der Suche
   Kommentare und Lehrgänge.
 - Schritt 3: Technik-Landkarte (Kachel 図 im Startmenü): Sparte, „bis“ Grad (anfangs der Übungsgrad, Chips nur für die Seite), je Gruppe
