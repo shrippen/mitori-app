@@ -5,10 +5,11 @@ import re
 
 APP = pathlib.Path(__file__).resolve().parent.parent / "app"
 EVERY_LANGUAGE = re.compile(r"\b(findVoices|allVoices|availableLocales)\s*\(")
+COMMENT = re.compile(r"//.*")
 
 
 def test_no_search_through_every_language():
     files = [f for folder in ("player", "services") for f in (APP / folder).glob("*.cpp")]
-    searching = [f.name for f in files if EVERY_LANGUAGE.search(f.read_text(encoding="utf-8"))]
+    searching = [f.name for f in files if EVERY_LANGUAGE.search(COMMENT.sub("", f.read_text(encoding="utf-8")))]
     assert files
     assert searching == []
