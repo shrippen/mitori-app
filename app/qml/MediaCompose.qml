@@ -154,16 +154,22 @@ Item {
         importance: LookToast.Importance.Warning
     }
 
-    // Asked before each photo and recording.
+    // Asked before each photo and recording. The answer may come when the page has been left (it lives
+    // on behind the next one): then it starts nothing and says nothing.
+    function answer(action) {
+        if ((compose.stackPage.paneHost ?? compose.stackPage).isCurrentPage) {
+            action()
+        }
+    }
     property DevicePermission cameraPermission: DevicePermission {
         device: DevicePermission.Camera
-        onGranted: compose.takePhoto()
-        onRefused: compose.tell(qsTr("Mitori may not use the camera. Allow it in the system settings."))
+        onGranted: compose.answer(compose.takePhoto)
+        onRefused: compose.answer(() => compose.tell(qsTr("Mitori may not use the camera. Allow it in the system settings.")))
     }
     property DevicePermission microphonePermission: DevicePermission {
         device: DevicePermission.Microphone
-        onGranted: compose.record()
-        onRefused: compose.tell(qsTr("Mitori may not use the microphone. Allow it in the system settings."))
+        onGranted: compose.answer(compose.record)
+        onRefused: compose.answer(() => compose.tell(qsTr("Mitori may not use the microphone. Allow it in the system settings.")))
     }
 
     FileDialog {

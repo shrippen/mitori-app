@@ -6657,8 +6657,6 @@ TestCase {
         media.importPicture("file://" + testMediaDir + "/README.md")
         tryVerify(() => media.problem.shown, 2000, "a message for an unreadable picture")
         compare(Practice.notes(entry.id).length, before)
-        media.microphonePermission.refused()
-        compare(media.problem.text, qsTr("Mitori may not use the microphone. Allow it in the system settings."))
         compare(compose.text, "", "the text went with the photo")
         tryVerify(() => findChildren(page, "notePhoto").some(i => i.visible && i.status === Image.Ready), 3000)
         shot("8f-note-photo")
@@ -6667,6 +6665,7 @@ TestCase {
         verify(Practice.addNote(entry.id, "", "test-stimme.m4a"))
         tryVerify(() => findChildren(page, "note").some(n => n.text === qsTr("Voice note")))
         const play = findChildren(page, "playVoice").find(b => b.visible)
+        verify(play)
         wait(800)
         mouseClick(play)
         // Loaded, it shows its length ("Voice note 0:02"); playing, the button stops it.
@@ -9415,6 +9414,27 @@ TestCase {
 
         Practice.notes(entry.id).filter(n => voices.includes(n.media)).forEach(n => Practice.deleteNote(n.uid))
         verify(Courses.remove(uid))
+    }
+
+    // The answer to Android's question comes when the page has been left: nothing starts, nothing is said.
+    function test_8g_answer_after_leaving() {
+        const page = push("NotesPage", { entry: Programme.entries("aikido", "k5").find(r => r.kind === "entry") })
+        slidIn()
+        const media = findChild(page.footer, "noteMedia")
+        media.recorder = fakeRecorder.createObject(media)
+        const above = push("SearchPage")
+        slidIn()
+        media.microphonePermission.granted()
+        media.cameraPermission.granted()
+        media.microphonePermission.refused()
+        verify(!media.recording, "no recording behind another page")
+        compare(window.pageStack.currentItem, above)
+        verify(!media.problem.shown)
+        popPage()
+        slidIn()
+        media.microphonePermission.refused()
+        compare(media.problem.text, qsTr("Mitori may not use the microphone. Allow it in the system settings."))
+        popPage()
     }
 
     // On a phone Back during a recording stops it: it becomes a note (or entry) with the text typed

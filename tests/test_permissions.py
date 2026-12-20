@@ -4,7 +4,7 @@ import pathlib
 import re
 
 APP = pathlib.Path(__file__).resolve().parent.parent / "app"
-QT_ASKS = re.compile(r"requestPermission|\b(Camera|Microphone|Location|Bluetooth|Contacts|Calendar)Permission\s*\{\s*$", re.M)
+QT_ASKS = re.compile(r"requestPermission|\b(Camera|Microphone|Location|Bluetooth|Contacts|Calendar)Permission\s*\{")
 
 
 def test_nothing_asks_through_qt():
