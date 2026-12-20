@@ -6672,8 +6672,7 @@ TestCase {
         tryVerify(() => findChildren(page, "voiceLength").some(l => l.visible && /\d:\d\d$/.test(l.text)), 5000,
                   findChildren(page, "voiceLength").map(l => l.text).join(", "))
 
-        // Without a camera the camera page says so (a machine with a webcam does not switch it on
-        // for a test).
+        // Without a camera the camera page says so (a webcam is not switched on for a test).
         if (devices.videoInputs.length === 0) {
             const camera = push("CameraPage")
             tryVerify(() => findChild(camera, "cameraError").visible, 3000)
@@ -8158,7 +8157,7 @@ TestCase {
         const book = pane.item
         const depth = window.pageStack.depth
         findChild(book, "courseCompose").text = "Griff"
-        findChild(book, "courseMedia").takePhoto()
+        findChild(book, "courseMedia").cameraPermission.ask()
         tryVerify(() => window.pageStack.depth === depth + 1, 3000, "the camera page")
         const camera = window.pageStack.currentItem
         compare(camera.title, "Photo")
@@ -8191,7 +8190,7 @@ TestCase {
         verify(!host.chosen)
         const book = pane.item
         const depth = window.pageStack.depth
-        findChild(book, "courseMedia").takePhoto()
+        findChild(book, "courseMedia").cameraPermission.ask()
         tryVerify(() => window.pageStack.depth === depth + 1, 3000, "the camera page")
         wait(300)
         turn(800, 1280)
@@ -9390,8 +9389,8 @@ TestCase {
         const voices = []
         const closes = media => {
             media.recorder = fakeRecorder.createObject(media)
-            media.record()
-            verify(media.recording)
+            media.microphonePermission.ask()
+            tryVerify(() => media.recording)
             voices.push(media.voiceName)
             let closed = false
             verify(!window.mayClose(() => { closed = true }), "the recording holds the window")
@@ -9415,6 +9414,27 @@ TestCase {
 
         Practice.notes(entry.id).filter(n => voices.includes(n.media)).forEach(n => Practice.deleteNote(n.uid))
         verify(Courses.remove(uid))
+    }
+
+    // The answer to Android's question comes when the page has been left: nothing starts, nothing is said.
+    function test_8g_answer_after_leaving() {
+        const page = push("NotesPage", { entry: Programme.entries("aikido", "k5").find(r => r.kind === "entry") })
+        slidIn()
+        const media = findChild(page.footer, "noteMedia")
+        media.recorder = fakeRecorder.createObject(media)
+        const above = push("SearchPage")
+        slidIn()
+        media.microphonePermission.granted()
+        media.cameraPermission.granted()
+        media.microphonePermission.refused()
+        verify(!media.recording, "no recording behind another page")
+        compare(window.pageStack.currentItem, above)
+        verify(!media.problem.shown)
+        popPage()
+        slidIn()
+        media.microphonePermission.refused()
+        compare(media.problem.text, qsTr("Mitori may not use the microphone. Allow it in the system settings."))
+        popPage()
     }
 
     // On a phone Back during a recording stops it: it becomes a note (or entry) with the text typed

@@ -294,6 +294,8 @@ qt_add_qml_module(mitori_app
         services/syncjob.cpp
         services/sync.h
         services/sync.cpp
+        services/devicepermission.h
+        services/devicepermission.cpp
         services/media.h
         services/media.cpp
 )
