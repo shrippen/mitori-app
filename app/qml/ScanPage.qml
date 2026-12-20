@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtMultimedia
 import org.kde.kirigami as Kirigami
 import Mitori
+import PhoneCamera
 
 // The camera for the QR code of a DVD (services/codescanner): `done(code)` gets the code and the
 // page closes. A QR code without a code gets a sentence and the camera keeps running.
@@ -16,8 +17,7 @@ Kirigami.Page {
     // Called with the code (the page that opened the camera).
     property var done: null
     property bool foreignSeen: false
-    // Only a camera we run: on a machine without any, Camera has an error from the start.
-    property bool cameraFailed: CodeScanner.liveCamera && camera.error !== Camera.NoError
+    property int cameraError: camera.error
 
     property Item lookScope: LookScope { target: page }
     background: Rectangle { color: Look.backgroundColor }
@@ -62,15 +62,14 @@ Kirigami.Page {
         onTriggered: page.foreignSeen = false
     }
 
-    CaptureSession {
-        camera: Camera {
-            id: camera
+    LiveCamera {
+        id: camera
 
-            // Off in the background: no picture is taken that nobody sees.
-            active: CodeScanner.liveCamera && page.isCurrentPage && Qt.application.state !== Qt.ApplicationSuspended
-                    && Qt.application.state !== Qt.ApplicationHidden
-        }
-        videoOutput: output
+        // Off in the background: no picture is taken that nobody sees. On Android the module does that
+        // itself: there "suspended" may arrive after "active", and the camera would stay off.
+        active: CodeScanner.liveCamera && page.isCurrentPage
+                && (Qt.platform.os === "android" || Qt.application.state !== Qt.ApplicationHidden)
+        videoSink: output.videoSink
     }
 
     ColumnLayout {
@@ -95,6 +94,7 @@ Kirigami.Page {
 
         LookLabel {
             objectName: "scanHint"
+            visible: page.cameraError === LiveCamera.NoError
             Layout.fillWidth: true
             Layout.leftMargin: Kirigami.Units.gridUnit
             Layout.rightMargin: Kirigami.Units.gridUnit
@@ -109,8 +109,11 @@ Kirigami.Page {
             Layout.fillWidth: true
             Layout.leftMargin: Kirigami.Units.gridUnit
             Layout.rightMargin: Kirigami.Units.gridUnit
-            visible: page.cameraFailed
-            text: qsTr("The camera does not work; another program may be using it. Cancel and type the code instead.")
+            visible: page.cameraError !== LiveCamera.NoError
+            text: page.cameraError === LiveCamera.Missing ? qsTr("This device has no camera. Cancel and type the code instead.")
+                : page.cameraError === LiveCamera.Denied
+                    ? qsTr("Mitori may not use the camera. Type the code instead, or allow it in the system settings.")
+                : qsTr("The camera does not work; another program may be using it. Cancel and type the code instead.")
             color: Look.negativeTextColor
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap

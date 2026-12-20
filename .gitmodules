@@ -1,3 +1,6 @@
 [submodule "third_party/mitori-daten"]
 	path = third_party/mitori-daten
 	url = ../mitori-daten.git
+[submodule "third_party/phone-camera"]
+	path = third_party/phone-camera
+	url = ../phone-camera.git

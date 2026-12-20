@@ -12,6 +12,7 @@
 #endif
 
 Q_IMPORT_QML_PLUGIN(MitoriPlugin)
+Q_IMPORT_QML_PLUGIN(PhoneCameraPlugin)
 
 int main(int argc, char *argv[])
 {

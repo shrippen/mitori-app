@@ -2147,6 +2147,14 @@
         <translation>QR-Code vom Einleger der DVD vor die Kamera halten.</translation>
     </message>
     <message>
+        <source>This device has no camera. Cancel and type the code instead.</source>
+        <translation>Dieses Gerät hat keine Kamera. Bitte abbrechen und den Code eintippen.</translation>
+    </message>
+    <message>
+        <source>Mitori may not use the camera. Type the code instead, or allow it in the system settings.</source>
+        <translation>Mitori darf die Kamera nicht benutzen. Den Code eintippen oder es in den Systemeinstellungen erlauben.</translation>
+    </message>
+    <message>
         <source>The camera does not work; another program may be using it. Cancel and type the code instead.</source>
         <translation>Die Kamera funktioniert nicht; vielleicht nutzt sie gerade ein anderes Programm. Abbrechen und den Code eintippen.</translation>
     </message>
@@ -3006,10 +3014,6 @@
     <message>
         <source>This code does not open its bundle.</source>
         <translation>Dieser Code öffnet sein Paket nicht.</translation>
-    </message>
-    <message>
-        <source>This device has no camera. Type the code instead.</source>
-        <translation>Dieses Gerät hat keine Kamera. Den Code bitte eintippen.</translation>
     </message>
     <message>
         <source>Mitori may not use the camera. Type the code instead, or allow it in the system settings.</source>

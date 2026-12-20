@@ -1,14 +1,11 @@
 #include "codescanner.h"
 
-#include <QCameraDevice>
-#include <QCoreApplication>
 #include <QDateTime>
 #include <QFutureWatcher>
-#include <QMediaDevices>
-#include <QPermissions>
 #include <QtConcurrent>
 
 #include "bundlecrypto.h"
+#include "permission.h"
 #include "qrreader.h"
 
 namespace {
@@ -49,28 +46,19 @@ void CodeScanner::open()
         return;
     }
     if (stand == "denied") {
-        emit refused(Refusal::Denied);
-        return;
-    }
-    if (stand == "none" || QMediaDevices::videoInputs().isEmpty()) {
-        emit refused(Refusal::NoCamera);
+        emit refused();
         return;
     }
 
-    const QCameraPermission camera;
-    if (qApp->checkPermission(camera) == Qt::PermissionStatus::Granted) {
-        emit ready();
-        return;
-    }
-
-    // Android: a dialog the first time, a refusal at once when the user said never.
+    // Android: a dialog the first time, a refusal at once when the user said never. Not Qt's own
+    // question: beside an accessibility service (KDE Connect) Qt shows none and says "denied".
     m_asking = true;
-    qApp->requestPermission(camera, this, [this](const QPermission &answer) {
+    PhoneCamera::ask(this, QCameraPermission{}, [this](bool granted) {
         m_asking = false;
-        if (answer.status() == Qt::PermissionStatus::Granted) {
+        if (granted) {
             emit ready();
         } else {
-            emit refused(Refusal::Denied);
+            emit refused();
         }
     });
 }
