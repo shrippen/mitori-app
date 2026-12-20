@@ -9,6 +9,7 @@ on:
       - 'app/**'
       - 'shinki/**'
       - 'third_party/mitori-daten'    # the submodule's pin
+      - 'third_party/phone-camera'   # likewise
       - 'scripts/build-android.sh'
       - 'scripts/build-kf6-android.sh'
       - 'tests/check_apk_tls.py'

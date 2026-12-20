@@ -395,6 +395,11 @@ qt_add_resources(mitori_app "licences"
         third_party/openssl/ATTRIBUTION.txt third_party/openssl/LICENSE.txt
         third_party/libomp/ATTRIBUTION.txt third_party/libomp/LICENSE.TXT
 )
+qt_add_resources(mitori_app "licence_camera"
+    PREFIX "/licences"
+    BASE ../third_party
+    FILES ../third_party/phone-camera/LICENSE
+)
 
 # The generated type registration includes the headers by name.
 target_include_directories(mitori_app PUBLIC catalog services store player platform)

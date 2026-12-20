@@ -2147,8 +2147,8 @@
         <translation>QR-Code vom Einleger der DVD vor die Kamera halten.</translation>
     </message>
     <message>
-        <source>This device has no camera. Type the code instead.</source>
-        <translation>Dieses Gerät hat keine Kamera. Den Code bitte eintippen.</translation>
+        <source>This device has no camera. Cancel and type the code instead.</source>
+        <translation>Dieses Gerät hat keine Kamera. Bitte abbrechen und den Code eintippen.</translation>
     </message>
     <message>
         <source>Mitori may not use the camera. Type the code instead, or allow it in the system settings.</source>

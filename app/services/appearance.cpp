@@ -191,7 +191,7 @@ QString Appearance::version() const
 QString Appearance::licences() const
 {
     QStringList names = {":/licences/zxing-cpp/ATTRIBUTION.txt", ":/licences/zxing-cpp/LICENSE", ":/licences/qtkeychain/COPYING",
-                         ":/licences/monocypher/LICENCE.md"};
+                         ":/licences/monocypher/LICENCE.md", ":/licences/phone-camera/LICENSE"};
 #ifdef Q_OS_ANDROID
     // Only the APK carries them (app/CMakeLists.txt, QT_ANDROID_EXTRA_LIBS).
     names << ":/licences/openssl/ATTRIBUTION.txt" << ":/licences/openssl/LICENSE.txt" << ":/licences/libomp/ATTRIBUTION.txt"

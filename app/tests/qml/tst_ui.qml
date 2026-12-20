@@ -3839,17 +3839,17 @@ TestCase {
         verify(onScanPage())
         shot("15c-videos-scan")
 
-        // A camera that fails: a sentence of ours beside the foreign one, the way out stays.
+        // A camera that fails: a sentence of ours in place of the hint, the way out stays.
         const failed = findChild(scanning, "scanError")
         verify(!failed.visible)
         scanning.cameraError = LiveCamera.Missing
         tryVerify(() => failed.visible)
-        compare(failed.text, qsTr("This device has no camera. Type the code instead."))
+        compare(failed.text, qsTr("This device has no camera. Cancel and type the code instead."))
         scanning.cameraError = LiveCamera.Failed
-        tryVerify(() => failed.visible)
         compare(failed.text, qsTr("The camera does not work; another program may be using it. Cancel and type the code instead."))
-        verify(hint.visible && hint.text === qsTr("This QR code holds no DVD code. Use the one on the insert of the DVD."))
+        verify(!hint.visible)
         scanning.cameraError = LiveCamera.NoError
+        tryVerify(() => hint.visible)
 
         // Nothing foreign in the picture any more: the sentence goes.
         tryCompare(hint, "text", asked, mediaLoads)
@@ -3919,7 +3919,7 @@ TestCase {
         const page = push("AppearancePage")
         const text = findChild(page, "licences").text
         for (const needed of ["ZXing-C++", "Apache License", "Axel Waggershauser", "libzueci", "Copyright (C) 2022 gitlost",
-                              "Redistribution and use in source and binary forms", "Bjoern Hoehrmann", "Monocypher", "Loup Vaillant", "Frank Osterfeld"]) {
+                              "Redistribution and use in source and binary forms", "Bjoern Hoehrmann", "Monocypher", "Loup Vaillant", "Frank Osterfeld", "MIT License"]) {
             verify(text.indexOf(needed) >= 0, needed)
         }
         popPage()

@@ -65,9 +65,10 @@ Kirigami.Page {
     LiveCamera {
         id: camera
 
-        // Off in the background: no picture is taken that nobody sees.
-        active: CodeScanner.liveCamera && page.isCurrentPage && Qt.application.state !== Qt.ApplicationSuspended
-                && Qt.application.state !== Qt.ApplicationHidden
+        // Off in the background: no picture is taken that nobody sees. On Android the module does that
+        // itself: there "suspended" may arrive after "active", and the camera would stay off.
+        active: CodeScanner.liveCamera && page.isCurrentPage
+                && (Qt.platform.os === "android" || Qt.application.state !== Qt.ApplicationHidden)
         videoSink: output.videoSink
     }
 
@@ -93,6 +94,7 @@ Kirigami.Page {
 
         LookLabel {
             objectName: "scanHint"
+            visible: page.cameraError === LiveCamera.NoError
             Layout.fillWidth: true
             Layout.leftMargin: Kirigami.Units.gridUnit
             Layout.rightMargin: Kirigami.Units.gridUnit
@@ -108,7 +110,7 @@ Kirigami.Page {
             Layout.leftMargin: Kirigami.Units.gridUnit
             Layout.rightMargin: Kirigami.Units.gridUnit
             visible: page.cameraError !== LiveCamera.NoError
-            text: page.cameraError === LiveCamera.Missing ? qsTr("This device has no camera. Type the code instead.")
+            text: page.cameraError === LiveCamera.Missing ? qsTr("This device has no camera. Cancel and type the code instead.")
                 : page.cameraError === LiveCamera.Denied
                     ? qsTr("Mitori may not use the camera. Type the code instead, or allow it in the system settings.")
                 : qsTr("The camera does not work; another program may be using it. Cancel and type the code instead.")
