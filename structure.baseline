@@ -43,7 +43,7 @@ app/tests/qml/tst_ui.qml	test_9_glossary_wide	length=107
 app/tests/qml/tst_ui.qml	test_9e_exam	length=118
 app/tests/qml/tst_ui.qml	test_9k_map	ccn=18 length=140
 app/tests/qml/tst_ui.qml	test_9m_courses	length=103
-app/tests/qml/tst_ui.qml	test_9n_videos_scan	length=122
+app/tests/qml/tst_ui.qml	test_9n_videos_scan	length=121
 app/tests/qml/tst_ui.qml	test_9o_grades	length=127
 app/tests/qml/tst_ui.qml	test_9p_lessons	length=86
 app/tests/qml/tst_ui.qml	test_9p_lessons_subtitles	length=148

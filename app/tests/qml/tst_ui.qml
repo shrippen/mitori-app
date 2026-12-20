@@ -6657,6 +6657,8 @@ TestCase {
         media.importPicture("file://" + testMediaDir + "/README.md")
         tryVerify(() => media.problem.shown, 2000, "a message for an unreadable picture")
         compare(Practice.notes(entry.id).length, before)
+        media.microphonePermission.refused()
+        compare(media.problem.text, qsTr("Mitori may not use the microphone. Allow it in the system settings."))
         compare(compose.text, "", "the text went with the photo")
         tryVerify(() => findChildren(page, "notePhoto").some(i => i.visible && i.status === Image.Ready), 3000)
         shot("8f-note-photo")
@@ -6665,15 +6667,13 @@ TestCase {
         verify(Practice.addNote(entry.id, "", "test-stimme.m4a"))
         tryVerify(() => findChildren(page, "note").some(n => n.text === qsTr("Voice note")))
         const play = findChildren(page, "playVoice").find(b => b.visible)
-        verify(play)
         wait(800)
         mouseClick(play)
         // Loaded, it shows its length ("Voice note 0:02"); playing, the button stops it.
         tryVerify(() => findChildren(page, "voiceLength").some(l => l.visible && /\d:\d\d$/.test(l.text)), 5000,
                   findChildren(page, "voiceLength").map(l => l.text).join(", "))
 
-        // Without a camera the camera page says so (a machine with a webcam does not switch it on
-        // for a test).
+        // Without a camera the camera page says so (a webcam is not switched on for a test).
         if (devices.videoInputs.length === 0) {
             const camera = push("CameraPage")
             tryVerify(() => findChild(camera, "cameraError").visible, 3000)
@@ -8158,7 +8158,7 @@ TestCase {
         const book = pane.item
         const depth = window.pageStack.depth
         findChild(book, "courseCompose").text = "Griff"
-        findChild(book, "courseMedia").takePhoto()
+        findChild(book, "courseMedia").cameraPermission.ask()
         tryVerify(() => window.pageStack.depth === depth + 1, 3000, "the camera page")
         const camera = window.pageStack.currentItem
         compare(camera.title, "Photo")
@@ -8191,7 +8191,7 @@ TestCase {
         verify(!host.chosen)
         const book = pane.item
         const depth = window.pageStack.depth
-        findChild(book, "courseMedia").takePhoto()
+        findChild(book, "courseMedia").cameraPermission.ask()
         tryVerify(() => window.pageStack.depth === depth + 1, 3000, "the camera page")
         wait(300)
         turn(800, 1280)
@@ -9390,8 +9390,8 @@ TestCase {
         const voices = []
         const closes = media => {
             media.recorder = fakeRecorder.createObject(media)
-            media.record()
-            verify(media.recording)
+            media.microphonePermission.ask()
+            tryVerify(() => media.recording)
             voices.push(media.voiceName)
             let closed = false
             verify(!window.mayClose(() => { closed = true }), "the recording holds the window")

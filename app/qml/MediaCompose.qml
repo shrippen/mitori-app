@@ -53,7 +53,7 @@ Item {
                     objectName: "takePhoto"
                     icon.name: "camera-photo"
                     text: qsTr("Take a photo")
-                    onTriggered: compose.takePhoto()
+                    onTriggered: compose.cameraPermission.ask()
                 }
                 LookMenuItem {
                     objectName: "choosePicture"
@@ -69,7 +69,7 @@ Item {
             icon.name: "audio-input-microphone"
             text: qsTr("Voice note")
             display: QQC2.AbstractButton.IconOnly
-            onClicked: compose.record()
+            onClicked: compose.microphonePermission.ask()
         }
 
         // While recording: time, Stop (keeps it), Cancel.
@@ -100,14 +100,6 @@ Item {
     }
 
     function takePhoto() {
-        if (cameraPermission.status !== Qt.PermissionStatus.Granted) {
-            if (cameraPermission.status === Qt.PermissionStatus.Denied && compose.cameraAsked) {
-                compose.tell(qsTr("Mitori may not use the camera. Allow it in the system settings."))
-            }
-            compose.cameraAsked = true
-            cameraPermission.request()
-            return
-        }
         compose.stackPage.Kirigami.PageStack.push(Qt.resolvedUrl("CameraPage.qml"), { done: name => compose.attached(name) })
     }
 
@@ -130,14 +122,6 @@ Item {
     }
 
     function record() {
-        if (microphonePermission.status !== Qt.PermissionStatus.Granted) {
-            if (microphonePermission.status === Qt.PermissionStatus.Denied && compose.microphoneAsked) {
-                compose.tell(qsTr("Mitori may not use the microphone. Allow it in the system settings."))
-            }
-            compose.microphoneAsked = true
-            microphonePermission.request()
-            return
-        }
         const voice = Media.newVoice()
         compose.voiceName = voice.name
         compose.cancelled = false
@@ -169,32 +153,17 @@ Item {
         anchors.margins: Kirigami.Units.largeSpacing
         importance: LookToast.Importance.Warning
     }
-    // Asked once already this time: a refusal now is a lasting one (Android asks no more).
-    property bool cameraAsked: false
-    property bool microphoneAsked: false
 
-
-    CameraPermission {
-        id: cameraPermission
-
-        onStatusChanged: {
-            if (status === Qt.PermissionStatus.Granted) {
-                compose.takePhoto()
-            } else if (status === Qt.PermissionStatus.Denied) {
-                compose.tell(qsTr("Mitori may not use the camera. Allow it in the system settings."))
-            }
-        }
+    // Asked before each photo and recording.
+    property DevicePermission cameraPermission: DevicePermission {
+        device: DevicePermission.Camera
+        onGranted: compose.takePhoto()
+        onRefused: compose.tell(qsTr("Mitori may not use the camera. Allow it in the system settings."))
     }
-    MicrophonePermission {
-        id: microphonePermission
-
-        onStatusChanged: {
-            if (status === Qt.PermissionStatus.Granted) {
-                compose.record()
-            } else if (status === Qt.PermissionStatus.Denied) {
-                compose.tell(qsTr("Mitori may not use the microphone. Allow it in the system settings."))
-            }
-        }
+    property DevicePermission microphonePermission: DevicePermission {
+        device: DevicePermission.Microphone
+        onGranted: compose.record()
+        onRefused: compose.tell(qsTr("Mitori may not use the microphone. Allow it in the system settings."))
     }
 
     FileDialog {
