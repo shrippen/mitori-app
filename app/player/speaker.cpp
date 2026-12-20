@@ -43,8 +43,11 @@ void Speaker::update()
     if (m_speech->state() == QTextToSpeech::Error) {
         next = State::NoVoice;
     } else if (m_state != State::Ready) {
-        const QList<QVoice> voices = m_speech->findVoices(QLocale::Japanese);
-        if (voices.isEmpty()) {
+        // Not findVoices(): it switches Android's engine through some 80 languages, for seconds.
+        m_speech->setLocale(QLocale(QLocale::Japanese));
+        // An engine without Japanese keeps its language, and these are that one's voices.
+        const QList<QVoice> voices = m_speech->availableVoices();
+        if (voices.isEmpty() || voices.constFirst().locale().language() != QLocale::Japanese) {
             next = State::NoVoice;
         } else {
             m_speech->setVoice(voices.constFirst());
