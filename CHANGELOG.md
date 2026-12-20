@@ -8,8 +8,10 @@ The arrow keys move between the tiles of the start menu.
 
 #### Improved
 - Start menu: with the keyboard, the arrow keys move from tile to tile, and the page follows the tile in focus. Before, only Tab did.
+- Android: scanning a DVD's code uses the phone's camera directly. It needs less memory and lets go of the camera while Mitori is in the background.
 
 #### Fixed
+- Android: "Scan code" said at once that Mitori may not use the camera, without ever asking, while an app such as KDE Connect or a screen reader was reading the screen. Now Android asks.
 - Shinki: Enter opens the tile in focus, as Space does.
 - Kante and Leinen: labels in capitals kept the small ß between them (“SCHLIEßEN”); now “SCHLIESSEN”.
 
@@ -19,8 +21,10 @@ Die Pfeiltasten führen durch die Kacheln des Startmenüs.
 
 #### Verbessert
 - Startmenü: Mit der Tastatur führen die Pfeiltasten von Kachel zu Kachel, und die Seite rollt zur Kachel im Fokus. Vorher ging das nur mit Tab.
+- Android: Das Scannen eines DVD-Codes nutzt die Kamera des Telefons direkt. Das braucht weniger Speicher und gibt die Kamera frei, solange Mitori im Hintergrund ist.
 
 #### Behoben
+- Android: „Code scannen“ meldete sofort, Mitori dürfe die Kamera nicht benutzen, ohne je zu fragen, solange eine App wie KDE Connect oder ein Bildschirmleser den Bildschirm mitliest. Jetzt fragt Android.
 - Shinki: Enter öffnet die Kachel im Fokus, wie die Leertaste.
 - Kante und Leinen: Beschriftungen in Großbuchstaben behielten ein kleines ß („SCHLIEßEN“); jetzt „SCHLIESSEN“.
 

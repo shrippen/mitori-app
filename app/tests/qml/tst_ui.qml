@@ -5,6 +5,7 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import Kante
 import Mitori
+import PhoneCamera
 
 // The pages as the user meets them: start menu, programme, technique sheet, comment, player.
 // Screenshots go to uiShotsDir (for a look, not compared).
@@ -3749,7 +3750,7 @@ TestCase {
         verify(uiCatalog.removeLesson(lessonId))
     }
 
-    // Scanning (fake frames, no camera): refused without a camera or permission, typing stays;
+    // Scanning (fake frames, no camera): refused without permission, typing stays;
     // Cancel changes nothing; a QR code without a code gets a sentence and the page stays; a
     // code goes the way of a typed one: its errors, its unlocking.
     function test_9n_videos_scan() {
@@ -3780,10 +3781,6 @@ TestCase {
             }, 5000)
         }
 
-        uiCatalog.setCamera("none")
-        mouseClick(scan)
-        compare(message.text, qsTr("This device has no camera. Type the code instead."))
-        verify(window.pageStack.currentItem === page)
         uiCatalog.setCamera("denied")
         mouseClick(scan)
         compare(message.text, qsTr("Mitori may not use the camera. Type the code instead, or allow it in the system settings."))
@@ -3845,11 +3842,14 @@ TestCase {
         // A camera that fails: a sentence of ours beside the foreign one, the way out stays.
         const failed = findChild(scanning, "scanError")
         verify(!failed.visible)
-        scanning.cameraFailed = true
+        scanning.cameraError = LiveCamera.Missing
+        tryVerify(() => failed.visible)
+        compare(failed.text, qsTr("This device has no camera. Type the code instead."))
+        scanning.cameraError = LiveCamera.Failed
         tryVerify(() => failed.visible)
         compare(failed.text, qsTr("The camera does not work; another program may be using it. Cancel and type the code instead."))
         verify(hint.visible && hint.text === qsTr("This QR code holds no DVD code. Use the one on the insert of the DVD."))
-        scanning.cameraFailed = false
+        scanning.cameraError = LiveCamera.NoError
 
         // Nothing foreign in the picture any more: the sentence goes.
         tryCompare(hint, "text", asked, mediaLoads)

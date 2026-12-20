@@ -79,10 +79,9 @@ Kirigami.ScrollablePage {
             page.codeMessage = ""       // the camera is there: an earlier refusal no longer holds
             page.Kirigami.PageStack.push(Qt.resolvedUrl("ScanPage.qml"), { done: code => page.redeem(code) })
         }
-        function onRefused(reason) {
+        function onRefused() {
             page.codeOk = false
-            page.codeMessage = reason === CodeScanner.Refusal.NoCamera ? qsTr("This device has no camera. Type the code instead.")
-                             : qsTr("Mitori may not use the camera. Type the code instead, or allow it in the system settings.")
+            page.codeMessage = qsTr("Mitori may not use the camera. Type the code instead, or allow it in the system settings.")
         }
     }
     function redeem(code) {

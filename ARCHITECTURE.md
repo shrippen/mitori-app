@@ -28,6 +28,7 @@ uses too.
 | `app/tests/`, `tests/`, `qa/` | C++ tests per service and store, the interface test that loads every page, the style test; Python checks of packages, texts, icons and licences; test sessions with personas. |
 | `app/android/`, `packaging/`, `scripts/`, `app/icons/`, `app/i18n/` | The Android package; Flatpak and AppImage; build, check and sync scripts; the icons the app brings along; translations. |
 | `third_party/mitori-daten/` | Submodule: the one source of the programme data, pinned to a tag. |
+| `third_party/phone-camera/` | Submodule: the phone's camera as the QML module `PhoneCamera` (preview, permission, letting go out of sight), shared with Klappe Companion. The scan page uses it as it would Qt's own camera. Changed in its repository, then the pin here. |
 | `app/third_party/` | Foreign code the app ships. Not edited here. |
 | `tools/`, `demo/`, `docs/`, `entwuerfe/` | Shinki's generators and the structure check (synced copy); demo start and shot list; landing page; concept, decisions and the click dummy (a template, no product code). |
 

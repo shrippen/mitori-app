@@ -24,5 +24,5 @@ for qrc in qmake_Mitori mitori_app_raw_qml_0 mitori_app_raw_qml_0_extra_qmldirs 
     resources+=(--resource "$RCC/$qrc.qrc")
 done
 mapfile -t files < <(find app/qml shinki/qml -name '*.qml' -not -path 'app/qml/Kante/*' | sort)
-"$QMLLINT" --block-scope-var-declaration disable --max-warnings 0 -I app/qml -I "$BUILD/qml" "${resources[@]}" "$@" "${files[@]}" \
+"$QMLLINT" --block-scope-var-declaration disable --max-warnings 0 -I app/qml -I "$BUILD/qml" -I "$BUILD/phone-camera" "${resources[@]}" "$@" "${files[@]}" \
     && echo "qmllint: no findings"

@@ -5,8 +5,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-# 6.9: DelegateChooser in QtQml.Models (ProgrammePage); before it lived in Qt.labs.qmlmodels.
-set(MITORI_QT_MIN 6.9)
+# 6.10: what phone-camera asks for.
+set(MITORI_QT_MIN 6.10)
 find_package(Qt6 ${MITORI_QT_MIN} REQUIRED COMPONENTS Core Gui Quick QuickControls2 Multimedia Sql Network Concurrent LinguistTools)
 find_package(ECM REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
@@ -45,6 +45,12 @@ add_custom_command(
     COMMENT "Checking programme data (mitori-daten/tools/daten.py)"
     VERBATIM
 )
+
+# The phone's camera (ScanPage), a submodule shared with Klappe Companion.
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/phone-camera/CMakeLists.txt")
+    message(FATAL_ERROR "third_party/phone-camera is empty; run git submodule update --init")
+endif()
+add_subdirectory(../third_party/phone-camera ${CMAKE_BINARY_DIR}/phone-camera)
 
 # Shinki (shinki/README.md): always offered in the style choice, the pages now reach it through
 # app/qml/Look. The build still ships without it (MITORI_SHINKI=OFF) for a stripped-down binary.
@@ -394,6 +400,7 @@ qt_add_resources(mitori_app "licences"
 target_include_directories(mitori_app PUBLIC catalog services store player platform)
 target_link_libraries(mitori_app PUBLIC Qt6::Quick Qt6::QuickControls2 Qt6::Multimedia Qt6::Sql Qt6::Network Qt6::Concurrent KF6::Kirigami monocypher ZXing)
 target_link_libraries(mitori_app PRIVATE Qt6Keychain::Qt6Keychain)
+target_link_libraries(mitori_app PUBLIC phone_camera phone_cameraplugin)
 # The video decoders tried in the background (player/decoders.cpp) need Qt's private headers;
 # without them the first player tries them. Only QFactoryLoader and the media plugin's create() are
 # used, both there since Qt 6.2 (symbol version Qt_6_PRIVATE_API, not tied to a patch release).
@@ -711,7 +718,7 @@ if(MITORI_BUILD_TESTS AND NOT ANDROID)
         platform/qrreader.cpp platform/qrreader.h store/bundlecrypto.cpp store/bundlecrypto.h)
     target_include_directories(tst_codescanner PRIVATE services platform store)
     target_compile_definitions(tst_codescanner PRIVATE MITORI_TEST_CAMERA)
-    target_link_libraries(tst_codescanner PRIVATE Qt6::Core Qt6::Gui Qt6::Multimedia Qt6::Qml Qt6::Concurrent Qt6::Test monocypher ZXing)
+    target_link_libraries(tst_codescanner PRIVATE Qt6::Core Qt6::Gui Qt6::Multimedia Qt6::Qml Qt6::Concurrent Qt6::Test monocypher ZXing phone_camera)
     set_target_properties(tst_codescanner PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
     add_test(NAME codescanner COMMAND tst_codescanner)
     set_tests_properties(codescanner PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

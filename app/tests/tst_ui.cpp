@@ -31,6 +31,7 @@
 #include "qrimage.h"
 
 Q_IMPORT_QML_PLUGIN(MitoriPlugin)
+Q_IMPORT_QML_PLUGIN(PhoneCameraPlugin)
 
 // The manifest's Lernpaket copy that this version cannot read (tst_ui.qml names it too).
 const QString kUnsupportedId = QStringLiteral("test-unsupported");

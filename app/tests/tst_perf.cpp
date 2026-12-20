@@ -22,6 +22,7 @@
 #include "practicelog.h"
 
 Q_IMPORT_QML_PLUGIN(MitoriPlugin)
+Q_IMPORT_QML_PLUGIN(PhoneCameraPlugin)
 
 // The pages' times with five years of use (tests/perf/tst_perf.qml): a heavy but real user. Budgets
 // there catch what became slow; with `-DCMAKE_BUILD_TYPE=RelWithDebInfo` the numbers are the user's.

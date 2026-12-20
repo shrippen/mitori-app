@@ -56,7 +56,7 @@ GPL-3.0-or-later. Texte und Listen aus `third_party/mitori-daten/quellen/` und d
 übernommenen Kommentare gehören ihren Verfassern (Shinkiryu-Verband).
 
 Die App enthält außerdem ZXing-C++ (Apache-2.0) mit librscpp (Apache-2.0) und libzueci (BSD-3-Clause)
-sowie Monocypher (BSD-2-Clause oder CC0-1.0). Ihre Lizenztexte liegen in `app/third_party/` und stehen
+sowie Monocypher (BSD-2-Clause oder CC0-1.0); für die Kamera `phone-camera` (MIT, vom selben Autor). Ihre Lizenztexte liegen in `app/third_party/` und stehen
 ebenfalls unter „Über Mitori“.
 
 Das APK enthält zusätzlich OpenSSL (Apache-2.0) für HTTPS und libomp aus dem Android NDK (Apache-2.0 mit
