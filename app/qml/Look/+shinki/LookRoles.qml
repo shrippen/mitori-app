@@ -63,6 +63,10 @@ QtObject {
         return pointSize > 0 ? Qt.font({ family: ShinkiStyle.uiFamily, pointSize: pointSize, features: { "tnum": 1 } })
                              : Qt.font({ family: ShinkiStyle.uiFamily, pixelSize: ShinkiStyle.smallSize, features: { "tnum": 1 } })
     }
+    // The figure before a list row's text (ShinkiListRow's leadingText).
+    function leadingFont() {
+        return Qt.font({ family: ShinkiStyle.uiFamily, pixelSize: ShinkiStyle.uiSize, features: { "tnum": 1 } })
+    }
     // Titles in the book face (Crimson Pro), as the sheet and player titles of the bible; without
     // a size the player title's.
     function titleFont(pointSize) {
