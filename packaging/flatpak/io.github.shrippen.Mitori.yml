@@ -18,6 +18,7 @@ finish-args:
   - --device=all           # GPU, and the camera for photos and the DVD's QR code (V4L2; no narrower option reaches it)
   - --socket=pulseaudio    # video sound
   - --talk-name=org.kde.Solid.PowerManagement   # screen brightness (player gesture)
+  - --filesystem=xdg-run/speech-dispatcher:ro   # pronunciation: the socket of the host's speech output
 
 # The app password: in the sandbox libsecret (runtime) keeps it in an encrypted file under the app's
 # data, keyed by the Secret portal; that needs no permission. Deliberately no
@@ -36,6 +37,47 @@ modules:
       - type: archive
         url: https://github.com/frankosterfeld/qtkeychain/archive/refs/tags/0.17.0.tar.gz
         sha256: 3b85c3929034b0a99da777130c34d99f006fcd3a9d56564159399a33fee0e504
+
+  # Pronunciation (glossary): the runtime's Qt speaks with its test engine only. The voice is the
+  # host's speech-dispatcher; the app brings its client library and Qt's plugin for it.
+  - name: dotconf           # the configure step of speech-dispatcher asks for it
+    cleanup: ['*']
+    sources:
+      - type: archive
+        url: https://github.com/williamh/dotconf/archive/refs/tags/v1.4.1.tar.gz
+        sha256: 5922c46cacf99b2ecc4853d28a2bda4a489292e73276e604bd9cba29dfca892d
+      - type: script
+        dest-filename: autogen.sh
+        commands:
+          - autoreconf -fi
+
+  - name: libspeechd        # the client library only, not the server
+    buildsystem: simple
+    build-commands:
+      - ./configure --prefix=/app --disable-static --disable-python --without-pulse --without-alsa
+      - make -C include install
+      - make -C src/api/c install
+      - make install-pkgconfigDATA
+    cleanup: [/include, /lib/pkgconfig, '*.la']
+    sources:
+      - type: archive
+        url: https://github.com/brailcom/speechd/releases/download/0.12.1/speech-dispatcher-0.12.1.tar.gz
+        sha256: b14a5238d287d2dcce4dd42bbd66ca65fa228e7e683708267f7b34036f7ba4b4
+
+  # The version of the runtime's Qt (6.11); only the plugin goes into the app.
+  - name: qtspeech
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_PREFIX_PATH=/app
+      - -DQT_FEATURE_speechd=ON
+      - -DINSTALL_PLUGINSDIR=lib/plugins
+    cleanup: [/include, /lib/cmake, /lib/pkgconfig, /lib/x86_64-linux-gnu, /lib/aarch64-linux-gnu, /lib/metatypes, /lib/modules, /mkspecs, /lib/sbom, /lib/qml, '/lib/libQt6TextToSpeech*', '*mock.so']
+    sources:
+      - type: archive
+        url: https://download.qt.io/official_releases/qt/6.11/6.11.3/submodules/qtspeech-everywhere-src-6.11.3.tar.xz
+        sha256: cfadb37721f20c2dc85926a1edbf6c165d9162ea38ccdb6cbc4466109a21578c
 
   # tools/daten.py (run by the build); build time only.
   - name: pyyaml

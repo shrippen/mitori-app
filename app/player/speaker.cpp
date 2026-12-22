@@ -8,7 +8,7 @@ Speaker::Speaker(const QString &engine, QObject *parent)
     : QObject(parent)
 {
 #ifdef MITORI_SPEECH
-    // Only the test engine (Flatpak's KDE runtime ships no other): no speech output here.
+    // Only the test engine (the KDE runtime ships no other): no speech output here.
     QStringList engines = QTextToSpeech::availableEngines();
     engines.removeAll(QStringLiteral("mock"));
     if (engine.isEmpty() && engines.isEmpty()) {
