@@ -8521,6 +8521,9 @@ TestCase {
                                      ["TechniquePickerPage", { course: "none", entryUid: "none" }],
                                      ["PlayerPage", { playlist: rows, index: 0 }]]) {
             const page = push(file, props)
+            if (file === "VideosPage") {
+                findChild(page, "subtitleSizeRow").visible = true       // as with learning videos
+            }
             look(file, page)
             if (file === "PlayerPage") {
                 // Room to spare: another font (the CI's) needs more than this machine's.
@@ -8544,7 +8547,12 @@ TestCase {
             popPage()
             wait(50)
         }
+        // The grade with the most points has the longest choice of their number.
         Programme.discipline = "aikido"
+        PracticeGrade.setGrade("aikido", "k1")
+        look("ExamPage of 1. Kyu", push("ExamPage"))
+        popPage()
+        PracticeGrade.setGrade("aikido", "k5")
         window.width = w
         window.height = h
         wait(200)

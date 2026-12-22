@@ -2,9 +2,6 @@
 
 // What scrolls sideways on purpose may be wider (a tab row, a table, a year of days).
 function scrollsSideways(item) {
-    if (/HeatGrid/.test(String(item))) {
-        return true
-    }
     return item.contentWidth !== undefined && item.flickableDirection !== undefined
             && item.contentWidth > item.width + 1
 }

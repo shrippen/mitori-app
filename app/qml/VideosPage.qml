@@ -382,6 +382,8 @@ Kirigami.ScrollablePage {
 
         // The subtitles' size, once a package of learning videos (they bring subtitles) is unlocked.
         LookSettingRow {
+            id: sizeRow
+
             objectName: "subtitleSizeRow"
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.largeSpacing
@@ -392,6 +394,7 @@ Kirigami.ScrollablePage {
 
             ChoiceBar {
                 objectName: "subtitleSize"
+                width: Math.min(implicitWidth, sizeRow.width)
                 model: [qsTr("Small"), qsTr("Normal"), qsTr("Large"), qsTr("Very large")]
                 currentIndex: Videos.subtitleSize
                 onActivated: index => Videos.subtitleSize = index

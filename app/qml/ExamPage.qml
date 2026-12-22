@@ -100,12 +100,15 @@ Kirigami.ScrollablePage {
         }
 
         LookSettingRow {
+            id: countRow
+
             Layout.fillWidth: true
             section: qsTr("Mock exam %1").arg(page.gradeName)
             title: qsTr("Points from the %1").arg(page.gradeName)
 
             ChoiceBar {
                 objectName: "countChoice"
+                width: Math.min(implicitWidth, countRow.width)
                 model: page.counts.map(n => n === 0 ? qsTr("all %1").arg(page.size) : String(n))
                 currentIndex: page.countIndex
                 onActivated: index => Exam.count = page.counts[index]
