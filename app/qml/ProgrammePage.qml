@@ -60,27 +60,14 @@ Kirigami.Page {
         interval: 1600
         onTriggered: page.returnedId = ""
     }
-    // A tablet sideways keeps the list and the small player side by side.
-    readonly property bool wide: Tablet.wide(width, height) || (width > height && noteHold)
+    // A tablet sideways keeps the list and the small player side by side, also while a note is typed
+    // in it and the on-screen keyboard shrinks the page.
+    readonly property TypingHold hold: TypingHold { target: page }
+    readonly property bool wide: hold.wide
     // Discipline and grades scroll away with the rows on a tablet and on a phone held sideways,
     // where they would leave the list little height. The window's height, not the page's: the
     // header they leave changes the page's height (a binding loop).
     readonly property bool chooserScrolls: wide || width > Window.height
-    // The on-screen keyboard may shrink the page while a note is typed in the small player: from
-    // the field's focus on the player stays until the page is high again or the player goes. A tap
-    // on "Add" or a row takes the focus while the keyboard is still open.
-    property bool noteHold: false
-    onHeightChanged: page.endNoteHold()
-    function dropNoteHold() {
-        if (!player) {
-            noteHold = false
-        }
-    }
-    function endNoteHold() {
-        if (height >= Tablet.minHeight && !(player && player.noteFocused)) {
-            noteHold = false
-        }
-    }
     readonly property var playlist: rows.filter(r => page.playable(r))
     readonly property bool split: wide && playlist.length > 0
     // List and right pane; a grade without forms has only its card.
@@ -529,15 +516,6 @@ Kirigami.Page {
                     id: paneView
 
                     compact: true
-                    onNoteFocusedChanged: {
-                        if (noteFocused) {
-                            page.noteHold = true
-                        } else {
-                            page.endNoteHold()
-                        }
-                    }
-                    // Later: the pane goes while `split` is being updated, and `split` hangs on the hold.
-                    Component.onDestruction: Qt.callLater(page.dropNoteHold)
                     autoPlay: page.isCurrentPage && page.started && !page.paneEntry
                     onPlayTapped: page.started = true
                     playlist: page.playlist

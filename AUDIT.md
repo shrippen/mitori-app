@@ -85,6 +85,7 @@ Aufwand klein. Risiko gering: Für den Dienst gibt es einen eigenen Test, und de
 Beleg: `app/qml/AllNotesPage.qml:22-45`, `app/qml/AllNotesPage.qml:49-52`, `app/services/allnotes.h:28`, `app/services/allnotes.h:38`, `app/catalog/lessons.h:31`.
 
 ### 7. Die Programmseite hat einen eigenen Schutz gegen das Umspringen bei offener Bildschirmtastatur
+Behoben: #183
 
 Öffnet sich auf dem Tablet die Bildschirmtastatur, wird das Fenster niedriger. Ohne Schutz springt die Seite dann von zwei Spalten auf eine. Dafür gibt es den Baustein `TypingHold`. Vier Seiten nutzen ihn, darunter alle Listen mit Seite daneben. Die Programmseite baut stattdessen eine eigene, einfachere Fassung, die nur auf das Notizfeld des Spielers achtet. Das Drehen des Geräts behandelt sie nicht so, wie `TypingHold` es tut. Ein Fehler beim Tippen auf dem Tablet muss deshalb an zwei Stellen gesucht und behoben werden, und die Programmseite verhält sich beim Tippen anders als die übrigen Seiten.
 

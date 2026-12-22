@@ -6126,7 +6126,7 @@ TestCase {
         tryVerify(() => player.playing && player.position > player.from + 300, mediaLoads, "it plays right away")
     }
 
-    // The hold ends with the player: no field, no pane, no hold.
+    // The hold ends with the keyboard, also when the player and its field have gone.
     function test_2v_k_hold_ends_with_player_data() {
         return [
             { tag: "turned upright", away: page => {
@@ -6139,7 +6139,7 @@ TestCase {
             { tag: "grade card", away: page => {
                 page.grade = "kaiden"
                 tryVerify(() => !page.player)
-                tryVerify(() => !page.wide, 2000, "no player, no hold: still the low window")
+                verify(page.wide, "until the keyboard has closed, as on every page")
                 window.height = 800
                 page.grade = "chuden"
             } }
