@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import QtCore
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -18,38 +17,11 @@ Kirigami.Page {
     property Item lookScope: LookScope { target: page }
     background: Rectangle { color: Look.backgroundColor }
 
-    // "" = all, a discipline's id, or "courses"; kept for the next time.
-    property string filter: ""
-    Settings {
-        id: settings
-
-        property alias allNotesFilter: page.filter
-    }
-    // A remembered discipline that no longer exists: all (also when Settings loads it). Another
-    // filter starts at the top of the list.
-    onFilterChanged: {
-        if (filter !== "" && filter !== page.coursesFilter && filter !== page.lessonsFilter
-                && !Programme.disciplines.some(d => d.id === filter)) {
-            Qt.callLater(() => page.filter = "")     // not inside the change (Settings records it)
-        }
-        // Learning videos without notes any more (a remembered filter): later, the model may not have its rows yet.
-        if (filter === page.lessonsFilter) {
-            Qt.callLater(() => {
-                if (page.filter === page.lessonsFilter && notesModel.lessonNotes === 0) {
-                    page.filter = ""
-                }
-            })
-        }
-        settings.setValue("allNotesFilter", filter)  // now, not a moment later (the page may go)
-        if (filter !== listFilter) {
-            listFilter = filter
-            Qt.callLater(() => list.positionViewAtBeginning())
-        }
-    }
-    // The filter the list was last at the top for (Settings reports the same filter again).
-    property string listFilter: ""
-    readonly property string coursesFilter: "courses"     // AllNotes::kCourses
-    readonly property string lessonsFilter: "lern"        // the discipline of a Lernpaket's techniques (Lessons::kDiscipline)
+    // "" = all, a discipline's id, or "courses" (AllNotes keeps it). Another one starts at the top.
+    property alias filter: notesModel.filter
+    onFilterChanged: Qt.callLater(() => list.positionViewAtBeginning())
+    readonly property string coursesFilter: notesModel.coursesFilter
+    readonly property string lessonsFilter: notesModel.lessonsFilter    // a Lernpaket's techniques
     // The chip for the learning videos: when there are notes on them (or it is the filter kept). A bool of its
     // own: the chips are made anew when it changes, not with every note.
     readonly property bool hasLessonChip: notesModel.lessonNotes > 0 || filter === lessonsFilter
@@ -63,7 +35,6 @@ Kirigami.Page {
         practice: Practice
         courses: Courses
         programme: Programme
-        filter: page.filter
     }
 
     title: qsTr("All notes")

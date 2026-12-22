@@ -116,6 +116,28 @@ private slots:
         QCOMPARE(s.notes->count(), 2);
     }
 
+    // The filter is kept for the next time; one that no longer exists shows all.
+    void filterKept()
+    {
+        QSettings().clear();
+        {
+            auto s = made(u"kept"_s);
+            QCOMPARE(s.notes->filter(), QString());
+            s.notes->setFilter(u"daitoryu"_s);
+        }
+        {
+            auto s = made(u"kept"_s);
+            QCOMPARE(s.notes->filter(), u"daitoryu"_s);
+            s.notes->setFilter(u"kendo"_s);
+            QCOMPARE(s.notes->filter(), QString());
+            s.notes->setFilter(AllNotes::lessonsFilter());
+            QCOMPARE(s.notes->filter(), QString());
+        }
+        QSettings().setValue(u"allNotesFilter"_s, u"kendo"_s);
+        auto s = made(u"kept"_s);
+        QCOMPARE(s.notes->filter(), QString());
+    }
+
     // A note on a Lernpaket's technique: titled with its package, in the "lern" discipline, never "no
     // longer in the programme"; the title follows the package coming and going (its name stays).
     void lessonNotes()

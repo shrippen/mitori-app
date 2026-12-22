@@ -88,7 +88,6 @@ uses too.
 
 ## Known deviations
 
-- The page "All notes" stores its filter itself (`AUDIT.md`, finding 6).
 - The programme page has its own guard for typing (`AUDIT.md`, finding 7).
 - The catalog hands the data on raw; six services search them by field name, and
   seven listen for the language themselves (`AUDIT.md`, finding 8).
