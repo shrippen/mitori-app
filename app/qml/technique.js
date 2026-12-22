@@ -1,6 +1,6 @@
 .pragma library
 
-// How a technique is written, the same in every list. `t` is an entry of Programme or Library.
+// How a technique is written, the same in the lists of techniques. `t` is an entry of Programme or Library.
 
 // "Ikkyo (Omote)"; one with a number has its addition in the line below (addition()).
 function name(t) {
