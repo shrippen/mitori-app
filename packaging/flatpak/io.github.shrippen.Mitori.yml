@@ -58,6 +58,8 @@ modules:
       - make -C include install
       - make -C src/api/c install
       - make install-pkgconfigDATA
+      # flatpak-builder does it by itself only from 1.4.5 on (the release's runner has an older one).
+      - install -Dm644 -t ${FLATPAK_DEST}/share/licenses/${FLATPAK_ID}/libspeechd COPYING.LGPL
     cleanup: [/include, /lib/pkgconfig, '*.la']
     sources:
       - type: archive
