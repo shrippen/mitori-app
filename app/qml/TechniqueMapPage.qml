@@ -56,10 +56,9 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
 
-            LookSegmented {
+            ChoiceBar {
                 // A phone: a line of its own.
                 width: page.wide ? implicitWidth : filters.width
-                model: Programme.disciplines.map(d => d.kurzname)
                 currentIndex: Programme.disciplines.findIndex(d => d.id === page.discipline)
                 onActivated: index => {
                     page.discipline = Programme.disciplines[index].id

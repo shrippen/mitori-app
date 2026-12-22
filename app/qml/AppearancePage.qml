@@ -43,6 +43,8 @@ Kirigami.ScrollablePage {
 
         LookButton {
             objectName: "introButton"
+            Layout.fillWidth: true
+            Layout.maximumWidth: implicitWidth
             icon.name: "documentinfo"
             text: qsTr("Show the introduction")
             onClicked: page.Kirigami.PageStack.push(Qt.resolvedUrl("WelcomePage.qml"))
@@ -61,6 +63,7 @@ Kirigami.ScrollablePage {
         }
         LookSwitch {
             objectName: "updateCheck"
+            Layout.fillWidth: true
             visible: Updates.supported
             text: qsTr("Tell me when a new version is out")
             checked: Updates.enabled

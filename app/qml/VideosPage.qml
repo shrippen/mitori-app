@@ -151,14 +151,14 @@ Kirigami.ScrollablePage {
             readonly property bool narrow: page.width < Kirigami.Units.gridUnit * 26
 
             Layout.fillWidth: true
-            columns: narrow ? 2 : 3
+            columns: Tablet.tight(page.width) ? 1 : narrow ? 2 : 3
 
             LookTextField {
                 id: codeField
 
                 objectName: "codeField"
                 Layout.fillWidth: true
-                Layout.columnSpan: codeRow.narrow ? 2 : 1
+                Layout.columnSpan: codeRow.columns === 2 ? 2 : 1
                 placeholderText: "XXXXX-XXXXX-…"
                 font: Look.monoFont(Look.defaultFont.pointSize)
                 inputMethodHints: Qt.ImhUppercaseOnly | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
@@ -195,6 +195,8 @@ Kirigami.ScrollablePage {
             wrapMode: Text.Wrap
         }
         LookButton {
+            Layout.fillWidth: true
+            Layout.maximumWidth: implicitWidth
             text: qsTr("Order on shinkiryu.de")
             icon.name: "internet-services"
             onClicked: Qt.openUrlExternally("https://www.shinkiryu.de/shinkiryu/de/DVD.php")
@@ -388,12 +390,12 @@ Kirigami.ScrollablePage {
             title: qsTr("Size")
             hint: qsTr("grows with the picture")
 
-            LookSegmented {
+            ChoiceBar {
                 objectName: "subtitleSize"
                 model: [qsTr("Small"), qsTr("Normal"), qsTr("Large"), qsTr("Very large")]
                 currentIndex: Videos.subtitleSize
                 onActivated: index => Videos.subtitleSize = index
-                Accessible.name: qsTr("Subtitle size")
+                label: qsTr("Subtitle size")
             }
         }
 

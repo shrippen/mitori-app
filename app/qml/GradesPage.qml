@@ -103,8 +103,9 @@ Kirigami.ScrollablePage {
 
                     // Where a waiting time counts from the start of training (Shinki Toho Shoden): its day,
                     // saved as it is typed or picked; emptied, it goes.
-                    RowLayout {
+                    GridLayout {
                         Layout.fillWidth: true
+                        columns: Tablet.tight(page.width) ? 1 : 2
                         visible: Courses.countsFromStart(block.discipline)
 
                         LookLabel {
@@ -159,9 +160,11 @@ Kirigami.ScrollablePage {
                         spacing: Kirigami.Units.smallSpacing
 
                         // Grade and day fill the row, place and "Add" the next: the edges stand flush.
-                        RowLayout {
+                        GridLayout {
                             Layout.fillWidth: true
-                            spacing: Kirigami.Units.smallSpacing
+                            columns: Tablet.tight(page.width) ? 1 : 2
+                            columnSpacing: Kirigami.Units.smallSpacing
+                            rowSpacing: Kirigami.Units.smallSpacing
 
                             LookComboBox {
                                 id: gradeBox
@@ -183,9 +186,11 @@ Kirigami.ScrollablePage {
                                 Accessible.name: qsTr("Day of the exam")
                             }
                         }
-                        RowLayout {
+                        GridLayout {
                             Layout.fillWidth: true
-                            spacing: Kirigami.Units.smallSpacing
+                            columns: Tablet.tight(page.width) ? 1 : 2
+                            columnSpacing: Kirigami.Units.smallSpacing
+                            rowSpacing: Kirigami.Units.smallSpacing
 
                             LookTextField {
                                 id: placeField

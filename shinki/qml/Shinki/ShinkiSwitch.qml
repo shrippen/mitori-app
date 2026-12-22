@@ -10,7 +10,7 @@ QQC2.Switch {
     spacing: ShinkiStyle.gridSpace * 2
     padding: 0
     implicitWidth: text !== "" ? implicitContentWidth : implicitIndicatorWidth     // the label pads past the track
-    implicitHeight: Math.max(ShinkiStyle.rowMinSpace, implicitIndicatorHeight)
+    implicitHeight: Math.max(ShinkiStyle.rowMinSpace, implicitIndicatorHeight, implicitContentHeight)
 
     indicator: Rectangle {
         x: control.leftPadding
@@ -44,5 +44,6 @@ QQC2.Switch {
         font.family: ShinkiStyle.uiFamily
         font.pixelSize: ShinkiStyle.uiSize
         verticalAlignment: Text.AlignVCenter
+        wrapMode: Text.Wrap
     }
 }

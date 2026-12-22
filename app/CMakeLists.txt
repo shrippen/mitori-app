@@ -79,6 +79,7 @@ qt_add_qml_module(mitori_app
         qml/TypingHold.qml
         qml/ListAndPage.qml
         qml/ChipRow.qml
+        qml/ChoiceBar.qml
         qml/CommentPage.qml
         qml/PlayerPage.qml
         qml/PlayerView.qml

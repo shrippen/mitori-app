@@ -84,14 +84,13 @@ Kirigami.ScrollablePage {
         LookSectionLabel {
             text: qsTr("Today I practise")
         }
-        LookSegmented {
+        ChoiceBar {
             objectName: "todayDiscipline"
             Layout.fillWidth: true
-            model: Programme.disciplines.map(d => d.kurzname)
+            Layout.minimumWidth: 0
             currentIndex: Programme.disciplines.findIndex(d => d.id === page.discipline)
             // The discipline chosen last, as on the programme page: kept for the next time.
             onActivated: index => Programme.discipline = Programme.disciplines[index].id
-            Accessible.name: qsTr("Discipline")
         }
         ChipRow {
             Layout.fillWidth: true
@@ -158,9 +157,10 @@ Kirigami.ScrollablePage {
                 Layout.alignment: Qt.AlignTop
                 spacing: Kirigami.Units.largeSpacing
 
-                RowLayout {
+                GridLayout {
                     Layout.fillWidth: true
-                    spacing: Kirigami.Units.largeSpacing
+                    columns: Tablet.tight(page.width) ? 1 : 2
+                    columnSpacing: Kirigami.Units.largeSpacing
 
                     LookKpi {
                         objectName: "dueCount"
@@ -199,7 +199,7 @@ Kirigami.ScrollablePage {
 
                 LookCalendarHeatmap {
                     objectName: "todayHeatmap"
-                    weeks: 12
+                    weeks: Tablet.tight(page.width) ? 8 : 12
                     levels: {
                         const bounds = [1, 3, 6, 10]
                         const l = {}
@@ -221,7 +221,7 @@ Kirigami.ScrollablePage {
                         }
                         return t
                     }
-                    Accessible.name: qsTr("Practice days of the last 12 weeks")
+                    Accessible.name: qsTr("Practice days of the last %1 weeks").arg(weeks)
                 }
                 LookLegend {
                     objectName: "todayLegend"
@@ -273,11 +273,12 @@ Kirigami.ScrollablePage {
                 }
 
                 LookSectionLabel {
+                    Layout.fillWidth: true
                     text: qsTr("Intervals · days until due again")
                 }
                 GridLayout {
                     Layout.fillWidth: true
-                    columns: page.wide ? 4 : 2
+                    columns: page.wide ? 4 : Tablet.tight(page.width) ? 1 : 2
                     columnSpacing: Kirigami.Units.largeSpacing
 
                     Repeater {

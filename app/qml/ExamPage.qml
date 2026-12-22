@@ -54,12 +54,11 @@ Kirigami.ScrollablePage {
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
-        LookSegmented {
+        ChoiceBar {
             Layout.fillWidth: true
-            model: Programme.disciplines.map(d => d.kurzname)
+            Layout.minimumWidth: 0
             currentIndex: Programme.disciplines.findIndex(d => d.id === page.discipline)
             onActivated: index => Programme.discipline = Programme.disciplines[index].id
-            Accessible.name: qsTr("Discipline")
         }
 
         LookHint {
@@ -105,12 +104,12 @@ Kirigami.ScrollablePage {
             section: qsTr("Mock exam %1").arg(page.gradeName)
             title: qsTr("Points from the %1").arg(page.gradeName)
 
-            LookSegmented {
+            ChoiceBar {
                 objectName: "countChoice"
                 model: page.counts.map(n => n === 0 ? qsTr("all %1").arg(page.size) : String(n))
                 currentIndex: page.countIndex
                 onActivated: index => Exam.count = page.counts[index]
-                Accessible.name: qsTr("Number of points")
+                label: qsTr("Number of points")
             }
         }
         LookSettingRow {

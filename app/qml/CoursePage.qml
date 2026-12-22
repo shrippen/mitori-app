@@ -300,15 +300,14 @@ Kirigami.ScrollablePage {
                         level: 3
                         text: qsTr("Plan an exam here")
                     }
-                    LookSegmented {
+                    ChoiceBar {
                         Layout.fillWidth: true
-                        model: Programme.disciplines.map(d => d.kurzname)
+                        Layout.minimumWidth: 0
                         currentIndex: Programme.disciplines.findIndex(d => d.id === page.examDiscipline)
                         onActivated: index => {
                             page.examDiscipline = Programme.disciplines[index].id
                             page.examGrade = Courses.nextGrade(page.examDiscipline)
                         }
-                        Accessible.name: qsTr("Discipline")
                     }
                     Flow {
                         Layout.fillWidth: true

@@ -20,7 +20,7 @@ Flow {
         ChoiceTile {
             required property int index
 
-            width: Math.max(Look.unit(140), (choice.width - choice.spacing) / 2)
+            width: Math.min(choice.width, Math.max(Look.unit(140), (choice.width - choice.spacing) / 2))
             tileName: "languageTile"
             text: choice.names[index]
             checked: Appearance.language === index

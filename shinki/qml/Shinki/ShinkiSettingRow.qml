@@ -54,22 +54,25 @@ Item {
                 Layout.alignment: Qt.AlignTop
                 spacing: ShinkiStyle.gridSpace
 
-                Row {
+                RowLayout {
+                    Layout.fillWidth: true
                     spacing: ShinkiStyle.gridSpace * 2
 
                     Text {
                         id: titleText
 
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: Math.ceil(implicitWidth)
                         text: row.title
                         color: ShinkiStyle.ink
                         font.family: ShinkiStyle.uiFamily
                         font.pixelSize: ShinkiStyle.uiSize
+                        wrapMode: Text.WordWrap
                     }
                     Rectangle {
                         visible: row.modified
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: ShinkiStyle.levelDotSize
-                        height: width
+                        Layout.preferredWidth: ShinkiStyle.levelDotSize
+                        Layout.preferredHeight: ShinkiStyle.levelDotSize
                         color: ShinkiStyle.red
                     }
                 }
