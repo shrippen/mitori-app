@@ -1,0 +1,144 @@
+import QtQuick
+import QtTest
+import Mitori
+
+// The way through the app with the keys alone: few stops to the player beside the list, and the
+// focus back where it was after a page has gone.
+TestCase {
+    id: test
+
+    name: "Keyboard"
+    when: windowShown
+
+    property var window: null
+
+    function initTestCase() {
+        const component = Qt.createComponent("Mitori", "Main")
+        verify(component.status === Component.Ready, component.errorString())
+        window = component.createObject(null, { width: 1280, height: 800 })
+        window.show()
+        tryVerify(() => window.pageStack.currentItem !== null)
+        window.requestActivate()
+        tryVerify(() => window.active)
+    }
+    function cleanupTestCase() {
+        window.destroy()
+    }
+    function cleanup() {
+        while (window.pageStack.depth > 1) {
+            slidIn()
+            window.pageStack.pop()
+        }
+    }
+
+    function slidIn() {
+        const page = window.pageStack.currentItem
+        tryVerify(() => !window.pageStack.columnView.moving && page.enabled
+                        && Math.abs(page.mapToItem(window.contentItem, 0, 0).x) < 1, 15000, "the page has slid in")
+    }
+    function push(name) {
+        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/" + name + ".qml"))
+        slidIn()
+        return window.pageStack.currentItem
+    }
+    function inside(item, ancestor) {
+        for (let p = item; p; p = p.parent) {
+            if (p === ancestor) {
+                return true
+            }
+        }
+        return false
+    }
+    // Not compare(): on a difference it walks through both items.
+    function focused(item, what) {
+        verify(window.activeFocusItem === item, (what || "the focus") + ": " + window.activeFocusItem)
+    }
+    function chips(item) {
+        let all = []
+        for (const child of item.children) {
+            if (child.visible && child.checkable === true && child.choice !== undefined) {
+                all.push(child)
+            }
+            all = all.concat(chips(child))
+        }
+        return all
+    }
+    function programme() {
+        Programme.discipline = "aikido"
+        PracticeGrade.setGrade("aikido", "k5")
+        const page = push("ProgrammePage")
+        tryVerify(() => page.twoPanes)
+        const list = findChild(page, "programmeList")
+        tryVerify(() => list.count > 10 && list.itemAtIndex(3))
+        return page
+    }
+    function firstRow(page) {
+        const list = findChild(page, "programmeList")
+        return list.itemAtIndex(page.rows.findIndex(r => r.kind === "entry"))
+    }
+
+    // The grades are one stop: Tab passes them, the arrows go from one to the next.
+    function test_chips_one_stop() {
+        const page = programme()
+        const all = chips(page)
+        verify(all.length > 5)
+        const chosen = all.find(c => c.checked)
+        chosen.forceActiveFocus(Qt.TabFocusReason)
+        const at = all.indexOf(chosen)
+
+        keyClick(Qt.Key_Right)
+        focused(all[at + 1])
+        keyClick(Qt.Key_Left)
+        focused(chosen)
+        keyClick(Qt.Key_End)
+        focused(all[all.length - 1])
+        keyClick(Qt.Key_Home)
+        focused(all[0])
+
+        keyClick(Qt.Key_Tab)
+        verify(all.indexOf(window.activeFocusItem) < 0, "Tab leaves the grades")
+        keyClick(Qt.Key_Backtab)
+        focused(chosen, "and comes back to the chosen one")
+    }
+
+    // F6 goes from the list to what stands beside it and back.
+    function test_f6_between_panes() {
+        const page = programme()
+        const row = firstRow(page)
+        const pane = findChild(page, "rightPane")
+        verify(pane)
+        row.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_F6)
+        verify(inside(window.activeFocusItem, pane), "F6 from a row: " + window.activeFocusItem)
+        keyClick(Qt.Key_F6)
+        focused(row, "F6 back")
+    }
+
+    // Back leaves the focus where it was before the page came.
+    function test_back_restores_focus() {
+        const page = programme()
+        const row = firstRow(page)
+        row.forceActiveFocus(Qt.TabFocusReason)
+        push("SearchPage")
+        verify(!row.activeFocus)
+        keyClick(Qt.Key_Escape)
+        tryCompare(window.pageStack, "depth", 2)
+        slidIn()
+        tryVerify(() => window.activeFocusItem === row)
+    }
+
+    // The same after a dialog.
+    function test_dialog_restores_focus() {
+        const page = programme()
+        const row = firstRow(page)
+        row.forceActiveFocus(Qt.TabFocusReason)
+        const sheet = findChild(page, "techniqueSheet")
+        sheet.entry = row.entry
+        sheet.open()
+        tryVerify(() => sheet.opened)
+        verify(!row.activeFocus)
+        keyClick(Qt.Key_Escape)
+        tryVerify(() => !sheet.visible)
+        tryVerify(() => window.activeFocusItem === row)
+    }
+}

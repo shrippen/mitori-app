@@ -4667,7 +4667,7 @@ TestCase {
             keyClick(Qt.Key_Tab)
         verify(list.activeFocus, "Tab reaches the list after the filter")
         keyClick(Qt.Key_Backtab)
-        compare(window.activeFocusItem, findChild(page, "filter_courses"), "Shift+Tab goes back to the filter")
+        compare(window.activeFocusItem, findChild(page, "filter_all"), "Shift+Tab goes back to the chosen filter")
         keyClick(Qt.Key_Tab)
         verify(list.activeFocus)
         // A whole round of Tab: the toolbar (Back), every chip and the list, each once.

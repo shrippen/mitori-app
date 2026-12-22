@@ -58,13 +58,12 @@ Kirigami.Page {
         anchors.fill: parent
         spacing: 0
 
-        Flow {
+        ChipRow {
             Layout.fillWidth: true
             padding: Kirigami.Units.smallSpacing
             objectName: "filter"
             leftPadding: Kirigami.Units.largeSpacing
             rightPadding: notesView.rightPadding        // in line with the notes
-            spacing: Kirigami.Units.smallSpacing
 
             Repeater {
                 model: [{ id: "", name: qsTr("All") }].concat(Programme.disciplines.map(d => ({ id: d.id, name: d.kurzname })))
