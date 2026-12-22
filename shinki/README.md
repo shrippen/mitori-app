@@ -56,7 +56,7 @@ nimmt darum das etwas dunklere `#6B655F` (nahe an `--muted` der Clickdummy-Seite
 | `paperAlt` | `#FAF9F7` | zweite Fläche: große Kachel, letzte Notiz, rechte Spalte am Tablet | |
 | `chip` | `#F3F1EE` | Hinweisfläche, Marke, Knopf unter dem Zeiger | |
 | `line` | `#E6E2DD` | feine Linien, Rahmen, Trenner | 1,3 (Linie, kein Text) |
-| `mark` | `#8C857E` | Rand eines leeren Zeichens: ungewählte Bewertung, leerer Punkt, Rest einer Leiste, Schalter aus | 3,6 (`paperAlt` 3,5; mindestens 3, WCAG 1.4.11) |
+| `mark` | `#8C857E` | Rand eines Zeichens: ungewählte Bewertung, Punkt, Rest einer Leiste, Schalter aus | 3,6 (`paperAlt` 3,5; mindestens 3, WCAG 1.4.11) |
 | `ink` | `#1D1B1A` | Text, Symbole, gewähltes Tempo | 17,2 |
 | `inkMuted` | `#6B655F` | Nebentext: Untertitel, Achsen, Zeiten | 5,8 (`paperAlt` 5,5, `chip` 5,1, `selected` 4,9) |
 | `selected` | `#FBEAEB` | gewählte Listenzeile (9 % `red` in `paper` gemischt) | |
