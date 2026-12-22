@@ -487,265 +487,31 @@ if(MITORI_BUILD_TESTS AND NOT ANDROID)
     # The fake camera (services/codescanner): in test builds only.
     target_compile_definitions(mitori_app PRIVATE MITORI_TEST_CAMERA)
     find_package(Qt6 REQUIRED COMPONENTS Test)
-    qt_add_executable(tst_catalog tests/tst_catalog.cpp catalog/catalog.cpp catalog/catalog.h)
-    target_include_directories(tst_catalog PRIVATE catalog)
-    target_compile_definitions(tst_catalog PRIVATE MITORI_DATEN_JSON="${MITORI_DATEN_JSON}")
-    target_link_libraries(tst_catalog PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
-    add_dependencies(tst_catalog mitori)
-    set_target_properties(tst_catalog PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME catalog COMMAND tst_catalog)
-
-    qt_add_executable(tst_programme tests/tst_programme.cpp services/programme.cpp services/programme.h
-        services/practicegrade.cpp services/practicegrade.h
-        services/courses.cpp services/courses.h
-        store/coursebook.cpp store/coursebook.h store/tablemerge.cpp store/tablemerge.h store/icsreader.cpp store/icsreader.h store/device.h
-        platform/devicecalendar.cpp platform/devicecalendar.h platform/sharefile.cpp platform/sharefile.h store/mediastore.cpp store/mediastore.h store/zipwriter.cpp store/zipwriter.h store/notebookexport.cpp store/notebookexport.h
-        catalog/catalog.cpp catalog/catalog.h)
-    target_include_directories(tst_programme PRIVATE catalog services store platform)
-    target_compile_definitions(tst_programme PRIVATE MITORI_DATEN_JSON="${MITORI_DATEN_JSON}"
-        TEST_BUNDLE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/bundle"
-        TEST_DATA_DIR="${CMAKE_BINARY_DIR}/test-data/programme")
-    target_link_libraries(tst_programme PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Sql Qt6::Network Qt6::Test)
-    set_target_properties(tst_programme PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_dependencies(tst_programme mitori)
-    add_test(NAME programme COMMAND tst_programme)
-
-    qt_add_executable(tst_exam tests/tst_exam.cpp services/exam.cpp services/exam.h
-        services/programme.cpp services/programme.h catalog/catalog.cpp catalog/catalog.h)
-    target_include_directories(tst_exam PRIVATE catalog services store)
-    target_compile_definitions(tst_exam PRIVATE MITORI_DATEN_JSON="${MITORI_DATEN_JSON}")
-    target_link_libraries(tst_exam PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
-    set_target_properties(tst_exam PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_dependencies(tst_exam mitori)
-    add_test(NAME exam COMMAND tst_exam)
-
-    qt_add_executable(tst_glossary tests/tst_glossary.cpp services/glossary.cpp services/glossary.h
-        player/speaker.cpp player/speaker.h catalog/catalog.cpp catalog/catalog.h)
-    target_include_directories(tst_glossary PRIVATE catalog services store player)
-    target_compile_definitions(tst_glossary PRIVATE MITORI_DATEN_JSON="${MITORI_DATEN_JSON}")
-    target_link_libraries(tst_glossary PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
-    if(TARGET Qt6::TextToSpeech)
-        target_link_libraries(tst_glossary PRIVATE Qt6::TextToSpeech)
-        target_compile_definitions(tst_glossary PRIVATE MITORI_SPEECH)
-    endif()
-    set_target_properties(tst_glossary PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_dependencies(tst_glossary mitori)
-    add_test(NAME glossary COMMAND tst_glossary)
-
-    qt_add_executable(tst_practice tests/tst_practice.cpp services/practice.cpp services/practice.h
-        store/practicelog.cpp store/practicelog.h store/tablemerge.cpp store/tablemerge.h store/schedule.cpp store/schedule.h store/mediastore.cpp store/mediastore.h)
-    target_include_directories(tst_practice PRIVATE services store)
-    target_compile_definitions(tst_practice PRIVATE TEST_DATA_DIR="${CMAKE_BINARY_DIR}/test-data/practice")
-    target_link_libraries(tst_practice PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Sql Qt6::Test)
-    set_target_properties(tst_practice PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME practice COMMAND tst_practice)
-
-    qt_add_executable(tst_schedule tests/tst_schedule.cpp store/schedule.cpp store/schedule.h store/practicelog.h)
-    target_include_directories(tst_schedule PRIVATE store)
-    target_link_libraries(tst_schedule PRIVATE Qt6::Core Qt6::Test)
-    set_target_properties(tst_schedule PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME schedule COMMAND tst_schedule)
-
-    qt_add_executable(tst_allnotes tests/tst_allnotes.cpp services/allnotes.cpp services/allnotes.h
-        services/keyedlistmodel.cpp services/keyedlistmodel.h services/practice.cpp services/practice.h
-        services/courses.cpp services/courses.h services/programme.cpp services/programme.h
-        store/practicelog.cpp store/practicelog.h store/tablemerge.cpp store/tablemerge.h store/schedule.cpp store/schedule.h
-        store/coursebook.cpp store/coursebook.h store/icsreader.cpp store/icsreader.h store/device.h
-        platform/devicecalendar.cpp platform/devicecalendar.h platform/sharefile.cpp platform/sharefile.h catalog/catalog.cpp catalog/catalog.h store/mediastore.cpp store/mediastore.h store/zipwriter.cpp store/zipwriter.h store/notebookexport.cpp store/notebookexport.h)
-    target_include_directories(tst_allnotes PRIVATE catalog services store platform)
-    target_compile_definitions(tst_allnotes PRIVATE MITORI_DATEN_JSON="${MITORI_DATEN_JSON}")
-    target_link_libraries(tst_allnotes PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Sql Qt6::Network Qt6::Test)
-    set_target_properties(tst_allnotes PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_dependencies(tst_allnotes mitori)
-    add_test(NAME allnotes COMMAND tst_allnotes)
-
-    qt_add_executable(tst_startboard tests/tst_startboard.cpp services/startboard.cpp services/startboard.h
-        services/practice.cpp services/practice.h services/practicegrade.cpp services/practicegrade.h
-        services/courses.cpp services/courses.h services/programme.cpp services/programme.h
-        services/exam.cpp services/exam.h services/glossary.cpp services/glossary.h player/speaker.cpp player/speaker.h
-        store/practicelog.cpp store/practicelog.h store/tablemerge.cpp store/tablemerge.h store/schedule.cpp store/schedule.h
-        store/coursebook.cpp store/coursebook.h store/icsreader.cpp store/icsreader.h store/device.h
-        platform/devicecalendar.cpp platform/devicecalendar.h platform/sharefile.cpp platform/sharefile.h
-        catalog/catalog.cpp catalog/catalog.h store/mediastore.cpp store/mediastore.h store/zipwriter.cpp store/zipwriter.h
-        store/notebookexport.cpp store/notebookexport.h)
-    target_include_directories(tst_startboard PRIVATE catalog services store platform player)
-    target_compile_definitions(tst_startboard PRIVATE MITORI_DATEN_JSON="${MITORI_DATEN_JSON}")
-    target_link_libraries(tst_startboard PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Sql Qt6::Network Qt6::Concurrent Qt6::Test)
-    if(TARGET Qt6::TextToSpeech)
-        target_link_libraries(tst_startboard PRIVATE Qt6::TextToSpeech)
-        target_compile_definitions(tst_startboard PRIVATE MITORI_SPEECH)
-    endif()
-    set_target_properties(tst_startboard PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_dependencies(tst_startboard mitori)
-    add_test(NAME startboard COMMAND tst_startboard)
-
-    qt_add_executable(tst_media tests/tst_media.cpp store/mediastore.cpp store/mediastore.h
-        services/practice.cpp services/practice.h store/practicelog.cpp store/practicelog.h store/tablemerge.cpp store/tablemerge.h
-        store/schedule.cpp store/schedule.h services/courses.cpp services/courses.h
-        store/coursebook.cpp store/coursebook.h store/icsreader.cpp store/icsreader.h store/device.h
-        platform/devicecalendar.cpp platform/devicecalendar.h platform/sharefile.cpp platform/sharefile.h catalog/catalog.cpp catalog/catalog.h store/zipwriter.cpp store/zipwriter.h store/notebookexport.cpp store/notebookexport.h)
-    target_include_directories(tst_media PRIVATE catalog services store platform)
-    target_link_libraries(tst_media PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Sql Qt6::Network Qt6::Test)
-    set_target_properties(tst_media PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME media COMMAND tst_media)
-
-    qt_add_executable(tst_backup tests/tst_backup.cpp services/backup.cpp services/backup.h
-        store/backuparchive.cpp store/backuparchive.h store/zipreader.cpp store/zipreader.h
-        store/zipwriter.cpp store/zipwriter.h store/mediastore.cpp store/mediastore.h
-        services/practice.cpp services/practice.h store/practicelog.cpp store/practicelog.h store/tablemerge.cpp store/tablemerge.h
-        store/schedule.cpp store/schedule.h services/courses.cpp services/courses.h
-        store/coursebook.cpp store/coursebook.h store/icsreader.cpp store/icsreader.h store/device.h
-        platform/devicecalendar.cpp platform/devicecalendar.h platform/sharefile.cpp platform/sharefile.h catalog/catalog.cpp catalog/catalog.h store/notebookexport.cpp store/notebookexport.h)
-    target_include_directories(tst_backup PRIVATE catalog services store platform)
-    target_link_libraries(tst_backup PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Sql Qt6::Network Qt6::Test)
-    set_target_properties(tst_backup PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME backup COMMAND tst_backup)
-
-    qt_add_executable(tst_sync tests/tst_sync.cpp services/sync.cpp services/sync.h services/syncjob.cpp services/syncjob.h
-        store/secretstore.cpp store/secretstore.h store/syncaccount.cpp store/syncaccount.h store/webdav.cpp store/webdav.h
-        store/backuparchive.cpp store/backuparchive.h store/zipreader.cpp store/zipreader.h
-        store/zipwriter.cpp store/zipwriter.h store/mediastore.cpp store/mediastore.h
-        services/practice.cpp services/practice.h store/practicelog.cpp store/practicelog.h store/tablemerge.cpp store/tablemerge.h
-        store/schedule.cpp store/schedule.h services/courses.cpp services/courses.h
-        store/coursebook.cpp store/coursebook.h store/icsreader.cpp store/icsreader.h store/device.h
-        platform/devicecalendar.cpp platform/devicecalendar.h platform/sharefile.cpp platform/sharefile.h catalog/catalog.cpp catalog/catalog.h store/notebookexport.cpp store/notebookexport.h)
-    target_include_directories(tst_sync PRIVATE catalog services store platform)
-    target_link_libraries(tst_sync PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Sql Qt6::Network Qt6::Concurrent Qt6::Test Qt6Keychain::Qt6Keychain)
-    set_target_properties(tst_sync PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME sync COMMAND tst_sync)
-
-    qt_add_executable(tst_export tests/tst_export.cpp services/saveplace.cpp services/saveplace.h platform/typedpath.cpp platform/typedpath.h store/zipwriter.cpp store/zipwriter.h
-        store/notebookexport.cpp store/notebookexport.h store/mediastore.cpp store/mediastore.h
-        services/courses.cpp services/courses.h store/coursebook.cpp store/coursebook.h store/tablemerge.cpp store/tablemerge.h
-        store/icsreader.cpp store/icsreader.h store/device.h platform/devicecalendar.cpp platform/devicecalendar.h platform/sharefile.cpp platform/sharefile.h
-        catalog/catalog.cpp catalog/catalog.h)
-    target_include_directories(tst_export PRIVATE catalog services store platform)
-    target_link_libraries(tst_export PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Sql Qt6::Network Qt6::Test)
-    set_target_properties(tst_export PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME export COMMAND tst_export)
-
-    # Qt's own file dialog, driven with the keys.
-    qt_add_executable(tst_filedialog tests/tst_filedialog.cpp platform/typedpath.cpp platform/typedpath.h)
-    target_include_directories(tst_filedialog PRIVATE platform)
-    target_link_libraries(tst_filedialog PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Test)
-    set_target_properties(tst_filedialog PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME filedialog COMMAND tst_filedialog)
-    set_tests_properties(filedialog PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-
-    # Local times without a file system call each.
-    qt_add_executable(tst_localtime tests/tst_localtime.cpp platform/localtime.cpp platform/localtime.h)
-    target_include_directories(tst_localtime PRIVATE platform)
-    target_link_libraries(tst_localtime PRIVATE Qt6::Core Qt6::Test)
-    add_test(NAME localtime COMMAND tst_localtime)
-
-    qt_add_executable(tst_keyedlistmodel tests/tst_keyedlistmodel.cpp services/keyedlistmodel.cpp services/keyedlistmodel.h)
-    target_include_directories(tst_keyedlistmodel PRIVATE services)
-    target_link_libraries(tst_keyedlistmodel PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
-    set_target_properties(tst_keyedlistmodel PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME keyedlistmodel COMMAND tst_keyedlistmodel)
-
-    qt_add_executable(tst_ics tests/tst_ics.cpp store/icsreader.cpp store/icsreader.h)
-    target_include_directories(tst_ics PRIVATE store)
-    target_compile_definitions(tst_ics PRIVATE TEST_ICS="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/lehrgaenge.ics")
-    target_link_libraries(tst_ics PRIVATE Qt6::Core Qt6::Test)
-    set_target_properties(tst_ics PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME ics COMMAND tst_ics)
-
-    qt_add_executable(tst_courses tests/tst_courses.cpp services/courses.cpp services/courses.h
-        store/coursebook.cpp store/coursebook.h store/tablemerge.cpp store/tablemerge.h store/icsreader.cpp store/icsreader.h store/device.h
-        platform/devicecalendar.cpp platform/devicecalendar.h platform/sharefile.cpp platform/sharefile.h catalog/catalog.cpp catalog/catalog.h store/mediastore.cpp store/mediastore.h store/zipwriter.cpp store/zipwriter.h store/notebookexport.cpp store/notebookexport.h)
-    target_include_directories(tst_courses PRIVATE catalog services store platform)
-    target_compile_definitions(tst_courses PRIVATE TEST_ICS="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/lehrgaenge.ics"
-        MITORI_DATEN_JSON="${MITORI_DATEN_JSON}")
-    target_link_libraries(tst_courses PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Sql Qt6::Network Qt6::Test)
-    set_target_properties(tst_courses PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_dependencies(tst_courses mitori)
-    add_test(NAME courses COMMAND tst_courses)
-    # Courses names the techniques in the export.
-    foreach(target tst_media tst_backup tst_sync tst_export tst_courses)
-        target_sources(${target} PRIVATE services/programme.cpp services/programme.h)
+    # Every test links the app's library, as the app does: a new source file is named once, above.
+    #   mitori_test(sync)   tests/tst_sync.cpp -> tst_sync, run by ctest as "sync"
+    function(mitori_test name)
+        qt_add_executable(tst_${name} tests/tst_${name}.cpp)
+        target_link_libraries(tst_${name} PRIVATE mitori_app mitori_appplugin Qt6::Test)
+        target_compile_definitions(tst_${name} PRIVATE MITORI_DATEN_JSON="${MITORI_DATEN_JSON}"
+            TEST_BUNDLE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/bundle"
+            TEST_ICS="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/lehrgaenge.ics"
+            TEST_DATA_DIR="${CMAKE_BINARY_DIR}/test-data/${name}")
+        set_target_properties(tst_${name} PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
+        add_test(NAME ${name} COMMAND tst_${name})
+        set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    endfunction()
+    foreach(name allnotes appearance backup bundlecrypto bundles catalog codescanner courses exam export
+                 filedialog glossary ics keyedlistmodel lessons levels localtime media practice programme
+                 schedule startboard storage sync webvtt)
+        mitori_test(${name})
     endforeach()
-    # Programme and Videos read the Lernpakete (Lessons, from the bundle shelf).
-    foreach(target tst_programme tst_exam tst_allnotes tst_startboard tst_media tst_backup tst_sync tst_export tst_courses)
-        target_sources(${target} PRIVATE catalog/lessons.cpp catalog/lessons.h store/bundleshelf.cpp store/bundleshelf.h)
-    endforeach()
-    target_compile_definitions(tst_export PRIVATE MITORI_DATEN_JSON="${MITORI_DATEN_JSON}")
-
-    qt_add_executable(tst_bundlecrypto tests/tst_bundlecrypto.cpp store/bundlecrypto.cpp store/bundlecrypto.h)
-    target_include_directories(tst_bundlecrypto PRIVATE store)
-    target_compile_definitions(tst_bundlecrypto PRIVATE TEST_BUNDLE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/bundle")
-    target_link_libraries(tst_bundlecrypto PRIVATE Qt6::Core Qt6::Test monocypher)
-    set_target_properties(tst_bundlecrypto PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME bundlecrypto COMMAND tst_bundlecrypto)
-
-    qt_add_executable(tst_bundles tests/tst_bundles.cpp services/bundles.cpp services/bundles.h
-        services/videos.cpp services/videos.h catalog/catalog.cpp catalog/catalog.h player/decoders.cpp player/decoders.h
-        catalog/lessons.cpp catalog/lessons.h services/library.cpp services/library.h store/bundleshelf.cpp store/bundleshelf.h store/bundlecrypto.cpp store/bundlecrypto.h)
-    target_include_directories(tst_bundles PRIVATE services store catalog player)
-    target_compile_definitions(tst_bundles PRIVATE TEST_BUNDLE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/bundle")
-    target_link_libraries(tst_bundles PRIVATE Qt6::Core Qt6::Qml Qt6::Network Qt6::Concurrent Qt6::Test monocypher)
-    set_target_properties(tst_bundles PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME bundles COMMAND tst_bundles)
-
-    qt_add_executable(tst_webvtt tests/tst_webvtt.cpp store/webvtt.cpp store/webvtt.h services/subtitletrack.cpp services/subtitletrack.h)
-    target_include_directories(tst_webvtt PRIVATE services store)
-    target_compile_definitions(tst_webvtt PRIVATE TEST_BUNDLE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/bundle")
-    target_link_libraries(tst_webvtt PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
-    set_target_properties(tst_webvtt PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME webvtt COMMAND tst_webvtt)
-
-    qt_add_executable(tst_storage tests/tst_storage.cpp services/storage.cpp services/storage.h
-        store/videomove.cpp store/videomove.h store/bundleshelf.cpp store/bundleshelf.h
-        platform/storageplaces.cpp platform/storageplaces.h)
-    target_include_directories(tst_storage PRIVATE services store platform)
-    target_link_libraries(tst_storage PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
-    set_target_properties(tst_storage PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME storage COMMAND tst_storage)
-
-    qt_add_executable(tst_lessons tests/tst_lessons.cpp catalog/lessons.cpp catalog/lessons.h
-        services/library.cpp services/library.h services/videos.cpp services/videos.h catalog/catalog.cpp catalog/catalog.h
-        player/decoders.cpp player/decoders.h store/bundleshelf.cpp store/bundleshelf.h)
-    target_include_directories(tst_lessons PRIVATE services store catalog player)
-    target_compile_definitions(tst_lessons PRIVATE TEST_BUNDLE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/bundle")
-    target_link_libraries(tst_lessons PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
-    set_target_properties(tst_lessons PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME lessons COMMAND tst_lessons)
-
-    if(TARGET Qt6::MultimediaPrivate AND TARGET Qt6::CorePrivate)
-        qt_add_executable(tst_decoders tests/tst_decoders.cpp player/decoders.cpp player/decoders.h)
-        target_include_directories(tst_decoders PRIVATE player)
-        target_compile_definitions(tst_decoders PRIVATE MITORI_MULTIMEDIA_PRIVATE)
-        target_link_libraries(tst_decoders PRIVATE Qt6::Gui Qt6::Multimedia Qt6::CorePrivate Qt6::MultimediaPrivate Qt6::Test)
-        set_target_properties(tst_decoders PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-        add_test(NAME decoders COMMAND tst_decoders)
-        set_tests_properties(decoders PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-    endif()
-
-    qt_add_executable(tst_codescanner tests/tst_codescanner.cpp services/codescanner.cpp services/codescanner.h
-        platform/qrreader.cpp platform/qrreader.h store/bundlecrypto.cpp store/bundlecrypto.h)
-    target_include_directories(tst_codescanner PRIVATE services platform store)
-    target_compile_definitions(tst_codescanner PRIVATE MITORI_TEST_CAMERA)
-    target_link_libraries(tst_codescanner PRIVATE Qt6::Core Qt6::Gui Qt6::Multimedia Qt6::Qml Qt6::Concurrent Qt6::Test monocypher ZXing phone_camera)
-    set_target_properties(tst_codescanner PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME codescanner COMMAND tst_codescanner)
-    set_tests_properties(codescanner PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-
-    qt_add_executable(tst_levels tests/tst_levels.cpp services/levels.cpp services/levels.h
-        platform/devicelevels.cpp platform/devicelevels.h)
-    target_include_directories(tst_levels PRIVATE services platform)
-    target_link_libraries(tst_levels PRIVATE Qt6::Core Qt6::Qml Qt6::DBus Qt6::Test)
-    set_target_properties(tst_levels PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
-    add_test(NAME levels COMMAND tst_levels)
-
-    qt_add_executable(tst_appearance tests/tst_appearance.cpp services/appearance.cpp services/appearance.h
-        platform/systembars.cpp platform/systembars.h catalog/catalog.cpp catalog/catalog.h)
-    target_include_directories(tst_appearance PRIVATE services platform catalog)
-    target_link_libraries(tst_appearance PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Test)
-    set_target_properties(tst_appearance PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
     if(MITORI_SHINKI)
         target_compile_definitions(tst_appearance PRIVATE MITORI_SHINKI)
     endif()
-    add_test(NAME appearance COMMAND tst_appearance)
+    if(TARGET Qt6::MultimediaPrivate AND TARGET Qt6::CorePrivate)
+        mitori_test(decoders)
+        target_link_libraries(tst_decoders PRIVATE Qt6::CorePrivate Qt6::MultimediaPrivate)
+    endif()
 
     # The pages with Kirigami and Kante, offscreen; screenshots into <build>/ui-shots. Plays a video
     # only with MITORI_VIDEOS (the videos are not in the repository).

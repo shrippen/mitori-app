@@ -88,7 +88,6 @@ uses too.
 
 ## Known deviations
 
-- The build lists the source files of every test by hand (`AUDIT.md`, finding 1).
 - Backup and sync each open, copy and merge the two databases themselves
   (`AUDIT.md`, finding 2).
 - Courses and bundles each build "load from the network and keep on the device",
