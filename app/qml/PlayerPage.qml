@@ -198,7 +198,7 @@ Kirigami.Page {
             // ✓ what is done today, as the list under the player has it.
             text: (Practice.revision >= 0 && Practice.ratedToday(modelData.id) ? "✓ " : "")
                   + Technique.name(modelData)
-            subtitle: [modelData.jp, modelData.nr ? Technique.addition(modelData) : modelData.attack].filter(x => x).join(" · ")
+            subtitle: [modelData.jp, modelData.nr ? Technique.addition(modelData) : Technique.attack(modelData)].filter(x => x).join(" · ")
             selected: index === view.index
             Accessible.name: text.replace("✓ ", "") + (Practice.revision >= 0 && Practice.ratedToday(modelData.id) ? ", " + qsTr("practised") : "")
             focusOnClick: false         // Space stays with the player
