@@ -14,23 +14,19 @@ Item {
     // The user's pause: a new technique plays again.
     property bool paused: false
 
-    readonly property string video: entry && entry.video ? entry.video.video : ""
-    // As in PlayerView: the file now, its cut points and its crop hang on it.
-    readonly property url file: Videos.folder !== undefined && video !== "" ? Videos.source(video) : ""
-    readonly property bool hasVideo: file.toString() !== ""
-    readonly property var place: hasVideo ? Videos.place(entry.id, entry.video) : null
-    readonly property real from: place ? place.von * 1000 : 0
-    readonly property real to: place ? place.bis * 1000 : 0
-    // Never the end of the file: a player there no longer seeks back.
-    readonly property real end: player.duration > 0 ? Math.min(to, player.duration - 250) : to
-    readonly property var crop: hasVideo ? Videos.crop(video) : ({})
-    readonly property real ratio: crop.verhaeltnis || 16 / 9
+    readonly property VideoPlace shot: VideoPlace {
+        entry: mini.entry
+        duration: player.duration
+    }
+    readonly property bool hasVideo: shot.hasVideo
+    readonly property var place: shot.place
+    readonly property real from: shot.from
+    readonly property real to: shot.to
     readonly property bool playing: player.playing
     // Not in the background; a window that only lost the focus (desktop) plays on.
     readonly property bool shouldPlay: active && !paused && hasVideo && Qt.application.state !== Qt.ApplicationSuspended
                                        && Qt.application.state !== Qt.ApplicationHidden
     property bool loaded: false
-    readonly property real plateAlpha: 0.75
 
     function toggle() {
         paused = !paused
@@ -48,13 +44,13 @@ Item {
         player.pause()
     }
 
-    implicitHeight: hasVideo ? width / ratio : 0
+    implicitHeight: hasVideo ? width / shot.ratio : 0
     visible: hasVideo
     clip: true
 
     onEntryChanged: paused = false
     onShouldPlayChanged: follow()
-    // Another technique of the same file: no new load. Later, when `from` has followed the place.
+    // Another technique of the same file: no new load. Later, when the place settled.
     onPlaceChanged: Qt.callLater(mini.toChapter)
 
     function toChapter() {
@@ -67,7 +63,7 @@ Item {
         id: player
 
         objectName: "miniMedia"
-        source: mini.file
+        source: mini.shot.file
         videoOutput: output
         onSourceChanged: mini.loaded = false
         onMediaStatusChanged: {
@@ -80,7 +76,7 @@ Item {
         }
         // The loop: back to the chapter start at its end.
         onPositionChanged: {
-            if (mini.to <= 0 || player.position < mini.end) {
+            if (mini.to <= 0 || player.position < mini.shot.end) {
                 return
             }
             player.position = mini.from
@@ -92,15 +88,10 @@ Item {
         color: Look.stageColor
     }
 
-    // As in PlayerView: the output taller than the picture and shifted up, the item clips the bars.
-    VideoOutput {
+    VideoPicture {
         id: output
 
-        readonly property real factor: mini.crop.h ? mini.height / mini.crop.h : 1
-        width: mini.width
-        height: mini.crop.hoehe ? mini.crop.hoehe * factor : mini.height
-        y: mini.crop.y ? -mini.crop.y * factor : 0
-        fillMode: VideoOutput.Stretch
+        crop: mini.shot.crop
     }
 
     TapHandler {
@@ -114,7 +105,7 @@ Item {
         anchors.margins: Look.unit(8)
         width: playButton.implicitWidth
         height: playButton.implicitHeight
-        color: Look.shinki ? "transparent" : Qt.alpha(Look.stageColor, mini.plateAlpha)
+        color: Look.shinki ? "transparent" : Qt.alpha(Look.stageColor, Look.plateOpacity)
 
         LookPlayButton {
             id: playButton
