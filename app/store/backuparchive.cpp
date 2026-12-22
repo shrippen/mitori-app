@@ -77,6 +77,7 @@ bool BackupArchive::open(QIODevice *in)
     m_manifest = {};
     m_media.clear();
     m_error.clear();
+    m_fault = Fault::Archive;
     QByteArray raw;
     if (!m_zip.open(in) || !m_zip.read(kManifest, &raw)) {
         m_error = noBackup();
@@ -108,6 +109,7 @@ bool BackupArchive::open(QIODevice *in)
             m_media << name.mid(kMediaDir.size());
         }
     }
+    m_fault = Fault::None;
     return true;
 }
 
@@ -116,6 +118,7 @@ bool BackupArchive::extract(const QString &name, const QString &path)
     QByteArray data;
     if (!m_zip.read(name, &data)) {
         m_error = m_zip.errorString();
+        m_fault = Fault::Archive;
         return false;
     }
     QFile file(path);
@@ -123,6 +126,7 @@ bool BackupArchive::extract(const QString &name, const QString &path)
                     && file.flush();
     if (!ok) {
         m_error = file.errorString();
+        m_fault = Fault::Device;
     }
     return ok;
 }

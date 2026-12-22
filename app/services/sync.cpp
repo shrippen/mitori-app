@@ -12,6 +12,9 @@
 #include <QSysInfo>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include <algorithm>
+#include <utility>
+
 namespace {
 const QString kNotes = QStringLiteral("notes");
 
@@ -109,6 +112,9 @@ void Sync::setAccount(const QString &server, const QString &user, const QString 
     if (!folder.isEmpty() && !folder.endsWith(QLatin1Char('/'))) {
         folder += QLatin1Char('/');
     }
+    if (!folder.isEmpty() && !folder.contains(QStringLiteral("://"))) {
+        folder.prepend(QStringLiteral("https://"));
+    }
     a.folder = QUrl(folder);
     a.user = user.trimmed();
     if (!password.isEmpty()) {
@@ -183,7 +189,8 @@ bool Sync::syncNow()
     }
 
     const SyncJob::Input input{account,  m_account.id(), deviceName(), deviceId(),     m_account.base(),
-                               m_account.conflicts(), m_practice, m_courses, m_media, m_work};
+                               m_account.conflicts(), m_practice, m_courses, m_media, m_work,
+                               m_account.sent(), std::exchange(m_forget, {})};
     m_busy = true;
     emit busyChanged();
     m_watcher.setFuture(QtConcurrent::run(&SyncJob::run, input));
@@ -235,12 +242,16 @@ void Sync::finished()
     }
     const SyncJob::Output out = m_watcher.result();
     if (out.ok) {
-        m_account.setLast(out.started);
-        m_account.setDevices(out.devices);
+        keepDevices(out.devices);
         m_account.setConflicts(out.conflicts);
         m_account.setBase(out.base);
-        m_error.clear();
-    } else {
+        m_account.setSent(out.stored ? SyncAccount::Sent::Yes : SyncAccount::Sent::No);
+        m_error = out.sent ? QString() : tr("Your data was not sent: one device's data on the server cannot be read.");
+    }
+    if (out.ok && out.sent) {
+        m_account.setLast(out.started);
+    }
+    if (!out.ok) {
         m_error = tr("The sync failed: %1").arg(out.error);
     }
     emit busyChanged();
@@ -248,6 +259,25 @@ void Sync::finished()
     if (out.received > 0 || !out.conflicts.isEmpty()) {
         announce();
     }
+}
+
+// An archive nobody can read has no name: the one last seen stays.
+void Sync::keepDevices(QList<SyncAccount::Device> devices)
+{
+    const QList<SyncAccount::Device> before = m_account.devices();
+    for (SyncAccount::Device &d : devices) {
+        const auto same = std::find_if(before.cbegin(), before.cend(), [&d](const auto &b) { return b.id == d.id; });
+        if (d.name.isEmpty() && same != before.cend()) {
+            d.name = same->name;
+        }
+    }
+    m_account.setDevices(devices);
+}
+
+void Sync::forgetDevice(const QString &id)
+{
+    m_forget << id;
+    syncNow();
 }
 
 void Sync::announce()
@@ -282,7 +312,8 @@ QVariantList Sync::devices() const
     QVariantList list;
     for (const SyncAccount::Device &d : m_account.devices()) {
         list << QVariantMap{{QStringLiteral("id"), d.id}, {QStringLiteral("name"), d.name},
-                            {QStringLiteral("synced"), d.synced}};
+                            {QStringLiteral("synced"), d.synced},
+                            {QStringLiteral("archive"), QVariant::fromValue(Archive(d.archive))}};
     }
     return list;
 }

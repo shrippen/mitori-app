@@ -44,6 +44,9 @@ public:
     // one of a newer format.
     bool open(QIODevice *in);
     QString errorString() const { return m_error; }
+    // What failed last: the archive, or writing its content to this device.
+    enum class Fault { None, Archive, Device };
+    Fault fault() const { return m_fault; }
     Manifest manifest() const { return m_manifest; }
 
     // A database of the archive (kPractice, kCourses) as a file.
@@ -59,4 +62,5 @@ private:
     Manifest m_manifest;
     QStringList m_media;
     QString m_error;
+    Fault m_fault = Fault::None;
 };

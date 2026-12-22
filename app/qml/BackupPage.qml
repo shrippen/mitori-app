@@ -107,6 +107,17 @@ Kirigami.ScrollablePage {
                 onEditingFinished: page.saveAccount()
             }
         }
+        LookHint {
+            // A test sets what the saved account says.
+            property bool open: Sync.openConnection
+
+            objectName: "syncOpenConnection"
+            Layout.fillWidth: true
+            visible: Sync.enabled && open
+            importance: LookHint.Importance.Important
+            titleText: qsTr("Unencrypted connection")
+            text: qsTr("The address starts with http://. Anyone in the same network can read the app password and your notes. If the server can do it, enter the address with https://.")
+        }
         LookFormRow {
             label: qsTr("User")
             visible: Sync.enabled
@@ -231,13 +242,47 @@ Kirigami.ScrollablePage {
                   : qsTr("Not synced yet.")
         }
         Repeater {
-            model: Sync.enabled ? Sync.devices : []
+            id: deviceRows
 
-            LookLabel {
+            // A test sets what only a damaged server file reaches.
+            property var devices: Sync.devices
+
+            objectName: "syncDevices"
+            model: Sync.enabled ? devices : []
+
+            ColumnLayout {
+                id: deviceRow
+
                 required property var modelData
+                readonly property string name: modelData.name || qsTr("Device")
+                readonly property bool damaged: modelData.archive === Sync.Damaged
 
-                text: qsTr("%1: %2").arg(modelData.name || qsTr("Device")).arg(modelData.synced.toLocaleString(Qt.locale(), Locale.ShortFormat))
-                color: Look.disabledTextColor
+                Layout.fillWidth: true
+                spacing: Look.unit(8)
+
+                LookLabel {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    text: qsTr("%1: %2").arg(deviceRow.name).arg(deviceRow.modelData.synced.toLocaleString(Qt.locale(), Locale.ShortFormat))
+                    color: Look.disabledTextColor
+                }
+                LookHint {
+                    Layout.fillWidth: true
+                    visible: deviceRow.modelData.archive === Sync.Newer || deviceRow.damaged
+                    importance: LookHint.Importance.Important
+                    titleText: deviceRow.damaged ? qsTr("“%1” cannot be read").arg(deviceRow.name)
+                                                 : qsTr("“%1” has a newer Mitori").arg(deviceRow.name)
+                    text: deviceRow.damaged ? qsTr("Its data on the server is damaged. Sync it on that device, that repairs it. If the device is gone, delete its data on the server: what is on your devices stays.")
+                                            : qsTr("Update Mitori here to sync with it.")
+                }
+                LookButton {
+                    objectName: "syncForget"
+                    visible: deviceRow.damaged
+                    enabled: !Sync.busy
+                    icon.name: "edit-delete"
+                    text: qsTr("Delete its data on the server")
+                    onClicked: Sync.forgetDevice(deviceRow.modelData.id)
+                }
             }
         }
         LookButton {

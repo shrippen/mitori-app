@@ -534,6 +534,34 @@
         <source>A sync is running: replace when it has finished.</source>
         <translation>Ein Abgleich läuft: Ersetzen geht, wenn er fertig ist.</translation>
     </message>
+    <message>
+        <source>Unencrypted connection</source>
+        <translation>Unverschlüsselte Verbindung</translation>
+    </message>
+    <message>
+        <source>The address starts with http://. Anyone in the same network can read the app password and your notes. If the server can do it, enter the address with https://.</source>
+        <translation>Die Adresse beginnt mit http://. Wer im selben Netz ist, kann das App-Passwort und deine Notizen mitlesen. Wenn der Server es kann, trage die Adresse mit https:// ein.</translation>
+    </message>
+    <message>
+        <source>“%1” cannot be read</source>
+        <translation>„%1“ ist nicht lesbar</translation>
+    </message>
+    <message>
+        <source>“%1” has a newer Mitori</source>
+        <translation>„%1“ hat ein neueres Mitori</translation>
+    </message>
+    <message>
+        <source>Its data on the server is damaged. Sync it on that device, that repairs it. If the device is gone, delete its data on the server: what is on your devices stays.</source>
+        <translation>Seine Daten auf dem Server sind beschädigt. Gleiche auf jenem Gerät ab, das behebt es. Gibt es das Gerät nicht mehr, lösche seine Daten auf dem Server: Was auf deinen Geräten ist, bleibt.</translation>
+    </message>
+    <message>
+        <source>Update Mitori here to sync with it.</source>
+        <translation>Aktualisiere Mitori hier, um mit ihm abzugleichen.</translation>
+    </message>
+    <message>
+        <source>Delete its data on the server</source>
+        <translation>Seine Daten auf dem Server löschen</translation>
+    </message>
 </context>
 <context>
     <name>Bundles</name>
@@ -2655,6 +2683,10 @@
     <message>
         <source>The sync failed: %1</source>
         <translation>Der Abgleich ist fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <source>Your data was not sent: one device&apos;s data on the server cannot be read.</source>
+        <translation>Deine Daten wurden nicht gesendet: Die Daten eines Geräts auf dem Server sind nicht lesbar.</translation>
     </message>
 </context>
 <context>

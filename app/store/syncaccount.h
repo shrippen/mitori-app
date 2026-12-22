@@ -45,10 +45,18 @@ class SyncAccount : public QObject
     Q_OBJECT
 
 public:
+    // What is wrong with a device's archive in the folder.
+    enum class Archive {
+        Fine,
+        Damaged,        // nobody can read it
+        Newer,          // from a newer Mitori
+    };
+
     struct Device {
         QString id;
         QString name;
         QDateTime synced;       // UTC: when it uploaded last
+        Archive archive = Archive::Fine;
     };
 
     enum class Toggle { Off, On };
@@ -104,6 +112,11 @@ public:
     // Each note's and entry's `changed` at the last sync.
     QHash<QString, QDateTime> base() const;
     bool setBase(const QHash<QString, QDateTime> &base);
+
+    // This device's archive is to lie in the folder: gone from there, another device deleted it.
+    enum class Sent { No, Yes };
+    Sent sent() const;
+    void setSent(Sent sent);
 
     QList<TableMerge::Conflict> conflicts() const;
     bool setConflicts(const QList<TableMerge::Conflict> &conflicts);

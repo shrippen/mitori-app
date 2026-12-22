@@ -88,8 +88,6 @@ uses too.
 
 ## Known deviations
 
-- Backup and sync each open, copy and merge the two databases themselves
-  (`AUDIT.md`, finding 2).
 - Courses and bundles each build "load from the network and keep on the device",
   inside the service (`AUDIT.md`, finding 3).
 - A technique's name is put together in eight pages, already differently

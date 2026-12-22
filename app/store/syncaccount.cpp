@@ -316,13 +316,26 @@ void SyncAccount::setLast(const QDateTime &at)
     settings()->setValue(QStringLiteral("stand/last"), iso(at));
 }
 
+// Without an entry (written by 0.4.1): a sync that went through has sent.
+SyncAccount::Sent SyncAccount::sent() const
+{
+    const bool sent = settings()->value(QStringLiteral("stand/sent"), last().isValid()).toBool();
+    return sent ? Sent::Yes : Sent::No;
+}
+
+void SyncAccount::setSent(Sent sent)
+{
+    settings()->setValue(QStringLiteral("stand/sent"), sent == Sent::Yes);
+}
+
 QList<SyncAccount::Device> SyncAccount::devices() const
 {
     QList<Device> list;
     const QJsonArray array = QJsonDocument::fromJson(settings()->value(QStringLiteral("stand/devices")).toByteArray()).array();
     for (const QJsonValue &v : array) {
         const QJsonObject o = v.toObject();
-        list << Device{o.value(u"id").toString(), o.value(u"name").toString(), fromIso(o.value(u"synced"))};
+        list << Device{o.value(u"id").toString(), o.value(u"name").toString(), fromIso(o.value(u"synced")),
+                       Archive(o.value(u"archive").toInt())};
     }
     return list;
 }
@@ -331,7 +344,7 @@ void SyncAccount::setDevices(const QList<Device> &devices)
 {
     QJsonArray array;
     for (const Device &d : devices) {
-        array << QJsonObject{{u"id"_s, d.id}, {u"name"_s, d.name}, {u"synced"_s, iso(d.synced)}};
+        array << QJsonObject{{u"id"_s, d.id}, {u"name"_s, d.name}, {u"synced"_s, iso(d.synced)}, {u"archive"_s, int(d.archive)}};
     }
     settings()->setValue(QStringLiteral("stand/devices"), QJsonDocument(array).toJson(QJsonDocument::Compact));
 }
@@ -348,7 +361,8 @@ QList<TableMerge::Conflict> SyncAccount::conflicts() const
         list << TableMerge::Conflict{o.value(u"table").toString(), o.value(u"uid").toString(),
                                      o.value(u"parent").toString(), o.value(u"mine").toString(),
                                      o.value(u"theirs").toString(), fromIso(o.value(u"mineChanged")),
-                                     fromIso(o.value(u"theirsChanged")), o.value(u"theirDevice").toString()};
+                                     fromIso(o.value(u"theirsChanged")), o.value(u"theirDevice").toString(),
+                                     o.value(u"theirId").toString()};
     }
     return list;
 }
@@ -360,7 +374,8 @@ bool SyncAccount::setConflicts(const QList<TableMerge::Conflict> &conflicts)
         array << QJsonObject{{u"table"_s, c.table},        {u"uid"_s, c.uid},
                              {u"parent"_s, c.parent},      {u"mine"_s, c.mine},
                              {u"theirs"_s, c.theirs},      {u"mineChanged"_s, iso(c.mineChanged)},
-                             {u"theirsChanged"_s, iso(c.theirsChanged)}, {u"theirDevice"_s, c.theirDevice}};
+                             {u"theirsChanged"_s, iso(c.theirsChanged)}, {u"theirDevice"_s, c.theirDevice},
+                             {u"theirId"_s, c.theirId}};
     }
     QDir().mkpath(m_folder);
     QSaveFile file(QDir(m_folder).filePath(kConflictFile));

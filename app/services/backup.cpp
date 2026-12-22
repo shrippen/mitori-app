@@ -6,6 +6,7 @@
 #include "device.h"
 #include "practice.h"
 #include "practicelog.h"
+#include "userdata.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -80,16 +81,8 @@ bool Backup::save(const QUrl &target)
     const QString courses = QDir(m_work).filePath(kCopyPrefix + BackupArchive::kCourses);
     QFile::remove(practice);
     QFile::remove(courses);
-    QString why;
-    {
-        PracticeLog log;
-        CourseBook book;
-        if (!log.open(m_practice) || !log.snapshot(practice)) {
-            why = log.errorString();
-        } else if (!book.open(m_courses) || !book.snapshot(courses)) {
-            why = book.errorString();
-        }
-    }
+    UserData own({m_practice, m_courses});
+    QString why = own.snapshot({practice, courses}) ? QString() : own.errorString();
 
     // A local file, or a content:// URL from Android's file picker (QFile opens both there). The
     // suffix comes from SavePlace, with the dialog that needs it; this is the file to write.
@@ -225,18 +218,12 @@ bool Backup::swapIn()
     const QString courses = copyPath(BackupArchive::kCourses);
 
     // Both stores open and migrated; the preview says what each side's rows name.
-    TableMerge::Result fromLog;
-    TableMerge::Result fromBook;
-    {
-        PracticeLog log;
-        CourseBook book;
-        if (!log.open(m_practice) || !log.merge(practice, TableMerge::Mode::Preview, &fromLog)) {
-            return setError(tr("The backup could not be restored: %1").arg(log.errorString()));
-        }
-        if (!book.open(m_courses) || !book.merge(courses, TableMerge::Mode::Preview, &fromBook)) {
-            return setError(tr("The backup could not be restored: %1").arg(book.errorString()));
-        }
+    UserData own({m_practice, m_courses});
+    UserData::Merged merged;
+    if (!own.merge({practice, courses}, TableMerge::Mode::Preview, &merged)) {
+        return setError(tr("The backup could not be restored: %1").arg(own.errorString()));
     }
+    const auto &[fromLog, fromBook] = merged;
     const QSet<QString> named = nameSet(fromLog.theirMedia + fromBook.theirMedia);
 
     QStringList adopted;
@@ -284,24 +271,17 @@ bool Backup::merge(Step step, QVariantMap *summary)
     if (!unpacked(&file, &archive)) {
         return false;
     }
-    const QString practice = copyPath(BackupArchive::kPractice);
-    const QString courses = copyPath(BackupArchive::kCourses);
-
     const TableMerge::Mode mode = step == Step::Apply ? TableMerge::Mode::Apply : TableMerge::Mode::Preview;
-    PracticeLog log;
-    CourseBook book;
-    TableMerge::Result fromLog;
-    TableMerge::Result fromBook;
-    if (!log.open(m_practice) || !log.merge(practice, mode, &fromLog)) {
-        return setError(tr("The backup could not be restored: %1").arg(log.errorString()));
+    UserData own({m_practice, m_courses});
+    UserData::Merged merged;
+    if (!own.merge({copyPath(BackupArchive::kPractice), copyPath(BackupArchive::kCourses)}, mode, &merged)) {
+        return setError(tr("The backup could not be restored: %1").arg(own.errorString()));
     }
-    if (!book.open(m_courses) || !book.merge(courses, mode, &fromBook)) {
-        return setError(tr("The backup could not be restored: %1").arg(book.errorString()));
-    }
+    const auto &[fromLog, fromBook] = merged;
 
     // The media files the merged rows name and this device lacks; after the rows on Apply (a
     // failed file leaves its note with the hint "not on this device").
-    const QStringList named = fromLog.media + fromBook.media;
+    const QStringList named = merged.media();
     const QSet<QString> wanted(named.cbegin(), named.cend());
     int media = 0;
     for (const QString &name : archive.media()) {
@@ -321,14 +301,14 @@ bool Backup::merge(Step step, QVariantMap *summary)
         }
     }
     if (step == Step::Apply) {
-        for (const QString &name : fromLog.orphans + fromBook.orphans) {
+        for (const QString &name : merged.orphans()) {
             m_media.remove(name);
         }
     }
 
     // The files a merge deletes here (Preview; Apply has removed them above).
     int mediaRemoved = 0;
-    for (const QString &name : fromLog.orphans + fromBook.orphans) {
+    for (const QString &name : merged.orphans()) {
         mediaRemoved += m_media.has(name) ? 1 : 0;
     }
 

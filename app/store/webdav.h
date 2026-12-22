@@ -31,12 +31,17 @@ public:
         bool folder = false;
     };
 
+    // The password would go over the network readable by others (http to another machine).
+    static bool isOpen(const QUrl &folder);
+
     explicit WebDav(const Account &account);
     ~WebDav();
     WebDav(const WebDav &) = delete;
     WebDav &operator=(const WebDav &) = delete;
 
     QString errorString() const { return m_error; }
+    // The server's time at its last answer; invalid when it does not say.
+    QDateTime serverTime() const { return m_serverTime; }
 
     // Makes a folder unless it is there.
     bool ensureFolder(const QString &path);
@@ -44,6 +49,8 @@ public:
     bool list(const QString &path, QList<Item> *items);
     bool get(const QString &path, QByteArray *data);
     bool put(const QString &path, const QByteArray &data);
+    // Deletes a file; one already gone is fine.
+    bool remove(const QString &path);
 
     static constexpr int kTimeoutMs = 60 * 1000;
 
@@ -58,4 +65,5 @@ private:
     QNetworkAccessManager *m_net;
     QString m_error;
     QString m_replyError;
+    QDateTime m_serverTime;
 };

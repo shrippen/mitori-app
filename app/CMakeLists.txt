@@ -280,6 +280,8 @@ qt_add_qml_module(mitori_app
         store/zipreader.cpp
         store/tablemerge.h
         store/tablemerge.cpp
+        store/userdata.h
+        store/userdata.cpp
         store/backuparchive.h
         store/backuparchive.cpp
         services/backup.h
@@ -502,7 +504,7 @@ if(MITORI_BUILD_TESTS AND NOT ANDROID)
     endfunction()
     foreach(name allnotes appearance backup bundlecrypto bundles catalog codescanner courses exam export
                  filedialog glossary ics keyedlistmodel lessons levels localtime media practice programme
-                 schedule startboard storage sync webvtt)
+                 schedule startboard storage sync syncfolder webvtt)
         mitori_test(${name})
     endforeach()
     if(MITORI_SHINKI)

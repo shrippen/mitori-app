@@ -15,6 +15,8 @@
 // read anew). It runs when the app starts, once a day, and after changes when `automatic`.
 //
 //   conflict   {index, kind: "note"|"entry", parent, mine, theirs, mineChanged, theirsChanged, device}
+//   device     {id, name, synced, archive}      `archive` not Fine: it could not be read, so this
+//              device's data was not sent (SyncJob); errorString says so
 //   resolve(index, Mine | Theirs | Both)    "Both" keeps the other text as a new note
 class Sync : public QObject
 {
@@ -26,6 +28,8 @@ class Sync : public QObject
     Q_PROPERTY(bool automatic READ automatic WRITE setAutomatic NOTIFY accountChanged)
     Q_PROPERTY(bool afterReplace READ afterReplace NOTIFY accountChanged)
     Q_PROPERTY(QString server READ server NOTIFY accountChanged)
+    // The password goes to this server unencrypted (http).
+    Q_PROPERTY(bool openConnection READ openConnection NOTIFY accountChanged)
     Q_PROPERTY(QString user READ user NOTIFY accountChanged)
     Q_PROPERTY(bool hasPassword READ hasPassword NOTIFY accountChanged)
     // Why the password is not simply in the key store; the settings say so.
@@ -44,6 +48,10 @@ public:
     enum class Choice { Mine, Theirs, Both };
     Q_ENUM(Choice)
 
+    // A device's archive in the folder (SyncAccount::Archive for QML).
+    enum class Archive { Fine, Damaged, Newer };
+    Q_ENUM(Archive)
+
     enum class PasswordNote { NoNote, MovingToStore, RefusedByStore, NotRemovedFromFile, NotRecorded, NotSaved, Unreadable };
     Q_ENUM(PasswordNote)
 
@@ -61,6 +69,7 @@ public:
     // what other devices hold, the settings say so.
     bool afterReplace() const { return m_account.replaced(); }
     QString server() const { return m_account.account().folder.toString(); }
+    bool openConnection() const { return WebDav::isOpen(m_account.account().folder); }
     QString user() const { return m_account.account().user; }
     bool hasPassword() const { return m_account.secret() != SyncAccount::Secret::None; }
     PasswordNote passwordNote() const;
@@ -74,7 +83,8 @@ public:
     QVariantList conflicts() const;
     QString errorString() const { return m_error; }
 
-    // The folder on the server (https://…/remote.php/dav/files/<user>/Mitori/), the user and an
+    // The folder on the server (https://…/remote.php/dav/files/<user>/Mitori/; https where none is
+    // given), the user and an
     // app password ("" keeps the saved one), this device's name.
     Q_INVOKABLE void setAccount(const QString &server, const QString &user, const QString &password,
                                 const QString &name);
@@ -82,6 +92,9 @@ public:
     Q_INVOKABLE bool syncNow();
     // A change was made: with `automatic`, a sync follows soon.
     Q_INVOKABLE void touched();
+    // Deletes a device's damaged archive from the folder, then syncs. The device itself keeps its
+    // data and sends it again with its next sync.
+    Q_INVOKABLE void forgetDevice(const QString &id);
     Q_INVOKABLE bool resolve(int index, Choice choice);
     // The device's data was replaced by a backup (not during a sync, see `busy`): sync off, else
     // the next run merges what the other devices' archives hold: rows the backup lacks come back
@@ -112,6 +125,7 @@ private:
     void setError(const QString &error);
     void announce();
     void secretFound();
+    void keepDevices(QList<SyncAccount::Device> devices);
 
     QString m_practice;
     QString m_courses;
@@ -122,6 +136,7 @@ private:
     QTimer m_soon;
     QTimer m_daily;
     QString m_error;
+    QStringList m_forget;       // for the next run
     bool m_busy = false;
     bool m_merging = false;     // while merged() runs: the services reading anew are no change
     bool m_again = false;       // asked for while one ran
