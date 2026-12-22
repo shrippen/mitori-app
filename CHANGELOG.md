@@ -6,6 +6,9 @@
 
 One device no longer stops the sync of all others, and the arrow keys move between the tiles of the start menu.
 
+#### New
+- The start menu says when a newer Mitori is out, with the way to the release page. "Not now" hides the hint until the next version. Mitori asks once a day and sends nothing about you; Settings → Appearance switches it off.
+
 #### Improved
 - Sync: an address with http:// shows a warning, as the app password and the notes then go over the network unencrypted. An address without https:// or http:// gets https://.
 - Start menu: with the keyboard, the arrow keys move from tile to tile, and the page follows the tile in focus. Before, only Tab did.
@@ -22,6 +25,9 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 ### Deutsch
 
 Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten führen durch die Kacheln des Startmenüs.
+
+#### Neu
+- Das Startmenü meldet, wenn ein neueres Mitori da ist, mit dem Weg zur Release-Seite. „Jetzt nicht“ blendet den Hinweis bis zur nächsten Version aus. Mitori fragt einmal am Tag und sendet nichts über dich; unter Einstellungen → Darstellung lässt es sich abschalten.
 
 #### Verbessert
 - Abgleich: Eine Adresse mit http:// zeigt eine Warnung, denn App-Passwort und Notizen gehen dann unverschlüsselt durchs Netz. Eine Adresse ohne https:// oder http:// bekommt https://.

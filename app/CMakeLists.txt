@@ -222,6 +222,8 @@ qt_add_qml_module(mitori_app
         store/device.h
         services/courses.h
         services/courses.cpp
+        services/updates.h
+        services/updates.cpp
         services/saveplace.h
         services/saveplace.cpp
         platform/devicecalendar.h
@@ -280,6 +282,8 @@ qt_add_qml_module(mitori_app
         store/zipreader.cpp
         store/tablemerge.h
         store/tablemerge.cpp
+        store/storeddownload.h
+        store/storeddownload.cpp
         store/userdata.h
         store/userdata.cpp
         store/backuparchive.h
@@ -442,11 +446,19 @@ if(MITORI_SHINKI)
     target_compile_definitions(mitori_app PRIVATE MITORI_SHINKI)
 endif()
 
+# The hint that a newer Mitori is out (services/updates). OFF for a store's build: there the store says so.
+option(MITORI_UPDATE_CHECK "Look for a newer version once a day" ON)
+
 # Internal demo (Studio Weber data, screenshots only). Never in published builds.
 option(MITORI_DEMO "Include the internal demo mode (development only)" OFF)
 if(MITORI_DEMO)
     target_compile_definitions(mitori PRIVATE MITORI_DEMO)
     target_sources(mitori PRIVATE demo/demo.cpp demo/demo.h)
+endif()
+
+# The demo asks nobody.
+if(MITORI_UPDATE_CHECK AND NOT MITORI_DEMO)
+    target_compile_definitions(mitori_app PRIVATE MITORI_UPDATE_CHECK)
 endif()
 
 if(ANDROID)
@@ -504,7 +516,7 @@ if(MITORI_BUILD_TESTS AND NOT ANDROID)
     endfunction()
     foreach(name allnotes appearance backup bundlecrypto bundles catalog codescanner courses exam export
                  filedialog glossary ics keyedlistmodel lessons levels localtime media practice programme
-                 schedule startboard storage sync syncfolder webvtt)
+                 schedule startboard storage sync syncfolder updates webvtt)
         mitori_test(${name})
     endforeach()
     if(MITORI_SHINKI)

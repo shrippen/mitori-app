@@ -163,6 +163,14 @@
         <source>Sources: the exam regulations and lists of the dojo, the comments of shinkiryu.de and the Aiki-Budo lexicon.</source>
         <translation>Quellen: die Prüfungsordnungen und Listen des Dojo, die Kommentare von shinkiryu.de und das Aiki-Budo-Lexikon.</translation>
     </message>
+    <message>
+        <source>Tell me when a new version is out</source>
+        <translation>Neue Versionen melden</translation>
+    </message>
+    <message>
+        <source>Asks shrippen.github.io once a day which version is the newest. Nothing about you or this device is sent.</source>
+        <translation>Fragt einmal am Tag bei shrippen.github.io nach der neuesten Version. Über dich oder dieses Gerät wird nichts gesendet.</translation>
+    </message>
 </context>
 <context>
     <name>Backup</name>
@@ -2531,6 +2539,22 @@
     <message>
         <source>Kanji · pronunciation</source>
         <translation>Kanji · Aussprache</translation>
+    </message>
+    <message>
+        <source>Mitori %1 is out</source>
+        <translation>Mitori %1 ist da</translation>
+    </message>
+    <message>
+        <source>The release page says what is new and has the files.</source>
+        <translation>Auf der Release-Seite steht, was neu ist, und dort liegen die Dateien.</translation>
+    </message>
+    <message>
+        <source>Release page</source>
+        <translation>Release-Seite</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Jetzt nicht</translation>
     </message>
 </context>
 <context>

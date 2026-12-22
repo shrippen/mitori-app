@@ -137,6 +137,25 @@ public:
         return false;
     }
 
+private:
+    // The course calendar in a file, dates relative to today: never the network. Its URL.
+    static QByteArray writeCalendar()
+    {
+        const auto day = [](int offset) { return QDate::currentDate().addDays(offset).toString(QStringLiteral("yyyyMMdd")).toUtf8(); };
+        QDir().mkpath(QStringLiteral(UI_DATA_DIR));
+        QFile calendar(QStringLiteral(UI_DATA_DIR "/lehrgaenge.ics"));
+        if (calendar.open(QIODevice::WriteOnly)) {
+            calendar.write("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n"
+                           "BEGIN:VEVENT\r\nUID:ui-daito\r\nSUMMARY:Daitoryu Aiki Jujutsu\r\nDTSTART;VALUE=DATE:" + day(12)
+                           + "\r\nDTEND;VALUE=DATE:" + day(14) + "\r\nLOCATION:Siebeldingen\r\n"
+                           "DESCRIPTION:mit M. D. Nakajima Shihan\\nSamstag\\nAusschreibung: https://example.org/a?b=1\r\nEND:VEVENT\r\n"
+                           "BEGIN:VEVENT\r\nUID:ui-aikido\r\nSUMMARY:Aikido-Prüfungsvorbereitung\r\nDTSTART;VALUE=DATE:" + day(40)
+                           + "\r\nDTEND;VALUE=DATE:" + day(42) + "\r\nLOCATION:Pforzheim\r\nEND:VEVENT\r\n"
+                           "END:VCALENDAR\r\n");
+        }
+        return QUrl::fromLocalFile(calendar.fileName()).toString().toUtf8();
+    }
+
 public slots:
     void applicationAvailable()
     {
@@ -165,24 +184,12 @@ public slots:
         QFile::remove(Courses::defaultPath());
         QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).remove(QStringLiteral("lehrgaenge.ics"));
         QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/sync")).removeRecursively();
-        // The course calendar from a file, dates relative to today: never the network.
-        const auto day = [](int offset) { return QDate::currentDate().addDays(offset).toString(QStringLiteral("yyyyMMdd")).toUtf8(); };
-        QDir().mkpath(QStringLiteral(UI_DATA_DIR));
-        QFile calendar(QStringLiteral(UI_DATA_DIR "/lehrgaenge.ics"));
-        if (calendar.open(QIODevice::WriteOnly)) {
-            calendar.write("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n"
-                           "BEGIN:VEVENT\r\nUID:ui-daito\r\nSUMMARY:Daitoryu Aiki Jujutsu\r\nDTSTART;VALUE=DATE:" + day(12)
-                           + "\r\nDTEND;VALUE=DATE:" + day(14) + "\r\nLOCATION:Siebeldingen\r\n"
-                           "DESCRIPTION:mit M. D. Nakajima Shihan\\nSamstag\\nAusschreibung: https://example.org/a?b=1\r\nEND:VEVENT\r\n"
-                           "BEGIN:VEVENT\r\nUID:ui-aikido\r\nSUMMARY:Aikido-Prüfungsvorbereitung\r\nDTSTART;VALUE=DATE:" + day(40)
-                           + "\r\nDTEND;VALUE=DATE:" + day(42) + "\r\nLOCATION:Pforzheim\r\nEND:VEVENT\r\n"
-                           "END:VCALENDAR\r\n");
-        }
+        qputenv("MITORI_COURSES_CALENDAR", writeCalendar());
         // Brightness and volume in memory: no test dims the screen (platform/devicelevels).
         qputenv("MITORI_DEVICE_LEVELS", "memory");
         // No test turns a camera on; frames come from showFrame.
         qputenv("MITORI_CAMERA", "frames");
-        qputenv("MITORI_COURSES_CALENDAR", QUrl::fromLocalFile(calendar.fileName()).toString().toUtf8());
+        qputenv("MITORI_VERSIONS", "file:///nonexistent.json");
         // Video bundles from the test data (tools/bundle.py), as a local package folder: never the network.
         QDir(BundleShelf::defaultRoot()).removeRecursively();
         // A voice note on the device for the notes' player (a recorder needs a microphone).

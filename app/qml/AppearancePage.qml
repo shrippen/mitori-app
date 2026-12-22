@@ -59,6 +59,20 @@ Kirigami.ScrollablePage {
             wrapMode: Text.Wrap
             text: qsTr("Mitori %1. The exam programmes of Aikido Shinki Rengo, Daitoryu and Itto-den Shinki Toho, with the exam videos of the DVDs.").arg(Appearance.version)
         }
+        LookSwitch {
+            objectName: "updateCheck"
+            visible: Updates.supported
+            text: qsTr("Tell me when a new version is out")
+            checked: Updates.enabled
+            onToggled: Updates.enabled = checked
+        }
+        LookLabel {
+            Layout.fillWidth: true
+            visible: Updates.supported
+            wrapMode: Text.Wrap
+            color: Look.mutedTextColor
+            text: qsTr("Asks shrippen.github.io once a day which version is the newest. Nothing about you or this device is sent.")
+        }
         LookLabel {
             objectName: "dataVersion"
             Layout.fillWidth: true

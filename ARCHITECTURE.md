@@ -88,8 +88,6 @@ uses too.
 
 ## Known deviations
 
-- Courses and bundles each build "load from the network and keep on the device",
-  inside the service (`AUDIT.md`, finding 3).
 - A technique's name is put together in eight pages, already differently
   (`AUDIT.md`, finding 4).
 - The small player builds playing a chapter a second time (`AUDIT.md`, finding 5).

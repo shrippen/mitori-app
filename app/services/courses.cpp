@@ -14,11 +14,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLocale>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
-#include <QNetworkRequest>
 #include <QRegularExpression>
-#include <QSaveFile>
 #include <QSet>
 #include <QStandardPaths>
 
@@ -36,7 +32,6 @@ QString copyFolder(const QString &uid)
 const QUrl kCalendar(QStringLiteral("https://cal.arianw.de/dav/calendars/shinki/Lehrgaenge?export"));
 // A load counts as fresh for this long (Reload::Older): opening the page often costs no traffic.
 constexpr qint64 kFreshSeconds = 6 * 60 * 60;
-constexpr int kTimeoutMs = 20 * 1000;
 
 QString dataDir()
 {
@@ -75,8 +70,7 @@ Courses::Courses(const QString &path, const QUrl &calendar, const QString &cache
     , m_catalog(catalog)
     , m_language(Catalog::language())
     , m_book(std::make_unique<CourseBook>())
-    , m_source(calendar)
-    , m_cache(cache)
+    , m_calendar(calendar, cache, kFreshSeconds, [this](const QByteArray &data) { return takeCalendar(data); })
 {
     if (auto *app = QCoreApplication::instance()) {
         app->installEventFilter(this);
@@ -88,7 +82,8 @@ Courses::Courses(const QString &path, const QUrl &calendar, const QString &cache
         m_error = tr("The course notebooks could not be opened: %1").arg(m_book->errorString());
         qWarning("Courses: %s", qPrintable(m_error));
     }
-    loadCache();
+    connect(&m_calendar, &StoredDownload::changed, this, &Courses::calendarChanged);
+    m_calendar.readFile();
 }
 
 Courses::~Courses() = default;
@@ -116,35 +111,9 @@ QString Courses::teacherOf(const QString &description)
     return m.hasMatch() ? m.captured(1) : QString();
 }
 
-// The calendar as it was last loaded: at once, also offline.
-void Courses::loadCache()
-{
-    QFile file(m_cache);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return;
-    }
-    m_events = IcsReader::read(file.readAll());
-    m_loaded = QFileInfo(file).lastModified(QTimeZone::UTC);
-    m_state = CalendarState::Ready;
-}
-
 void Courses::reload(Reload when)
 {
-    if (m_state == CalendarState::Loading) {
-        return;
-    }
-    if (when == Reload::Older && m_loaded.isValid() && m_loaded.secsTo(QDateTime::currentDateTimeUtc()) < kFreshSeconds) {
-        return;
-    }
-    if (!m_network) {
-        m_network = new QNetworkAccessManager(this);
-        connect(m_network, &QNetworkAccessManager::finished, this, &Courses::received);
-    }
-    QNetworkRequest request(m_source);
-    request.setTransferTimeout(kTimeoutMs);
-    m_network->get(request);
-    m_state = CalendarState::Loading;
-    emit calendarChanged();
+    m_calendar.reload(StoredDownload::Reload(when));
 }
 
 void Courses::refresh()
@@ -157,27 +126,14 @@ void Courses::refresh()
 
 // A calendar without events (an error page, an empty answer) does not replace the one on the
 // device.
-void Courses::received(QNetworkReply *reply)
+bool Courses::takeCalendar(const QByteArray &data)
 {
-    reply->deleteLater();
-    const QByteArray data = reply->error() == QNetworkReply::NoError ? reply->readAll() : QByteArray();
     const QList<IcsReader::Event> events = IcsReader::read(data);
     if (events.isEmpty()) {
-        qWarning("Courses: the calendar could not be loaded: %s", qPrintable(reply->errorString()));
-        m_state = CalendarState::Failed;
-        emit calendarChanged();
-        return;
-    }
-    QDir().mkpath(QFileInfo(m_cache).absolutePath());
-    QSaveFile file(m_cache);
-    if (file.open(QIODevice::WriteOnly)) {
-        file.write(data);
-        file.commit();
+        return false;
     }
     m_events = events;
-    m_loaded = QDateTime::currentDateTimeUtc();
-    m_state = CalendarState::Ready;
-    emit calendarChanged();
+    return true;
 }
 
 QVariantList Courses::upcoming() const
