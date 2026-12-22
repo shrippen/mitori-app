@@ -78,6 +78,7 @@ qt_add_qml_module(mitori_app
         qml/TwoColumns.qml
         qml/TypingHold.qml
         qml/ListAndPage.qml
+        qml/ChipRow.qml
         qml/CommentPage.qml
         qml/PlayerPage.qml
         qml/PlayerView.qml

@@ -180,11 +180,10 @@ Kirigami.Page {
                 }
             }
 
-            Flow {
+            ChipRow {
                 Layout.fillWidth: true
                 Layout.leftMargin: Look.rowEdge
                 Layout.rightMargin: Look.rowEdge
-                spacing: Kirigami.Units.smallSpacing
 
                 Repeater {
                     objectName: "gradeChips"
@@ -496,6 +495,7 @@ Kirigami.Page {
         Item {
             id: rightPane
 
+            objectName: "rightPane"
             visible: page.twoPanes
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -648,7 +648,39 @@ Kirigami.Page {
         }
         event.accepted = true
     }
-    Keys.onPressed: event => scrollKey(event)
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_F6 && page.twoPanes) {
+            page.switchPane()
+            event.accepted = true
+            return
+        }
+        scrollKey(event)
+    }
+    // F6, as the desktop has it: from the list to the player or the sheet beside it, and back to
+    // where the focus was, without a Tab for every row.
+    property Item listFocus: null
+    property string listFocusId: ""     // its technique: the list makes its rows over while it scrolls
+    function switchPane() {
+        if (inPlayer()) {
+            page.focusList()
+            return
+        }
+        page.listFocus = page.Window.activeFocusItem
+        page.listFocusId = page.listFocus && page.listFocus.entry ? page.listFocus.entry.id : ""
+        const first = rightPane.nextItemInFocusChain(true)
+        if (page.inside(first, rightPane)) {
+            first.forceActiveFocus(Qt.TabFocusReason)
+        }
+    }
+    function focusList() {
+        const row = listFocusId === "" ? -1 : page.rows.findIndex(r => r.id === listFocusId)
+        if (row >= 0) {
+            list.positionViewAtIndex(row, ListView.Contain)
+        }
+        const kept = page.listFocus && page.listFocus.visible ? page.listFocus : null
+        const back = (row >= 0 ? list.itemAtIndex(row) : kept) || list
+        back.forceActiveFocus(Qt.TabFocusReason)
+    }
     // The rows differ in height: until the list made the last ones, its height is an estimate and
     // End stopped a few pixels short. Once they are made, once more.
     Timer {

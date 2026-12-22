@@ -310,9 +310,8 @@ Kirigami.ScrollablePage {
                         }
                         Accessible.name: qsTr("Discipline")
                     }
-                    Flow {
+                    ChipRow {
                         Layout.fillWidth: true
-                        spacing: Kirigami.Units.smallSpacing
 
                         Repeater {
                             model: page.examLadder
@@ -324,6 +323,7 @@ Kirigami.ScrollablePage {
                                 objectName: "examGrade_" + modelData.id
                                 text: modelData.name + (next ? " · " + qsTr("next") : modelData.passed ? " · " + qsTr("passed") : "")
                                 checkable: true
+                                choice: true        // the page holds it: a tap only reports it
                                 checked: modelData.id === page.examGrade
                                 onClicked: page.examGrade = modelData.id
                             }

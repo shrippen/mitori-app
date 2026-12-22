@@ -6,7 +6,7 @@ exclude	entwuerfe/*
 exclude	*.ts
 app/catalog/lessons.cpp	Lessons::refresh	ccn=18 length=91
 app/qml/PlayerView.qml	-	lines=1709
-app/qml/ProgrammePage.qml	-	lines=915
+app/qml/ProgrammePage.qml	-	lines=947
 app/qml/ProgrammePage.qml	scrollKey	nesting=5
 app/qml/SearchPage.qml	openRow	nesting=6
 app/services/backup.cpp	Backup::merge	ccn=19
@@ -25,13 +25,13 @@ app/store/searchkey.h	searchExcerpt	ccn=22
 app/store/searchkey.h	searchKey	ccn=19 nesting=5
 app/store/tablemerge.cpp	TableMerge::run	ccn=23
 app/store/webdav.cpp	WebDav::list	ccn=18 nesting=7
-app/tests/qml/tst_ui.qml	-	lines=9575
+app/tests/qml/tst_ui.qml	-	lines=9574
 app/tests/qml/tst_ui.qml	test_3d_backup_choices	length=108
 app/tests/qml/tst_ui.qml	test_4t_player_kino	ccn=20
 app/tests/qml/tst_ui.qml	test_4t_player_switches	ccn=25 length=83
 app/tests/qml/tst_ui.qml	test_4u_player_kino_upright	length=109
 app/tests/qml/tst_ui.qml	test_4v_full_screen	length=161
-app/tests/qml/tst_ui.qml	test_8d_all_notes	ccn=21 length=254 nesting=6
+app/tests/qml/tst_ui.qml	test_8d_all_notes	ccn=21 length=253 nesting=6
 app/tests/qml/tst_ui.qml	test_8e_export_sheet	length=97
 app/tests/qml/tst_ui.qml	test_8f_note_techniques	length=89
 app/tests/qml/tst_ui.qml	test_8f_photo_and_voice	length=89

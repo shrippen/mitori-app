@@ -81,9 +81,8 @@ Kirigami.ScrollablePage {
             }
         }
 
-        Flow {
+        ChipRow {
             Layout.fillWidth: true
-            spacing: Kirigami.Units.smallSpacing
 
             Repeater {
                 model: page.grades

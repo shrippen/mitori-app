@@ -58,13 +58,12 @@ Kirigami.Page {
         anchors.fill: parent
         spacing: 0
 
-        Flow {
+        ChipRow {
             Layout.fillWidth: true
             padding: Kirigami.Units.smallSpacing
             objectName: "filter"
             leftPadding: Kirigami.Units.largeSpacing
             rightPadding: notesView.rightPadding        // in line with the notes
-            spacing: Kirigami.Units.smallSpacing
 
             Repeater {
                 model: [{ id: "", name: qsTr("All") }].concat(Programme.disciplines.map(d => ({ id: d.id, name: d.kurzname })))
@@ -78,6 +77,7 @@ Kirigami.Page {
                     objectName: "filter_" + (modelData.id || "all")
                     text: modelData.name
                     checkable: true
+                    choice: true        // the page holds it: a tap only reports it
                     checked: page.filter === modelData.id
                     onClicked: page.filter = modelData.id
                 }

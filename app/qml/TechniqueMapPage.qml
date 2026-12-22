@@ -93,10 +93,8 @@ Kirigami.ScrollablePage {
             flickableDirection: Flickable.HorizontalFlick
             QQC2.ScrollIndicator.horizontal: QQC2.ScrollIndicator {}
 
-            Row {
+            ChipRow {
                 id: groups
-
-                spacing: Kirigami.Units.smallSpacing
 
                 Repeater {
                     model: page.matrix ? page.grids : []
@@ -107,6 +105,7 @@ Kirigami.ScrollablePage {
                         objectName: "groupChip"
                         text: modelData.title
                         checkable: true
+                        choice: true        // the page holds it: a tap only reports it
                         checked: !!page.shown && modelData.title === page.shown.title
                         onClicked: page.group = modelData.title
                         // Tab to a chip out of view: it comes into view.

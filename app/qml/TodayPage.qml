@@ -94,9 +94,8 @@ Kirigami.ScrollablePage {
             onActivated: index => Programme.discipline = Programme.disciplines[index].id
             Accessible.name: qsTr("Discipline")
         }
-        Flow {
+        ChipRow {
             Layout.fillWidth: true
-            spacing: Kirigami.Units.smallSpacing
 
             Repeater {
                 model: page.grades
