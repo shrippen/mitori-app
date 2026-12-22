@@ -52,6 +52,11 @@ TestCase {
         const two = made("CourseRow", { height: 60, course: course("2027-01-31") })
         const title = row => all(row, i => i.text === "Lehrgang" && i.contentWidth > 0)[0]
         compare(edge(title(one), one), edge(title(two), two))
+
+        // The longest day fits its column.
+        const long = made("CourseRow", { height: 60, course: course("2026-09-30") })
+        const day = all(long, i => i.text === long.leadingText && i.contentWidth > 0)[0]
+        verify(day.implicitWidth <= long.leadingWidth, day.implicitWidth + " in " + long.leadingWidth)
     }
 
     // Another grade fades in, also in the platform's styles (their fade had no time).

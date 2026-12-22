@@ -18,6 +18,11 @@ TestCase {
         LookLevelDots { value: 1 }
     }
     Component {
+        id: filledComponent
+
+        LookLevelDots { value: 1; count: 1; color: Look.levelColor(1) }
+    }
+    Component {
         id: pickerComponent
 
         LookLevelPicker { width: 400; value: 1 }
@@ -57,6 +62,7 @@ TestCase {
         return [
             { tag: "an unpicked level", component: pickerComponent },
             { tag: "an open dot", component: dotsComponent },
+            { tag: "a filled dot", component: filledComponent },
             { tag: "the rest of a bar", component: barComponent }
         ]
     }

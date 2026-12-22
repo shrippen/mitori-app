@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
 import "playlists.js" as Playlists
+import "technique.js" as Technique
 
 // One Lernpaket: its sections and techniques in order, as the programme lists them. A row opens the
 // technique sheet, ▶ goes straight to the player; "Play all" plays the package's techniques whose
@@ -147,8 +148,8 @@ Kirigami.ScrollablePage {
                     readonly property bool playable: page.playable(entry)
 
                     objectName: "lessonRow"
-                    text: entry.title
-                    subtitle: [entry.attack, entry.extra, entry.jp].filter(x => x).join(" · ")
+                    text: Technique.name(entry)
+                    subtitle: [Technique.attack(entry), Technique.addition(entry), entry.jp].filter(x => x).join(" · ")
                     onClicked: page.open(entry)
                     trailing: RowLayout {
                         spacing: Kirigami.Units.smallSpacing
