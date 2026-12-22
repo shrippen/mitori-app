@@ -24,7 +24,7 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 - Shinki: Enter opens the tile in focus, as Space does.
 - Android: starting took several seconds (6.5 s on a Pixel 4), because Mitori looked for the Japanese voice through every language of the phone.
 - Kante and Leinen: labels in capitals kept the small ß between them (“SCHLIEßEN”); now “SCHLIESSEN”.
-- A technique is written the same in every list and in the technique map: with a number its variant stands in the line below, and the attack reads "Attack (variant)". In some lists two techniques with different attacks looked alike before.
+- A technique is written the same in the lists of techniques and in the technique map: with a number its variant stands in the line below, and the attack reads "Attack (variant)". In some lists two techniques with different attacks looked alike before.
 - "All notes", the technique map and the exam grade of a course: a tap on the chosen one no longer makes it look unchosen.
 - A phone at twice the display size: no text or button runs past the edge any more. The disciplines become a drop-down there, fields and figures stand below each other, and previous and next show their icon only.
 
@@ -50,7 +50,7 @@ Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten f�
 - Shinki: Enter öffnet die Kachel im Fokus, wie die Leertaste.
 - Android: Der Start dauerte mehrere Sekunden (6,5 s auf einem Pixel 4), weil Mitori die japanische Stimme in allen Sprachen des Telefons suchte.
 - Kante und Leinen: Beschriftungen in Großbuchstaben behielten ein kleines ß („SCHLIEßEN“); jetzt „SCHLIESSEN“.
-- Eine Technik steht in jeder Liste und auf der Technik-Landkarte gleich da: Mit Nummer steht ihr Zusatz in der Zeile darunter, und der Angriff heißt „Angriff (Zusatz)“. In manchen Listen sahen vorher zwei Techniken mit verschiedenem Angriff gleich aus.
+- Eine Technik steht in den Listen der Techniken und auf der Technik-Landkarte gleich da: Mit Nummer steht ihr Zusatz in der Zeile darunter, und der Angriff heißt „Angriff (Zusatz)“. In manchen Listen sahen vorher zwei Techniken mit verschiedenem Angriff gleich aus.
 - „Alle Notizen“, Technik-Landkarte und Prüfungsgrad eines Lehrgangs: Ein Tipp auf das schon Gewählte lässt es nicht mehr abgewählt aussehen.
 - Telefon bei doppelter Anzeigegröße: Kein Text und kein Knopf läuft mehr über den Rand. Die Sparten werden dort zur Auswahlliste, Felder und Zahlen stehen untereinander, und Zurück und Weiter zeigen nur ihr Symbol.
 
