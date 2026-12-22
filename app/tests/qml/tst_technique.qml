@@ -3,7 +3,7 @@ import QtTest
 import Mitori
 import "qrc:/qt/qml/Mitori/qml/technique.js" as Technique
 
-// How a technique is written (technique.js), the same on every page.
+// How a technique is written (technique.js), the same in every list.
 TestCase {
     name: "Technique"
     when: windowShown
@@ -42,5 +42,13 @@ TestCase {
         for (let i = 0; i < rows.length; ++i) {
             verify(rows[i].subtitle.indexOf(Technique.attack(twins[i])) === 0, rows[i].subtitle)
         }
+    }
+
+    // The technique map names its columns as the programme does.
+    function test_map_columns() {
+        const made = Qt.createComponent("qrc:/qt/qml/Mitori/qml/TechniqueMapPage.qml")
+        verify(made.status === Component.Ready, made.errorString())
+        const page = createTemporaryObject(made, this, { width: 800, height: 600 })
+        compare(page.attackName({ title: "Katate-dori", extra: "Ai-hanmi" }), "Katate-dori (Ai-hanmi)")
     }
 }

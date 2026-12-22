@@ -577,7 +577,7 @@ private slots:
     {
         QCOMPARE(programme.techniqueLabel(QStringLiteral("gibt/es/nicht")), QString());
         const QString form = programme.techniqueLabel(QStringLiteral("shinkitoho/odachi/5"));
-        QVERIFY2(form.startsWith(QStringLiteral("5 · Gohon-me · Tsukikomi Seigan-yaburi")), qPrintable(form));
+        QVERIFY2(form.startsWith(QStringLiteral("5 · Gohon-me · Tsukikomi Seigan-yaburi · ")), qPrintable(form));
         QVERIFY2(form.endsWith(QStringLiteral(" · Shinki Toho Shoden")), qPrintable(form));
         const QVariantList rows = programme.search(QStringLiteral("ikkyo katate"), 1);
         const QString label = programme.techniqueLabel(rows.first().toMap().value(QStringLiteral("id")).toString());
