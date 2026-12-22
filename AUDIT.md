@@ -25,6 +25,8 @@ Aufwand klein. Risiko gering, der Oberflächentest öffnet das Blatt in vielen F
 Beleg: `app/qml/ProgrammePage.qml:583`, `app/qml/ProgrammePage.qml:573`, `app/qml/ProgrammePage.qml:947`, `app/qml/TechniqueMapPage.qml:468`, `app/qml/TechniqueMapPage.qml:344`, `app/qml/TechniqueMapPage.qml:381`, `app/qml/SearchPage.qml:523`, `app/qml/SearchPage.qml:534`, `app/qml/LessonPackagePage.qml:38`, `app/qml/LessonPackagePage.qml:177`, `app/qml/TodayPage.qml:67`, `app/qml/TodayPage.qml:329`, `app/qml/TechniqueSheet.qml:98`, `app/qml/TechniqueSheet.qml:103`.
 
 ### 2. Die Stufen der Übungstage und die Adresse des DVD-Verkaufs stehen in mehreren Seiten fest eingetragen.
+Behoben: #194
+
 Die Farbe eines Übungstags folgt einer Skala: 1–2, 3–5, 6–9, ab 10 Techniken. Diese Grenzen stehen viermal im Code, die Legende dazu dreimal. Wer die Skala ändert und eine Stelle übersieht, zeigt denselben Tag auf zwei Seiten in verschiedenen Farben, oder die Legende passt nicht mehr. Die Internetadresse des DVD-Verkaufs steht ebenso in drei Seiten.
 
 Vorschlag: Eine kleine gemeinsame Hilfsdatei liefert Grenzen, Stufe und Legende, eine zweite Stelle die Adresse.
