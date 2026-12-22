@@ -176,7 +176,7 @@ Reihenfolge der Kacheln. Offen, nach Gewicht:
 - **Videos**: Code-Seite mit Erklärung
   (Schreibweise egal, was passiert, der Code bleibt auf dem Gerät).
 - **Sicherung**: Hinweis auf Android Auto Backup (ohne Medien); Konflikte als Hinweiszeile.
-- **Konflikte**: Kopf mit Angriff und Tag.
+- **Konflikte**: Kopf mit dem Tag.
 - **Kleiner**: Meine Grade Eingabezeile bricht um, Fußtext ohne „Statistik“; Prüfungsende eine Zeile je Technik;
   Alle Jahre am Telefon zu kleine Tage (Dummy scrollt), Grade mit Datum unter dem Jahr; Suche: Programm vor
   Glossar, Trefferzahl je Gruppe; Notizen: Tagesköpfe „· Training/Lehrgang“, Kopf mit Zusatz und Grad; Alle
