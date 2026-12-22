@@ -103,8 +103,7 @@ Kirigami.ScrollablePage {
     // The technique of a note, the notebook of an entry.
     function where(c) {
         if (c.kind === "note") {
-            const e = Programme.entry(c.parent)
-            return e && e.title ? e.title : c.parent
+            return Programme.techniqueLabel(c.parent) || c.parent
         }
         const n = Courses.notebook(c.parent)
         return n && n.title ? n.title : ""

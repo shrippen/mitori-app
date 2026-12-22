@@ -49,10 +49,10 @@ Kirigami.ScrollablePage {
         page.levels = l
     }
 
-    // What a row says under the name: attack (or group), and whether it was a sample.
+    // What a row says under the name: addition, attack (or group), and whether it was a sample.
     function subtitle(point) {
         const what = point.attack ? Technique.attack(point) : point.group
-        return [what, point.sample ? qsTr("Sample %1").arg(point.gradeName) : ""].filter(x => x).join(" · ")
+        return [Technique.addition(point), what, point.sample ? qsTr("Sample %1").arg(point.gradeName) : ""].filter(x => x).join(" · ")
     }
 
     function apply() {
