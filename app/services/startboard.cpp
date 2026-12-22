@@ -481,17 +481,8 @@ StartSnapshot StartBoard::snapshot()
     }
     s.grade = m_grade;
 
-    for (const QVariant &d : m_programme->disciplines()) {
-        if (text(d, u"id"_s) != s.discipline) {
-            continue;
-        }
-        s.disciplineName = text(d, u"kurzname"_s);
-        for (const QVariant &g : d.toMap().value(u"grade"_s).toList()) {
-            if (text(g, u"id"_s) == s.grade) {
-                s.gradeName = text(g, u"name"_s);
-            }
-        }
-    }
+    s.disciplineName = text(m_programme->catalog().discipline(s.discipline), u"kurzname"_s);
+    s.gradeName = text(m_programme->catalog().grade(s.discipline, s.grade), u"name"_s);
     s.ladder = m_courses->ladder(s.discipline);
 
     s.programme = &m_workProgramme;

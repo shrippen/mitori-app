@@ -24,6 +24,36 @@ private slots:
         QCOMPARE(ids, (QStringList{QStringLiteral("aikido"), QStringLiteral("daitoryu"), QStringLiteral("shinkitoho")}));
     }
 
+    // A discipline, its grades and a grade's title by id; unknown ids are empty.
+    void findsById()
+    {
+        Catalog catalog;
+        QVERIFY(catalog.load(QStringLiteral(MITORI_DATEN_JSON)));
+        const QString aikido = QStringLiteral("aikido");
+        const QString k5 = QStringLiteral("k5");
+        QCOMPARE(catalog.discipline(aikido).value(QStringLiteral("kurzname")).toString(), QStringLiteral("Aikido"));
+        QCOMPARE(catalog.grade(aikido, k5).value(QStringLiteral("name")).toString(), QStringLiteral("5. Kyu"));
+        QCOMPARE(catalog.gradeTitle(aikido, k5), QStringLiteral("Aikido 5. Kyu"));
+
+        QVERIFY(catalog.discipline(QStringLiteral("kendo")).isEmpty());
+        QVERIFY(catalog.grades(QStringLiteral("kendo")).isEmpty());
+        QVERIFY(catalog.grade(aikido, QStringLiteral("k99")).isEmpty());
+        QCOMPARE(catalog.gradeTitle(aikido, QStringLiteral("k99")), QString());
+
+        qsizetype all = 0;
+        qsizetype examinable = 0;
+        for (const QVariant &v : catalog.disciplines()) {
+            const QString id = v.toMap().value(QStringLiteral("id")).toString();
+            all += catalog.grades(id).size();
+            for (const QVariant &g : catalog.grades(id, Catalog::Grades::Examinable)) {
+                QVERIFY(g.toMap().value(QStringLiteral("pruefbar"), true).toBool());
+                ++examinable;
+            }
+        }
+        QVERIFY(examinable > 0);
+        QVERIFY(examinable < all);
+    }
+
     void dataVersionIsThere()
     {
         Catalog catalog;

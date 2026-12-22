@@ -32,6 +32,8 @@ public:
     explicit Programme(const Catalog &catalog, QObject *parent = nullptr);
 
     QVariantList disciplines() const { return m_catalog.disciplines(); }
+    // For the services on top: a discipline or a grade as the data have it.
+    const Catalog &catalog() const { return m_catalog; }
     QString errorString() const { return m_catalog.errorString(); }
     QString dataVersion() const { return m_catalog.dataVersion(); }
     int revision() const { return m_revision; }
@@ -112,7 +114,6 @@ private:
     // The rows of a grade without the grade's name (entries() adds it).
     QVariantList gradeRows(const QString &disciplineId, const QString &grade) const;
     int entryCount(const QString &disciplineId, const QString &grade) const;
-    QVariantMap findDiscipline(const QString &id) const;
     // Every technique once, in programme order, with `discipline`, `disciplineName`, `grade`,
     // `gradeName` and `groupName`; a visitor that returns false ends the walk.
     void eachTechnique(const std::function<bool(const QVariantMap &)> &visit) const;

@@ -47,6 +47,17 @@ QVariant english(const QVariant &value)
     return map;
 }
 
+QVariantMap byId(const QVariantList &list, const QString &id)
+{
+    for (const QVariant &v : list) {
+        const QVariantMap map = v.toMap();
+        if (map.value(QStringLiteral("id")).toString() == id) {
+            return map;
+        }
+    }
+    return {};
+}
+
 } // namespace
 
 Catalog::Language Catalog::language()
@@ -91,6 +102,34 @@ const Catalog &Catalog::bundled()
 QVariantList Catalog::disciplines() const
 {
     return m_disciplines[at(g_language.load())];
+}
+
+QVariantMap Catalog::discipline(const QString &id) const
+{
+    return byId(disciplines(), id);
+}
+
+QVariantList Catalog::grades(const QString &discipline, Grades which) const
+{
+    QVariantList grades = this->discipline(discipline).value(QStringLiteral("grade")).toList();
+    if (which == Grades::Examinable) {
+        grades.removeIf([](const QVariant &g) { return !g.toMap().value(QStringLiteral("pruefbar"), true).toBool(); });
+    }
+    return grades;
+}
+
+QVariantMap Catalog::grade(const QString &discipline, const QString &grade) const
+{
+    return byId(grades(discipline), grade);
+}
+
+QString Catalog::gradeTitle(const QString &discipline, const QString &grade) const
+{
+    const QString name = this->grade(discipline, grade).value(QStringLiteral("name")).toString();
+    if (name.isEmpty()) {
+        return {};
+    }
+    return this->discipline(discipline).value(QStringLiteral("kurzname")).toString() + QLatin1Char(' ') + name;
 }
 
 QVariantList Catalog::glossary() const

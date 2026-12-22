@@ -88,8 +88,8 @@ uses too.
 
 ## Known deviations
 
-- The catalog hands the data on raw; six services search them by field name, and
-  seven listen for the language themselves (`AUDIT.md`, finding 8).
+- Seven services listen for a change of language themselves, instead of being told by
+  the catalog (`AUDIT.md`, finding 8, the rest).
 - Seven services write, move or delete files and folders themselves: `backup`,
   `bundles` (which also downloads the videos), `courses`, `media`, `practice`,
   `storage`, `syncjob`; `videos`, `saveplace` and `appearance` check or read

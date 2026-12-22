@@ -10,8 +10,6 @@
 #include <QEvent>
 #include <QSettings>
 
-#include <algorithm>
-
 namespace {
 
 const QString kTechnique = QStringLiteral("technique");
@@ -55,7 +53,6 @@ bool AllNotes::eventFilter(QObject *watched, QEvent *event)
 {
     if (event->type() == QEvent::LanguageChange && watched == QCoreApplication::instance()) {
         m_techniques.clear();
-        readGradeNames();
         rebuild();
     }
     return KeyedListModel::eventFilter(watched, event);
@@ -84,28 +81,8 @@ void AllNotes::setProgramme(Programme *programme)
     }
     m_programme = programme;
     m_techniques.clear();
-    readGradeNames();
     emit sourcesChanged();
     rebuild();
-}
-
-// The grades' names in the programme's language of now (a LanguageChange reads them anew).
-void AllNotes::readGradeNames()
-{
-    m_gradeNames.clear();
-    if (!m_programme) {
-        return;
-    }
-    for (const QVariant &dv : m_programme->disciplines()) {
-        const QVariantMap d = dv.toMap();
-        const QString id = d.value(QStringLiteral("id")).toString();
-        for (const QVariant &gv : m_programme->grades(id)) {
-            const QVariantMap g = gv.toMap();
-            m_gradeNames.insert(id + QLatin1Char('/') + g.value(QStringLiteral("id")).toString(),
-                                d.value(QStringLiteral("kurzname")).toString() + QLatin1Char(' ')
-                                    + g.value(QStringLiteral("name")).toString());
-        }
-    }
 }
 
 QString AllNotes::lessonsFilter()
@@ -121,9 +98,7 @@ bool AllNotes::exists(const QString &filter) const
     if (filter == lessonsFilter()) {
         return m_lessonNotes > 0;
     }
-    const QVariantList disciplines = m_programme->disciplines();
-    return std::any_of(disciplines.cbegin(), disciplines.cend(),
-                       [&filter](const QVariant &d) { return d.toMap().value(QStringLiteral("id")) == filter; });
+    return !m_programme->catalog().discipline(filter).isEmpty();
 }
 
 void AllNotes::setFilter(const QString &filter)
@@ -159,8 +134,9 @@ QString AllNotes::techniqueTitle(const QVariantMap &e) const
     }
     const QString nr = e.value(QStringLiteral("nr")).toString();
     // A Lernpaket's technique has no grade: its package stands there.
-    QString gradeName = m_gradeNames.value(e.value(QStringLiteral("discipline")).toString() + QLatin1Char('/')
-                                           + e.value(QStringLiteral("grade")).toString());
+    QString gradeName = m_programme ? m_programme->catalog().gradeTitle(e.value(QStringLiteral("discipline")).toString(),
+                                                                        e.value(QStringLiteral("grade")).toString())
+                                    : QString();
     if (gradeName.isEmpty() && !e.value(QStringLiteral("package")).toString().isEmpty()) {
         gradeName = e.value(QStringLiteral("disciplineName")).toString();
     }

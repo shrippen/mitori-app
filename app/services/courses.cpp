@@ -436,34 +436,14 @@ QList<CourseBook::Entry> Courses::namedEntries(const QString &course) const
 QList<Courses::Step> Courses::steps(const QString &discipline) const
 {
     QList<Step> list;
-    for (const QVariant &dv : m_catalog.disciplines()) {
-        const QVariantMap d = dv.toMap();
-        if (d.value(QStringLiteral("id")).toString() != discipline) {
-            continue;
-        }
-        for (const QVariant &gv : d.value(QStringLiteral("grade")).toList()) {
-            const QVariantMap g = gv.toMap();
-            if (!g.value(QStringLiteral("pruefbar"), true).toBool()) {
-                continue;
-            }
-            const QVariantMap wait = g.value(QStringLiteral("wartezeit")).toMap();
-            list << Step{g.value(QStringLiteral("id")).toString(), g.value(QStringLiteral("name")).toString(),
-                         wait.value(QStringLiteral("jahre")).toInt(),
-                         wait.value(QStringLiteral("nach")).toString() == QLatin1String("beginn")};
-        }
+    for (const QVariant &gv : m_catalog.grades(discipline, Catalog::Grades::Examinable)) {
+        const QVariantMap g = gv.toMap();
+        const QVariantMap wait = g.value(QStringLiteral("wartezeit")).toMap();
+        list << Step{g.value(QStringLiteral("id")).toString(), g.value(QStringLiteral("name")).toString(),
+                     wait.value(QStringLiteral("jahre")).toInt(),
+                     wait.value(QStringLiteral("nach")).toString() == QLatin1String("beginn")};
     }
     return list;
-}
-
-QString Courses::disciplineName(const QString &discipline) const
-{
-    for (const QVariant &dv : m_catalog.disciplines()) {
-        const QVariantMap d = dv.toMap();
-        if (d.value(QStringLiteral("id")).toString() == discipline) {
-            return d.value(QStringLiteral("kurzname")).toString();
-        }
-    }
-    return {};
 }
 
 QString Courses::gradeName(const QString &discipline, const QString &grade) const
@@ -479,8 +459,7 @@ QString Courses::gradeName(const QString &discipline, const QString &grade) cons
 // "Aikido 4. Kyu", or "" without an exam.
 QString Courses::examName(const QString &discipline, const QString &grade) const
 {
-    const QString name = gradeName(discipline, grade);
-    return name.isEmpty() ? QString() : disciplineName(discipline) + QLatin1Char(' ') + name;
+    return gradeName(discipline, grade).isEmpty() ? QString() : m_catalog.gradeTitle(discipline, grade);
 }
 
 QVariantList Courses::grades() const

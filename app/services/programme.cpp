@@ -160,26 +160,16 @@ bool Programme::eventFilter(QObject *watched, QEvent *event)
     return QObject::eventFilter(watched, event);
 }
 
-QVariantMap Programme::findDiscipline(const QString &id) const
-{
-    for (const QVariant &d : m_catalog.disciplines()) {
-        if (d.toMap().value(QStringLiteral("id")).toString() == id) {
-            return d.toMap();
-        }
-    }
-    return {};
-}
-
 QString Programme::discipline() const
 {
     const QString first = m_catalog.disciplines().value(0).toMap().value(QStringLiteral("id")).toString();
     const QString stored = QSettings().value(QStringLiteral("programme/discipline"), first).toString();
-    return findDiscipline(stored).isEmpty() ? first : stored;
+    return m_catalog.discipline(stored).isEmpty() ? first : stored;
 }
 
 void Programme::setDiscipline(const QString &discipline)
 {
-    if (discipline == this->discipline() || findDiscipline(discipline).isEmpty()) {
+    if (discipline == this->discipline() || m_catalog.discipline(discipline).isEmpty()) {
         return;
     }
     QSettings().setValue(QStringLiteral("programme/discipline"), discipline);
@@ -189,8 +179,7 @@ void Programme::setDiscipline(const QString &discipline)
 QVariantList Programme::grades(const QString &disciplineId) const
 {
     QVariantList result;
-    const QVariantMap d = findDiscipline(disciplineId);
-    for (const QVariant &g : d.value(QStringLiteral("grade")).toList()) {
+    for (const QVariant &g : m_catalog.grades(disciplineId)) {
         QVariantMap grade = g.toMap();
         const int count = entryCount(disciplineId, grade.value(QStringLiteral("id")).toString());
         if (count == 0) {
@@ -205,8 +194,7 @@ QVariantList Programme::grades(const QString &disciplineId) const
 QVariantList Programme::gradeChips(const QString &disciplineId) const
 {
     QVariantList result;
-    const QVariantMap d = findDiscipline(disciplineId);
-    for (const QVariant &g : d.value(QStringLiteral("grade")).toList()) {
+    for (const QVariant &g : m_catalog.grades(disciplineId)) {
         QVariantMap grade = g.toMap();
         const int count = entryCount(disciplineId, grade.value(QStringLiteral("id")).toString());
         if (count == 0 && grade.value(QStringLiteral("inhalt")).toString().isEmpty()) {
@@ -252,13 +240,7 @@ QVariantList Programme::entries(const QString &disciplineId, const QString &grad
 {
     // Every entry row names its grade (the sheet's head: "Shomen-uchi · 5. Kyu").
     // From the discipline's grade list, not grades() (that builds every grade's rows to count).
-    QString gradeName;
-    for (const QVariant &g : findDiscipline(disciplineId).value(QStringLiteral("grade")).toList()) {
-        if (g.toMap().value(QStringLiteral("id")).toString() == grade) {
-            gradeName = g.toMap().value(QStringLiteral("name")).toString();
-            break;
-        }
-    }
+    const QString gradeName = m_catalog.grade(disciplineId, grade).value(QStringLiteral("name")).toString();
     QVariantList rows = gradeRows(disciplineId, grade);
     for (QVariant &r : rows) {
         QVariantMap row = r.toMap();
@@ -273,7 +255,7 @@ QVariantList Programme::entries(const QString &disciplineId, const QString &grad
 
 QVariantList Programme::gradeRows(const QString &disciplineId, const QString &grade) const
 {
-    const QVariantMap d = findDiscipline(disciplineId);
+    const QVariantMap d = m_catalog.discipline(disciplineId);
     if (disciplineId == QLatin1String("shinkitoho")) {
         return shinkiTohoEntries(d, grade);
     }
@@ -807,7 +789,7 @@ QVariantList Programme::techniqueMap(const QString &disciplineId, const QString 
     // (Daitoryu's "Zatori · Yoko-seme" of the kyu grades before "Sonstige Techniken", which came
     // first in a dan grade).
     QStringList order;
-    for (const QVariant &g : findDiscipline(disciplineId).value(QStringLiteral("gruppen")).toList()) {
+    for (const QVariant &g : m_catalog.discipline(disciplineId).value(QStringLiteral("gruppen")).toList()) {
         const QString title = g.toMap().value(QStringLiteral("titel")).toString();
         if (!order.contains(title)) {
             order << title;
@@ -827,7 +809,7 @@ QVariantList Programme::techniqueMap(const QString &disciplineId, const QString 
 QVariantList Programme::formMap(const QString &grade) const
 {
     const QString disciplineId = QStringLiteral("shinkitoho");
-    const QVariantMap d = findDiscipline(disciplineId);
+    const QVariantMap d = m_catalog.discipline(disciplineId);
     QSet<QString> forms;
     for (const QVariant &o : d.value(QStringLiteral("odachi")).toList()) {
         forms.insert(o.toMap().value(QStringLiteral("id")).toString());
