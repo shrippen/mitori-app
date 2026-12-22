@@ -39,12 +39,13 @@ Item {
     // old place on the way.
     property var heldRow: null
     readonly property var current: heldRow || playlist[index] || ({})
-    readonly property string video: current.video ? current.video.video : ""
+    readonly property VideoPlace shot: VideoPlace {
+        entry: page.current
+        duration: player.duration
+    }
+    readonly property string video: shot.video
     // A technique of the training may have no video on the device: a card stands for the picture.
-    // The video's file now; it reports only a real change. All that belongs to a file hangs on it:
-    // when a bundle comes or goes, picture, times and cut change together.
-    readonly property url file: Videos.folder !== undefined ? Videos.source(video) : ""
-    readonly property bool hasVideo: video !== "" && file.toString() !== ""
+    readonly property bool hasVideo: shot.hasVideo
     // The subtitle tracks of the video's bundle ([{language, source}]), shown on by default: the
     // user's choice (off, or a language) lives in Videos and holds over all videos of the run.
     readonly property var subtitleTracks: Videos.folder !== undefined && hasVideo ? Videos.subtitles(video) : []
@@ -52,7 +53,6 @@ Item {
     // tracks make the binding read it anew.
     readonly property string subtitleLanguage: Videos.subtitlesOn !== undefined && Videos.subtitleChoice !== undefined
                                                && subtitleTracks.length >= 0 ? Videos.subtitleLanguage(video) : ""
-    readonly property real subtitlePlateAlpha: 0.75
     // The subtitles' text: a share of the picture's height, as on television, so that it grows with
     // the picture (a tablet's is three times a phone's); at Normal never below the smallest that
     // reads on a small upright picture. Settings → Videos scales it (Videos.subtitleScale) after
@@ -65,14 +65,9 @@ Item {
                                         .filter(x => !!x).join(" · ")
     // How many of the playlist are rated today (the training's progress).
     readonly property int practisedCount: Practice.revision >= 0 ? playlist.filter(r => Practice.ratedToday(r.id)).length : 0
-    // A loaded bundle brings its own cut points; they fit its file.
-    readonly property var place: current.video && file !== undefined ? Videos.place(current.id, current.video) : null
-    readonly property real from: place ? place.von * 1000 : 0
-    readonly property real to: place ? place.bis * 1000 : 0
-    // Where the loop turns: the chapter end, but never the end of the file (the last chapter of a
-    // video ends with it, and a player at the end of the file no longer seeks back).
-    readonly property real end: player.duration > 0 ? Math.min(to, player.duration - 250) : to
-    readonly property var crop: file !== undefined ? Videos.crop(video) : ({})
+    readonly property real from: shot.from
+    readonly property real to: shot.to
+    readonly property real end: shot.end
     // Beside the list with room (the clickdummy's `.trow`, `.tbelow`): the switches beside the
     // transport, and below them two columns. A narrow pane keeps the one column.
     readonly property bool paneColumns: compact && width >= Look.unit(560)
@@ -331,7 +326,7 @@ Item {
     MediaPlayer {
         id: player
 
-        source: page.file
+        source: page.shot.file
         videoOutput: output
         audioOutput: AudioOutput {
             muted: player.playbackRate < 1 || !Levels.sound
@@ -654,7 +649,7 @@ Item {
 
             objectName: "stage"
             visible: page.hasVideo
-            readonly property real ratio: page.crop.verhaeltnis || 16 / 9
+            readonly property real ratio: page.shot.ratio
             Layout.fillWidth: true
             Layout.fillHeight: page.landscape
             Layout.preferredHeight: page.landscape ? -1 : width / ratio
@@ -677,14 +672,10 @@ Item {
                 height: width / stage.ratio
                 clip: true
 
-                VideoOutput {
+                VideoPicture {
                     id: output
 
-                    readonly property real factor: page.crop.h ? picture.height / page.crop.h : 1
-                    width: picture.width
-                    height: page.crop.hoehe ? page.crop.hoehe * factor : picture.height
-                    y: page.crop.y ? -page.crop.y * factor : 0
-                    fillMode: VideoOutput.Stretch
+                    crop: page.shot.crop
                 }
 
                 // The subtitle at the foot of the visible picture (this item is it: the bars are
@@ -713,7 +704,7 @@ Item {
                     width: Math.min(subtitleText.implicitWidth, maxWidth - 2 * inset) + 2 * inset
                     height: subtitleText.height + 2 * inset
                     readonly property real maxWidth: Math.min(parent.width * 0.9, parent.width - 2 * corner)
-                    color: Qt.alpha(Look.stageColor, page.subtitlePlateAlpha)
+                    color: Qt.alpha(Look.stageColor, Look.plateOpacity)
 
                     LookLabel {
                         id: subtitleText
@@ -1493,7 +1484,7 @@ Item {
         height: kinoHeader.height + 2 * Look.unit(12)
         z: 19
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.alpha(Look.stageColor, 0.75) }
+            GradientStop { position: 0; color: Qt.alpha(Look.stageColor, Look.plateOpacity) }
             GradientStop { position: 1; color: Qt.alpha(Look.stageColor, 0) }
         }
     }

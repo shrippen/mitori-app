@@ -49,6 +49,8 @@ QtObject {
     readonly property font sheetTitleFont: roles.sheetTitleFont
     readonly property font narrowFont: roles.narrowFont
     readonly property real columnTracking: roles.columnTracking
+    // A plate of the stage's ground over the picture: what stands on it reads on any frame.
+    readonly property real plateOpacity: 0.75
     readonly property int stateDuration: roles.stateDuration
 
     function unit(px) {

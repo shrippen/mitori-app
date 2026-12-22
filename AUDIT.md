@@ -63,6 +63,7 @@ Aufwand klein. Risiko gering: Der Oberflächentest lädt jede Seite in beiden St
 Beleg: `app/qml/SearchPage.qml:472`, `app/qml/SearchPage.qml:490`, `app/qml/WordDetail.qml:97`, `app/qml/WordDetail.qml:100`, `app/qml/TechniquePickerPage.qml:63`, `app/qml/TechniquePickerPage.qml:72-73`, `app/qml/PlayerView.qml:62`, `app/qml/PlayerView.qml:87-88`, `app/qml/NotesPage.qml:117-118`, `app/qml/PlayerPage.qml:199`, `app/qml/ProgrammePage.qml:488`, `app/qml/TechniqueBody.qml:135`, `app/qml/ExamEndPage.qml:53`.
 
 ### 5. Der kleine Spieler auf der Startseite baut das Abspielen eines Kapitels ein zweites Mal
+Behoben: #181
 
 Der kleine Spieler bestimmt die Videodatei, Anfang und Ende der Stelle sowie den Bildausschnitt ohne schwarze Ränder. Das alles schreibt er aus dem großen Spieler ab, und sein Kommentar sagt das selbst („As in PlayerView“). Mit abgeschrieben sind zwei feste Werte: 250 Millisekunden Abstand vom Dateiende und 75 % Deckkraft der Platte unter den Bedienelementen. Wer das Bündel-Format der Videos ändert (Schnittpunkte, Ausschnitt) oder einen Fehler am Kapitelende behebt, muss beide Spieler gleich ändern.
 
