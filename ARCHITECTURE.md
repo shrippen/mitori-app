@@ -88,7 +88,6 @@ uses too.
 
 ## Known deviations
 
-- The programme page has its own guard for typing (`AUDIT.md`, finding 7).
 - The catalog hands the data on raw; six services search them by field name, and
   seven listen for the language themselves (`AUDIT.md`, finding 8).
 - Seven services write, move or delete files and folders themselves: `backup`,
