@@ -96,7 +96,8 @@ uses too.
 - Seven services write, move or delete files and folders themselves: `backup`,
   `bundles` (which also downloads the videos), `courses`, `media`, `practice`,
   `storage`, `syncjob`; `videos`, `saveplace` and `appearance` check or read
-  files (`AUDIT.md`, findings 5 and 8).
+  files (`AUDIT.md`, findings 5 and 8, for `backup`, `courses`,
+  `bundles` and part of `storage`; the rest not in `AUDIT.md`).
 - The practice schedule (what is due when) and the search key live in `store`,
   though they keep nothing (`AUDIT.md`, finding 10).
 - `Main.qml` and `LookSample.qml` import Kante directly; services branch by
