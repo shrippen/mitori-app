@@ -2,9 +2,11 @@
 
 ## [Unreleased]
 
+## [0.4.2] — 2026-12-22
+
 ### English
 
-One device no longer stops the sync of all others, and the arrow keys move between the tiles of the start menu.
+Mitori says when a newer version is out, the glossary speaks in the Flatpak too, and one device no longer stops the sync of all others. Pages line up, changes fade in, and the keyboard needs fewer steps.
 
 #### New
 - The start menu says when a newer Mitori is out, with the way to the release page. "Not now" hides the hint until the next version. Mitori asks once a day and sends nothing about you; Settings → Appearance switches it off.
@@ -29,9 +31,11 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 - "All notes", the technique map and the exam grade of a course: a tap on the chosen one no longer makes it look unchosen.
 - A phone at twice the display size: no text or button runs past the edge any more. The disciplines become a drop-down there, fields and figures stand below each other, and previous and next show their icon only.
 
+All changes: https://github.com/shrippen/mitori-app/compare/v0.4.1...v0.4.2
+
 ### Deutsch
 
-Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten führen durch die Kacheln des Startmenüs.
+Mitori meldet, wenn es eine neuere Version gibt, das Glossar spricht auch im Flatpak, und ein Gerät hält den Abgleich der anderen nicht mehr auf. Die Seiten stehen auf einer Linie, Wechsel blenden ein, und die Tastatur braucht weniger Schritte.
 
 #### Neu
 - Das Startmenü meldet, wenn ein neueres Mitori da ist, mit dem Weg zur Release-Seite. „Jetzt nicht“ blendet den Hinweis bis zur nächsten Version aus. Mitori fragt einmal am Tag und sendet nichts über dich; unter Einstellungen → Darstellung lässt es sich abschalten.

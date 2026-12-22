@@ -21,6 +21,13 @@
     <control>touch</control>
   </recommends>
   <releases>
+    <release version="0.4.2" date="2026-12-22">
+      <url type="details">https://github.com/shrippen/mitori-app/releases/tag/v0.4.2</url>
+      <description>
+        <p>A hint when a newer version is out, the glossary speaks in the Flatpak, and one device no longer stops the sync of all others.</p>
+        <p xml:lang="de">Ein Hinweis auf eine neuere Version, das Glossar spricht im Flatpak, und ein Gerät hält den Abgleich der anderen nicht mehr auf.</p>
+      </description>
+    </release>
     <release version="0.4.1" date="2026-11-14">
       <url type="details">https://github.com/shrippen/mitori-app/releases/tag/v0.4.1</url>
       <description>

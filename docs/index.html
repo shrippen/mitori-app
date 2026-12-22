@@ -206,6 +206,36 @@
   <h2 lang="en">Changes</h2><h2 lang="de">Änderungen</h2>
   <p lang="en">What each release brought, newest first. Every release adds an entry here and the same notes on the release page.</p><p lang="de">Was jede Version gebracht hat, die neueste zuerst. Jede Version bekommt hier einen Eintrag und dieselben Notizen auf der Release-Seite.</p>
   <ol class="changelog">
+    <li class="release" id="v0.4.2">
+      <div class="release-head"><b class="release-version">0.4.2</b><time datetime="2026-12-22"><span lang="en">22 Dec 2026</span><span lang="de">22. Dez. 2026</span></time></div>
+      <div class="release-body">
+        <p class="release-lead"><span lang="en">Mitori says when a newer version is out, the glossary speaks in the Flatpak too, and one device no longer stops the sync of all others. Pages line up, changes fade in, and the keyboard needs fewer steps.</span><span lang="de">Mitori meldet, wenn es eine neuere Version gibt, das Glossar spricht auch im Flatpak, und ein Gerät hält den Abgleich der anderen nicht mehr auf. Die Seiten stehen auf einer Linie, Wechsel blenden ein, und die Tastatur braucht weniger Schritte.</span></p>
+        <div class="release-group" data-kind="new"><h3><span lang="en">New</span><span lang="de">Neu</span></h3><ul>
+          <li><span lang="en">The start menu says when a newer Mitori is out, with the way to the release page. "Not now" hides the hint until the next version. Mitori asks once a day and sends nothing about you; Settings → Appearance switches it off.</span><span lang="de">Das Startmenü meldet, wenn ein neueres Mitori da ist, mit dem Weg zur Release-Seite. „Jetzt nicht“ blendet den Hinweis bis zur nächsten Version aus. Mitori fragt einmal am Tag und sendet nichts über dich; unter Einstellungen → Darstellung lässt es sich abschalten.</span></li>
+          <li><span lang="en">Flatpak: the glossary speaks its words, as the other packages do, when the computer has speech-dispatcher with a Japanese voice.</span><span lang="de">Flatpak: Das Glossar spricht seine Wörter vor, wie in den anderen Paketen, wenn der Rechner speech-dispatcher mit einer japanischen Stimme hat.</span></li>
+        </ul></div>
+        <div class="release-group" data-kind="improved"><h3><span lang="en">Improved</span><span lang="de">Verbessert</span></h3><ul>
+          <li><span lang="en">Sync: an address with http:// shows a warning, as the app password and the notes then go over the network unencrypted. An address without https:// or http:// gets https://.</span><span lang="de">Abgleich: Eine Adresse mit http:// zeigt eine Warnung, denn App-Passwort und Notizen gehen dann unverschlüsselt durchs Netz. Eine Adresse ohne https:// oder http:// bekommt https://.</span></li>
+          <li><span lang="en">Start menu: with the keyboard, the arrow keys move from tile to tile, and the page follows the tile in focus. Before, only Tab did.</span><span lang="de">Startmenü: Mit der Tastatur führen die Pfeiltasten von Kachel zu Kachel, und die Seite rollt zur Kachel im Fokus. Vorher ging das nur mit Tab.</span></li>
+          <li><span lang="en">Android: scanning a DVD's code uses the phone's camera directly. It needs less memory and lets go of the camera while Mitori is in the background.</span><span lang="de">Android: Das Scannen eines DVD-Codes nutzt die Kamera des Telefons direkt. Das braucht weniger Speicher und gibt die Kamera frei, solange Mitori im Hintergrund ist.</span></li>
+          <li><span lang="en">All pages: grades, headings and rows begin on one line, titles in lists stand below each other, and sections have the same room between them. Another grade, discipline, group or exam question fades in instead of snapping; with animations switched off it changes at once. Bold text keeps the style's own typeface.</span><span lang="de">Alle Seiten: Grade, Überschriften und Zeilen beginnen auf einer Linie, Titel in Listen stehen untereinander, und Abschnitte haben denselben Abstand. Ein anderer Grad, eine andere Sparte, Gruppe oder Prüfungsfrage blendet ein, statt umzuspringen; ohne Animationen wechselt sie sofort. Fetter Text behält die Schrift des Stils.</span></li>
+          <li><span lang="en">Rating boxes, empty dots, the rest of a progress bar and, in Shinki, a switch that is off have an edge that stands out (3:1 or more, before 1.3:1). The keyboard focus stands out in Breeze and Material too.</span><span lang="de">Bewertungskästchen, leere Punkte, der Rest eines Fortschrittsbalkens und in Shinki ein ausgeschalteter Schalter haben einen Rand, der sich abhebt (mindestens 3:1, vorher 1,3:1). Auch in Breeze und Material hebt sich der Tastaturfokus ab.</span></li>
+          <li><span lang="en">Keyboard: the grades (and the filters of "All notes") are one stop of the Tab key, Left and Right go from one to the next. In the programme on a wide window F6 goes from the list to the player beside it and back; before it took up to 29 Tabs.</span><span lang="de">Tastatur: Die Grade (und die Filter von „Alle Notizen“) sind ein einziger Halt der Tab-Taste, die Pfeiltasten links und rechts gehen von einem zum nächsten. Im Programm auf einem breiten Fenster springt F6 von der Liste zum Player daneben und zurück; vorher brauchte es bis zu 29-mal Tab.</span></li>
+        </ul></div>
+        <div class="release-group" data-kind="fixed"><h3><span lang="en">Fixed</span><span lang="de">Behoben</span></h3><ul>
+          <li><span lang="en">Sync: one device whose data on the server is damaged, or comes from a newer Mitori, stopped the sync on all devices. Now the data of the others still comes in; "Backup and sync" names the device and says what helps. Your own data waits until all can be read, so no note is lost that was changed on two devices.</span><span lang="de">Abgleich: Waren die Daten eines Geräts auf dem Server beschädigt oder kamen von einem neueren Mitori, glich keines der Geräte mehr ab. Jetzt kommen die Daten der anderen trotzdem an; „Sicherung und Abgleich“ nennt das Gerät und sagt, was hilft. Die eigenen Daten warten, bis alle lesbar sind, damit keine auf zwei Geräten geänderte Notiz verloren geht.</span></li>
+          <li><span lang="en">Sync: photos and voice notes of deleted notes stayed on the server for ever. Mitori now removes them there once they are 30 days old.</span><span lang="de">Abgleich: Fotos und Sprachnotizen gelöschter Notizen blieben für immer auf dem Server. Mitori löscht sie dort jetzt, sobald sie 30 Tage alt sind.</span></li>
+          <li><span lang="en">Android: "Scan code" said at once that Mitori may not use the camera, without ever asking, while an app such as KDE Connect or a screen reader was reading the screen. Now Android asks. The same for a photo or a voice note with a note.</span><span lang="de">Android: „Code scannen“ meldete sofort, Mitori dürfe die Kamera nicht benutzen, ohne je zu fragen, solange eine App wie KDE Connect oder ein Bildschirmleser den Bildschirm mitliest. Jetzt fragt Android. Ebenso bei Foto und Sprachnotiz zu einer Notiz.</span></li>
+          <li><span lang="en">Shinki: Enter opens the tile in focus, as Space does.</span><span lang="de">Shinki: Enter öffnet die Kachel im Fokus, wie die Leertaste.</span></li>
+          <li><span lang="en">Android: starting took several seconds (6.5 s on a Pixel 4), because Mitori looked for the Japanese voice through every language of the phone.</span><span lang="de">Android: Der Start dauerte mehrere Sekunden (6,5 s auf einem Pixel 4), weil Mitori die japanische Stimme in allen Sprachen des Telefons suchte.</span></li>
+          <li><span lang="en">Kante and Leinen: labels in capitals kept the small ß between them (“SCHLIEßEN”); now “SCHLIESSEN”.</span><span lang="de">Kante und Leinen: Beschriftungen in Großbuchstaben behielten ein kleines ß („SCHLIEßEN“); jetzt „SCHLIESSEN“.</span></li>
+          <li><span lang="en">A technique is written the same on every page: with a number its variant stands in the line below, and the attack reads "Attack (variant)".</span><span lang="de">Eine Technik steht auf jeder Seite gleich da: Mit Nummer steht ihr Zusatz in der Zeile darunter, und der Angriff heißt überall „Angriff (Zusatz)“.</span></li>
+          <li><span lang="en">"All notes", the technique map and the exam grade of a course: a tap on the chosen one no longer makes it look unchosen.</span><span lang="de">„Alle Notizen“, Technik-Landkarte und Prüfungsgrad eines Lehrgangs: Ein Tipp auf das schon Gewählte lässt es nicht mehr abgewählt aussehen.</span></li>
+          <li><span lang="en">A phone at twice the display size: no text or button runs past the edge any more. The disciplines become a drop-down there, fields and figures stand below each other, and previous and next show their icon only.</span><span lang="de">Telefon bei doppelter Anzeigegröße: Kein Text und kein Knopf läuft mehr über den Rand. Die Sparten werden dort zur Auswahlliste, Felder und Zahlen stehen untereinander, und Zurück und Weiter zeigen nur ihr Symbol.</span></li>
+        </ul></div>
+        <a class="release-notes" href="https://github.com/shrippen/mitori-app/compare/v0.4.1...v0.4.2"><span lang="en">All changes →</span><span lang="de">Alle Änderungen →</span></a>
+      </div>
+    </li>
     <li class="release" id="v0.4.1">
       <div class="release-head"><b class="release-version">0.4.1</b><time datetime="2026-11-14"><span lang="en">14 Nov 2026</span><span lang="de">14. Nov. 2026</span></time></div>
       <div class="release-body">
@@ -261,6 +291,8 @@
         <a class="release-notes" href="https://github.com/shrippen/mitori-app/compare/v0.3.0...v0.4.0"><span lang="en">All changes →</span><span lang="de">Alle Änderungen →</span></a>
       </div>
     </li>
+  </ol>
+  <details class="changelog-more"><summary><span lang="en">Older releases</span><span lang="de">Ältere Versionen</span></summary><ol class="changelog">
     <li class="release" id="v0.3.0">
       <div class="release-head"><b class="release-version">0.3.0</b><time datetime="2026-11-10"><span lang="en">10 Nov 2026</span><span lang="de">10. Nov. 2026</span></time></div>
       <div class="release-body">
@@ -271,8 +303,6 @@
         <a class="release-notes" href="https://github.com/shrippen/mitori-app/compare/v0.2.0...v0.3.0"><span lang="en">All changes →</span><span lang="de">Alle Änderungen →</span></a>
       </div>
     </li>
-  </ol>
-  <details class="changelog-more"><summary><span lang="en">Older releases</span><span lang="de">Ältere Versionen</span></summary><ol class="changelog">
     <li class="release" id="v0.2.0">
       <div class="release-head"><b class="release-version">0.2.0</b><time datetime="2026-11-09"><span lang="en">9 Nov 2026</span><span lang="de">9. Nov. 2026</span></time></div>
       <div class="release-body">
@@ -363,7 +393,7 @@
         <a href="https://github.com/shrippen/mitori-app">GitHub</a><a href="https://github.com/shrippen/mitori-app/issues">Issues</a><a href="https://github.com/shrippen/mitori-app/blob/main/ROADMAP.md">Roadmap</a></div>
     </nav>
   </div>
-  <div class="foot-meta"><p>GPL-3.0 · shrippen · Kante · <a href="#changes">v0.4.1</a></p></div>
+  <div class="foot-meta"><p>GPL-3.0 · shrippen · Kante · <a href="#changes">v0.4.2</a></p></div>
 </footer>
 
 </body>
