@@ -54,8 +54,7 @@ aussieht und sich verhält, steht im Clickdummy (`entwuerfe/clickdummy/index.htm
   Hinweis. Sprechen kann: Android (Plugin im APK, japanische Stimme der Sprachausgabe nötig), Linux mit qt6-speech
   und einer japanischen Stimme (speech-dispatcher), das AppImage (bringt das speech-dispatcher-Plugin mit). Nicht:
   Flatpak (die KDE-Runtime hat nur das Test-Plugin). Auf dem Pixel 4 geprüft (20.12.2026, Googles Sprachausgabe). Offen: qtspeech für
-  Flatpak, A–Z-Sprungleiste, Lesungen ohne lange Vokale (Umschrift ohne ô, „aikido“ → あいきど), in der Suche
-  Kommentare und Lehrgänge.
+  Flatpak, Lesungen ohne lange Vokale (Umschrift ohne ô, „aikido“ → あいきど).
 - Schritt 3: Technik-Landkarte (Kachel 図 im Startmenü): Sparte, „bis“ Grad (anfangs der Übungsgrad, Chips nur für die Seite), je Gruppe
   ein Raster Technik × Angriff über alle Grade bis dahin (Gruppen gleichen Titels aus Kyu- und Dan-Graden zusammen),
   jeder Platz in der Farbe seiner besten Stufe, leer, wo die Kombination nicht vorkommt; Shinki Toho als nummerierte
@@ -212,8 +211,9 @@ Fehlt in Kante und kommt dort hinzu (GUI-Regel), bevor Mitori es endgültig nutz
 ## Querschnitt
 
 - **Stil Shinki** (Shinki News): eigener Stil neben Kante, kein Unterthema (Owner, 02.11.2026); Style-Bibel in
-  `shinki/README.md`, Umsetzung als Qt-Quick-Controls-Stil `shinki/qml/Shinki` mit der Schicht `app/qml/Look`.
-  Alle Seiten gehen über Look, beide Stile prüft `ctest` (`ui`, `ui_shinki`).
+  `shinki/README.md`, Umsetzung als Bausteine in `shinki/qml/Shinki` mit der Schicht `app/qml/Look`.
+  Alle Seiten gehen über Look, beide Stile prüft `ctest` (`ui`, `ui_shinki`). Offen: ein eigener Controls-Stil
+  (Menüs und mehrzeilige Felder zeichnet der Stil der Plattform), `ShinkiInk`, `ShinkiLogo`.
 - **Stil wählbar** (Owner, 03.11.2026): Breeze, Material, Kante, Leinen, Shinki; gefragt im
   **Einrichtungsassistenten beim ersten Start** mit kurzem Rundgang, später in Einstellungen → Darstellung
   (`services/appearance`, gilt sofort, mit Vorschau; Material nur auf Android, Owner 06.11.2026). `-DMITORI_SHINKI=OFF` lässt Shinki weg.
