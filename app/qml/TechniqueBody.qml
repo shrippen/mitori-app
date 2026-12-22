@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 import Mitori
 import "technique.js" as Technique
 import "playlists.js" as Playlists
+import "links.js" as Links
 
 // What the technique sheet says (clickdummy `blatt`): name, attack, kanji, how well it sits
 // (rate 1–4), the last note, the way on to the video, the notes and the comment, and the positions
@@ -291,7 +292,7 @@ ColumnLayout {
             objectName: "sheetDvdButton"
             visible: !!body.entry.video
             text: qsTr("DVD on shinkiryu.de")
-            onClicked: Qt.openUrlExternally("https://www.shinkiryu.de/shinkiryu/de/DVD.php")
+            onClicked: Qt.openUrlExternally(Links.kDvdShop)
         }
     }
     // Wraps on a small phone: a row would make the whole sheet wider than the screen.

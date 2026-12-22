@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 import Mitori
 import "grades.js" as Grades
 import "technique.js" as Technique
+import "practicedays.js" as PracticeDays
 
 // Today's practice (clickdummy "Heute üben"): one discipline per session, up to the practice
 // grade (from "My grades" or chosen here). Due is what is unsure or long unpractised (days per level, set
@@ -199,10 +200,9 @@ Kirigami.ScrollablePage {
                     objectName: "todayHeatmap"
                     weeks: Tablet.tight(page.width) ? 8 : 12
                     levels: {
-                        const bounds = [1, 3, 6, 10]
                         const l = {}
                         for (const d in page.perDay) {
-                            l[d] = bounds.filter(b => page.perDay[d] >= b).length
+                            l[d] = PracticeDays.level(page.perDay[d])
                         }
                         return l
                     }
@@ -221,14 +221,9 @@ Kirigami.ScrollablePage {
                     }
                     Accessible.name: qsTr("Practice days of the last %1 weeks").arg(weeks)
                 }
-                LookLegend {
+                PracticeLegend {
                     objectName: "todayLegend"
                     Layout.fillWidth: true
-                    model: [{ color: Look.levelColor(0), text: qsTr("no practice") },
-                            { color: Look.levelColor(1), text: qsTr("1–2 techniques") },
-                            { color: Look.levelColor(2), text: "3–5" },
-                            { color: Look.levelColor(3), text: "6–9" },
-                            { color: Look.levelColor(4), text: qsTr("10 and more") }]
                 }
             }
         }
