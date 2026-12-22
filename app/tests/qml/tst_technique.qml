@@ -51,4 +51,20 @@ TestCase {
         const page = createTemporaryObject(made, this, { width: 800, height: 600 })
         compare(page.attackName({ title: "Katate-dori", extra: "Ai-hanmi" }), "Katate-dori (Ai-hanmi)")
     }
+
+    // The end of an exam round and a conflict name the technique as the lists do.
+    function test_round_and_conflict() {
+        const made = (name, props) => {
+            const c = Qt.createComponent("qrc:/qt/qml/Mitori/qml/" + name + ".qml")
+            verify(c.status === Component.Ready, c.errorString())
+            return createTemporaryObject(c, this, props)
+        }
+        const end = made("ExamEndPage", { points: [], discipline: "shinkitoho", grade: "shoden" })
+        compare(end.subtitle({ nr: 3, title: "Kiri-otoshi", extra: "Migi", group: "Odachi" }), "Migi · Odachi")
+
+        const twin = Programme.entries("aikido", "k5").find(r => r.kind === "entry" && r.attackExtra)
+        const conflicts = made("ConflictsPage", {})
+        const name = conflicts.where({ kind: "note", parent: twin.id })
+        verify(name.indexOf(Technique.attack(twin)) > 0, name)
+    }
 }
