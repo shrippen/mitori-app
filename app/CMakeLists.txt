@@ -199,6 +199,7 @@ qt_add_qml_module(mitori_app
         catalog/lessons.h
         catalog/lessons.cpp
         services/programme.h
+        services/techniquename.h
         services/programme.cpp
         services/practicegrade.h
         services/practicegrade.cpp
