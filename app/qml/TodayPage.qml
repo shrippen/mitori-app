@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 import Mitori
 import "playlists.js" as Playlists
 import "grades.js" as Grades
+import "technique.js" as Technique
 
 // Today's practice (clickdummy "Heute üben"): one discipline per session, up to the practice
 // grade (from "My grades" or chosen here). Due is what is unsure or long unpractised (days per level, set
@@ -261,8 +262,8 @@ Kirigami.ScrollablePage {
                         objectName: "dueRow"
                         Layout.fillWidth: true
                         leadingText: modelData.nr ? String(modelData.nr) : ""
-                        text: modelData.title
-                        subtitle: [modelData.attack, page.reason(modelData)].filter(x => x).join(" · ")
+                        text: Technique.name(modelData)
+                        subtitle: [Technique.attack(modelData), Technique.addition(modelData), page.reason(modelData)].filter(x => x).join(" · ")
                         onClicked: page.openSheet(dueRow.modelData)
                         trailing: LookLevelDots {
                             value: dueRow.modelData.level

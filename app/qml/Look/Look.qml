@@ -65,6 +65,9 @@ QtObject {
     function monoFont(pointSize) {
         return roles.monoFont(pointSize)
     }
+    function leadingFont() {
+        return roles.leadingFont()
+    }
     function headingFont(pointSize) {
         return roles.headingFont(pointSize)
     }

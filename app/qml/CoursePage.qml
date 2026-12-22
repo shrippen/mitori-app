@@ -309,9 +309,8 @@ Kirigami.ScrollablePage {
                             page.examGrade = Courses.nextGrade(page.examDiscipline)
                         }
                     }
-                    Flow {
+                    ChipRow {
                         Layout.fillWidth: true
-                        spacing: Kirigami.Units.smallSpacing
 
                         Repeater {
                             model: page.examLadder

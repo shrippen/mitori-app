@@ -15,7 +15,7 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 - Android: scanning a DVD's code uses the phone's camera directly. It needs less memory and lets go of the camera while Mitori is in the background.
 - All pages: grades, headings and rows begin on one line, titles in lists stand below each other, and sections have the same room between them. Another grade, discipline, group or exam question fades in instead of snapping; with animations switched off it changes at once. Bold text keeps the style's own typeface.
 - Rating boxes, empty dots, the rest of a progress bar and, in Shinki, a switch that is off have an edge that stands out (3:1 or more, before 1.3:1). The keyboard focus stands out in Breeze and Material too.
-- Keyboard: the grades (and the filters of "All notes") are one stop of the Tab key, the arrow keys go from one to the next. In the programme on a wide window F6 goes from the list to the player beside it and back; before it took up to 29 Tabs.
+- Keyboard: the grades (and the filters of "All notes") are one stop of the Tab key, Left and Right go from one to the next. In the programme on a wide window F6 goes from the list to the player beside it and back; before it took up to 29 Tabs.
 
 #### Fixed
 - Sync: one device whose data on the server is damaged, or comes from a newer Mitori, stopped the sync on all devices. Now the data of the others still comes in; "Backup and sync" names the device and says what helps. Your own data waits until all can be read, so no note is lost that was changed on two devices.
@@ -41,7 +41,7 @@ Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten f�
 - Android: Das Scannen eines DVD-Codes nutzt die Kamera des Telefons direkt. Das braucht weniger Speicher und gibt die Kamera frei, solange Mitori im Hintergrund ist.
 - Alle Seiten: Grade, Überschriften und Zeilen beginnen auf einer Linie, Titel in Listen stehen untereinander, und Abschnitte haben denselben Abstand. Ein anderer Grad, eine andere Sparte, Gruppe oder Prüfungsfrage blendet ein, statt umzuspringen; ohne Animationen wechselt sie sofort. Fetter Text behält die Schrift des Stils.
 - Bewertungskästchen, leere Punkte, der Rest eines Fortschrittsbalkens und in Shinki ein ausgeschalteter Schalter haben einen Rand, der sich abhebt (mindestens 3:1, vorher 1,3:1). Auch in Breeze und Material hebt sich der Tastaturfokus ab.
-- Tastatur: Die Grade (und die Filter von „Alle Notizen“) sind ein einziger Halt der Tab-Taste, die Pfeiltasten gehen von einem zum nächsten. Im Programm auf einem breiten Fenster springt F6 von der Liste zum Player daneben und zurück; vorher brauchte es bis zu 29-mal Tab.
+- Tastatur: Die Grade (und die Filter von „Alle Notizen“) sind ein einziger Halt der Tab-Taste, die Pfeiltasten links und rechts gehen von einem zum nächsten. Im Programm auf einem breiten Fenster springt F6 von der Liste zum Player daneben und zurück; vorher brauchte es bis zu 29-mal Tab.
 
 #### Behoben
 - Abgleich: Waren die Daten eines Geräts auf dem Server beschädigt oder kamen von einem neueren Mitori, glich keines der Geräte mehr ab. Jetzt kommen die Daten der anderen trotzdem an; „Sicherung und Abgleich“ nennt das Gerät und sagt, was hilft. Die eigenen Daten warten, bis alle lesbar sind, damit keine auf zwei Geräten geänderte Notiz verloren geht.

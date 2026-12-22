@@ -64,6 +64,10 @@ QtObject {
     function monoFont(pointSize) {
         return KanteStyle.monoFont(pointSize)
     }
+    // The figure before a list row's text (KanteListRow's leadingText).
+    function leadingFont() {
+        return KanteStyle.monoFont(KanteStyle.defaultFont.pointSize * 0.9, false)
+    }
     // Large display text (a mock exam's technique).
     function headingFont(pointSize) {
         return KanteStyle.headingFont(pointSize)

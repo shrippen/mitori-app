@@ -98,6 +98,16 @@ int bestOf(const StartSnapshot &s, const QVariant &ids)
     return best;
 }
 
+// What technique.js needs to write a technique.
+QVariantMap named(const QVariantMap &row)
+{
+    QVariantMap out;
+    for (const QString &key : {u"id"_s, u"nr"_s, u"title"_s, u"extra"_s, u"attack"_s, u"attackExtra"_s}) {
+        out[key] = row.value(key);
+    }
+    return out;
+}
+
 QVariantMap programmeTile(const StartSnapshot &s)
 {
     QVariantList counts{0, 0, 0, 0, 0};
@@ -157,9 +167,7 @@ QVariantMap programmeTile(const StartSnapshot &s)
                      {u"sure"_s, sure},
                      {u"exam"_s, counts[kReady].toInt()}};
     if (next) {
-        tile[u"next"_s] = QVariantMap{{u"id"_s, nextRow.value(u"id"_s)},
-                                      {u"title"_s, nextRow.value(u"title"_s)},
-                                      {u"attack"_s, nextRow.value(u"attack"_s)}};
+        tile[u"next"_s] = named(nextRow);
     }
     return tile;
 }

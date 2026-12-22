@@ -1,8 +1,8 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-// Chips of which one is chosen, a radio group: one stop of the Tab key (the chosen chip), the arrow
-// keys, Home and End go from chip to chip, Space or Enter chooses. The chips are its children.
+// Chips of which one is chosen, a radio group: one stop of the Tab key (the chosen chip), Left,
+// Right, Home and End go from chip to chip, Space or Enter chooses. The chips are its children.
 Flow {
     id: row
 

@@ -101,7 +101,6 @@ TestCase {
         focused(chosen, "and comes back to the chosen one")
     }
 
-    // F6 goes from the list to what stands beside it and back.
     // One of a set stays chosen when tapped again; the page holds the choice, not the chip.
     function test_chosen_stays_data() {
         return [{ tag: "all notes", page: "AllNotesPage" }, { tag: "technique map", page: "TechniqueMapPage" }]
@@ -115,6 +114,27 @@ TestCase {
         verify(chosen[0].checked, "tapped again: still chosen")
     }
 
+    // The grades of an exam in a course: one stop, and the chosen one stays chosen.
+    function test_exam_grades() {
+        const uid = Courses.create("Lehrgang", "2027-05-01", "", "", "")
+        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/CoursePage.qml"), { uid: uid })
+        slidIn()
+        const page = window.pageStack.currentItem
+        findChild(page, "planExam").clicked()
+        const grades = () => chips(page).filter(c => c.objectName.startsWith("examGrade_"))
+        tryVerify(() => grades().length > 2)
+        const chosen = grades().find(c => c.checked)
+        chosen.clicked()
+        verify(chosen.checked, "tapped again: still chosen")
+
+        compare(grades().filter(c => c.activeFocusOnTab).length, 1, "stops of the Tab key")
+        chosen.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_Right)
+        focused(grades()[grades().indexOf(chosen) + 1])
+        Courses.remove(uid)
+    }
+
+    // F6 goes from the list to what stands beside it and back.
     function test_f6_between_panes() {
         const page = programme()
         const row = firstRow(page)
@@ -125,6 +145,26 @@ TestCase {
         verify(inside(window.activeFocusItem, pane), "F6 from a row: " + window.activeFocusItem)
         keyClick(Qt.Key_F6)
         focused(row, "F6 back")
+    }
+
+    // The list went on with the player and its rows were made over: F6 finds the technique again.
+    function test_f6_after_scrolling() {
+        const page = programme()
+        page.grade = "k1"
+        const list = findChild(page, "programmeList")
+        tryVerify(() => list.count > 60 && firstRow(page))
+        const row = firstRow(page)
+        const id = row.entry.id
+        row.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_F6)
+        for (let i = 0; i < list.count; i += 4) {
+            list.positionViewAtIndex(i, ListView.Beginning)
+            wait(10)
+        }
+        keyClick(Qt.Key_F6)
+        const at = window.activeFocusItem
+        compare(at.entry ? at.entry.id : String(at), id)
+        verify(at.mapToItem(list, 0, 0).y >= 0, "in view")
     }
 
     // Back leaves the focus where it was before the page came.

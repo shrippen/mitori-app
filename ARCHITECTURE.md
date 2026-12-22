@@ -88,6 +88,9 @@ uses too.
 
 ## Known deviations
 
+- `programme`, `courses` and `startboard` still read single fields of a discipline or
+  grade by name (`kurzname`, `inhalt`, `bis`, `wartezeit`, `jahre`, `nach`) instead of
+  asking the catalog (`AUDIT.md`, finding 8, the rest).
 - Seven services listen for a change of language themselves, instead of being told by
   the catalog (`AUDIT.md`, finding 8, the rest).
 - Seven services write, move or delete files and folders themselves: `backup`,
