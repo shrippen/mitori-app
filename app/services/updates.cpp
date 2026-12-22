@@ -1,6 +1,7 @@
 #include "updates.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -16,6 +17,7 @@ constexpr auto kSourceEnv = "MITORI_VERSIONS";      // another source (tests: a 
 constexpr int kFormat = 1;
 const QString kProject = QStringLiteral("mitori");
 constexpr auto kEnabledKey = "updates/enabled";
+constexpr auto kAskedKey = "updates/asked";          // the last request, whatever came of it
 constexpr auto kDismissedKey = "updates/dismissed";
 constexpr qint64 kDaySeconds = 24 * 60 * 60;
 constexpr int kAgainMs = 60 * 60 * 1000;            // an app left open looks whether a day is over
@@ -23,6 +25,12 @@ constexpr int kAgainMs = 60 * 60 * 1000;            // an app left open looks wh
 QUrl source()
 {
     return qEnvironmentVariableIsSet(kSourceEnv) ? QUrl(qEnvironmentVariable(kSourceEnv)) : kVersions;
+}
+
+// Missing parts count as 0.
+QVersionNumber number(const QString &version)
+{
+    return QVersionNumber::fromString(version).normalized();
 }
 
 QString cacheFile()
@@ -74,7 +82,7 @@ void Updates::setEnabled(bool on)
 
 bool Updates::available() const
 {
-    return enabled() && QVersionNumber::fromString(m_latest) > QVersionNumber::fromString(m_version)
+    return enabled() && number(m_latest) > number(m_version)
            && QSettings().value(QLatin1String(kDismissedKey)).toString() != m_latest;
 }
 
@@ -85,7 +93,15 @@ void Updates::check()
         return;
     }
     m_again.start();
-    m_download.reload(StoredDownload::Reload::Older);
+
+    // A failure waits for tomorrow too: the promise is one request a day.
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    const QDateTime asked = QSettings().value(QLatin1String(kAskedKey)).toDateTime();
+    if (asked.isValid() && asked <= now && asked.secsTo(now) < kDaySeconds) {
+        return;
+    }
+    QSettings().setValue(QLatin1String(kAskedKey), now);
+    m_download.reload(StoredDownload::Reload::Always);
 }
 
 void Updates::dismiss()

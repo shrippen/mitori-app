@@ -63,6 +63,7 @@ private slots:
         QTest::newRow("newer") << versions("0.5.0") << true;
         QTest::newRow("newer, two digits") << versions("0.10.0") << true;
         QTest::newRow("same") << versions("0.4.1") << false;
+        QTest::newRow("same, fewer parts") << versions("0.4.1.0") << false;
         QTest::newRow("older") << versions("0.4.0") << false;
         QTest::newRow("no https link") << versions("0.5.0", "http://example.org/v") << false;
         QTest::newRow("other format") << versions("0.5.0", "https://example.org/v", 2) << false;
@@ -101,10 +102,25 @@ private slots:
             QVERIFY(!updates.available());
         }
         QFile::remove(cache());
+        QSettings().remove(u"updates/asked"_s);     // a day later
         Updates updates(source(versions("0.6.0")), cache(), u"0.4.1"_s);
         checked(updates);
         QVERIFY(updates.available());
         QCOMPARE(updates.latestVersion(), u"0.6.0"_s);
+    }
+
+    // An answer of no use counts as well: no second request that day, not after a restart either.
+    void failureWaits()
+    {
+        for (int start = 0; start < 2; ++start) {
+            Updates updates(source("<html>"), cache(), u"0.4.1"_s);
+            if (start == 0) {
+                checked(updates);
+            }
+            QSignalSpy spy(&updates, &Updates::changed);
+            updates.check();
+            QVERIFY(!spy.wait(200));
+        }
     }
 
     // Switched off, nothing is asked and nothing shows.
