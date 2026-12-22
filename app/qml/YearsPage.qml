@@ -88,6 +88,10 @@ Kirigami.ScrollablePage {
                 id: yearBlock
 
                 required property int modelData
+                property LookArrive arrive: LookArrive {
+                    target: yearBlock
+                    shows: page.discipline
+                }
                 readonly property var perDay: (modelData === page.todayDate.getFullYear() ? Practice.revision : Practice.historyRevision) >= 0 ? Practice.practisedInYear(modelData, page.discipline) : ({})
                 readonly property var days: Object.keys(perDay)
                 readonly property var grades: (Courses.revision >= 0 ? Courses.grades : [])

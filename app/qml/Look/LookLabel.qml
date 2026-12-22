@@ -6,6 +6,10 @@ import QtQuick.Controls as QQC2
 // Under Shinki the roles come from ShinkiStyle (paper, ink, PT Sans), under the other styles
 // from KanteStyle: the text belongs to the style, not to the page.
 QQC2.Label {
+    // A name that leads: bold in the same face. Not `font.bold`: that drops the font below, and
+    // the label falls back to the platform's face.
+    property bool strong: false
+
     color: Look.textColor
-    font: Look.defaultFont
+    font: strong ? Look.strongFont : Look.defaultFont
 }

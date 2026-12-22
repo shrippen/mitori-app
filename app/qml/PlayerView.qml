@@ -99,6 +99,8 @@ Item {
     // was tapped. The text is a symbol, not a word: it stays the same in every language.
     property string jumpHint: ""
     property bool jumpRight: true
+    readonly property string jumpForward: "2 s \u203A\u203A"
+    readonly property string jumpBack: "\u2039\u2039 2 s"
     // The tempo (the rail's fields).
     function setSpeed(rate) {
         player.playbackRate = rate
@@ -107,7 +109,7 @@ Item {
     readonly property string tempoText: String(player.playbackRate).replace(".", Qt.locale().decimalPoint) + "\u00D7"
     function showJump(right) {
         jumpRight = right
-        jumpHint = right ? "2 s \u203A\u203A" : "\u2039\u2039 2 s"
+        jumpHint = right ? jumpForward : jumpBack
         jumpTimer.restart()
     }
     Timer {
@@ -750,9 +752,10 @@ Item {
                 anchors.bottom: parent.bottom
                 width: parent.width / 2
                 x: page.jumpRight ? parent.width / 2 : 0
-                visible: page.jumpHint !== ""
+                visible: opacity > 0
                 color: Look.stageColor
-                opacity: 0.45
+                opacity: page.jumpHint !== "" ? 0.45 : 0
+                Behavior on opacity { NumberAnimation { duration: Look.stateDuration } }
                 z: 4
             }
             LookLabel {
@@ -760,10 +763,12 @@ Item {
 
                 anchors.verticalCenter: parent.verticalCenter
                 x: (parent.width / 2 - width) / 2 + (page.jumpRight ? parent.width / 2 : 0)
-                visible: page.jumpHint !== ""
-                text: page.jumpHint
+                visible: opacity > 0
+                opacity: page.jumpHint !== "" ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Look.stateDuration } }
+                text: page.jumpRight ? page.jumpForward : page.jumpBack     // stays while it fades out
                 color: Look.stageTextColor
-                font.bold: true
+                strong: true
                 z: 5
             }
 
@@ -1217,7 +1222,7 @@ Item {
                             objectName: "compactTitle"
                             text: (page.current.nr ? page.current.nr + " · " : "") + page.titleWithAddition
                                   + (page.current.jp ? "  " + page.current.jp : "")
-                            font.bold: true
+                            strong: true
                             wrapMode: Text.Wrap
                         }
 
@@ -1369,7 +1374,7 @@ Item {
                                     visible: page.paneColumns
                                     text: (page.current.nr ? page.current.nr + " · " : "") + page.titleWithAddition
                                           + (page.current.jp ? "  " + page.current.jp : "")
-                                    font.bold: true
+                                    strong: true
                                     wrapMode: Text.Wrap
                                 }
                                 LookLabel {

@@ -2090,22 +2090,6 @@
         <translation>Die japanische Schreibweise dieser Namen ist ein Vorschlag, noch nicht bestätigt.</translation>
     </message>
     <message>
-        <source>Meaning</source>
-        <translation>Bedeutung</translation>
-    </message>
-    <message>
-        <source>Content</source>
-        <translation>Inhalt</translation>
-    </message>
-    <message>
-        <source>Waiting time</source>
-        <translation>Wartezeit</translation>
-    </message>
-    <message>
-        <source>The forms of this grade are not in the app yet.</source>
-        <translation>Die Formen dieses Grades sind noch nicht in der App.</translation>
-    </message>
-    <message>
         <source>Exam videos</source>
         <translation>Prüfungsvideos</translation>
     </message>
@@ -3530,6 +3514,25 @@
     <message>
         <source>Exam %1 today</source>
         <translation>Prüfung %1 heute</translation>
+    </message>
+</context>
+<context>
+    <name>GradeCard</name>
+    <message>
+        <source>Meaning</source>
+        <translation>Bedeutung</translation>
+    </message>
+    <message>
+        <source>Content</source>
+        <translation>Inhalt</translation>
+    </message>
+    <message>
+        <source>Waiting time</source>
+        <translation>Wartezeit</translation>
+    </message>
+    <message>
+        <source>The forms of this grade are not in the app yet.</source>
+        <translation>Die Formen dieses Grades sind noch nicht in der App.</translation>
     </message>
 </context>
 </TS>

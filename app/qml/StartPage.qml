@@ -277,7 +277,7 @@ Kirigami.ScrollablePage {
                         LookLabel {
                             text: qsTr("Open ›")
                             color: next.hovered ? Look.textColor : Look.accentColor
-                            font.bold: true
+                            strong: true
                         }
                     }
                 }
@@ -425,7 +425,7 @@ Kirigami.ScrollablePage {
                             objectName: "examDays"
                             Layout.fillWidth: true
                             text: examTile.days > 0 ? qsTr("in %n day(s)", "", examTile.days) : qsTr("today")
-                            font.bold: true
+                            strong: true
                             wrapMode: Text.Wrap
                         }
                         LookLabel {
@@ -473,7 +473,7 @@ Kirigami.ScrollablePage {
                     objectName: "statsStreak"
                     Layout.fillWidth: true
                     text: qsTr("%n day(s) in a row", "", statsTile.t.streak || 0)
-                    font.bold: true
+                    strong: true
                     wrapMode: Text.Wrap
                 }
                 LookLabel {
@@ -518,7 +518,7 @@ Kirigami.ScrollablePage {
                     Layout.fillWidth: true
                     visible: coursesTile.has
                     text: coursesTile.t.title || ""
-                    font.bold: true
+                    strong: true
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -593,7 +593,7 @@ Kirigami.ScrollablePage {
                     objectName: "wordName"
                     Layout.fillWidth: true
                     text: glossaryTile.t.word || ""
-                    font.bold: true
+                    strong: true
                     elide: Text.ElideRight
                 }
                 LookLabel {

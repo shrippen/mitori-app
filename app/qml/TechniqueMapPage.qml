@@ -139,19 +139,10 @@ Kirigami.ScrollablePage {
             ColumnLayout {
                 id: area
 
-                // Another group, grade or discipline: the map fades in, it does not snap.
-                Connections {
-                    target: page
-                    function onShownChanged() { arrive.restart() }
-                }
-                NumberAnimation {
-                    id: arrive
-
+                // Another group, grade or discipline.
+                LookArrive {
                     target: area
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: Look.stateDuration
+                    shows: page.shown
                 }
 
                 Layout.fillWidth: true

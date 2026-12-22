@@ -140,6 +140,7 @@ Kirigami.ScrollablePage {
 
         LookSectionLabel {
             Layout.fillWidth: true
+            Layout.topMargin: Kirigami.Units.largeSpacing
             rule: true
             text: qsTr("Code of the DVD")
         }

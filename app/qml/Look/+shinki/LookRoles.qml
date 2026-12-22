@@ -30,8 +30,11 @@ QtObject {
     readonly property int focusWidth: ShinkiStyle.focusWidth
     // The inner padding of a card (bible: 12 to 14 px).
     readonly property int cardPadding: ShinkiStyle.cardSpace
+    // Where a list row's text begins (ShinkiListRow): headings and what else stands in the list keep to it.
+    readonly property int rowEdge: ShinkiStyle.pageSpace
 
     readonly property font defaultFont: Qt.font({ family: ShinkiStyle.uiFamily, pixelSize: ShinkiStyle.uiSize })
+    readonly property font strongFont: Qt.font({ family: ShinkiStyle.uiFamily, pixelSize: ShinkiStyle.uiSize, bold: true })
     readonly property font smallFont: Qt.font({ family: ShinkiStyle.uiFamily, pixelSize: ShinkiStyle.smallSize })
     // Running text in the book face (Crimson Pro), as the bible's reading text.
     readonly property font readingFont: Qt.font({ family: ShinkiStyle.bookFamily, pixelSize: ShinkiStyle.readingSize })
@@ -59,6 +62,10 @@ QtObject {
     function monoFont(pointSize) {
         return pointSize > 0 ? Qt.font({ family: ShinkiStyle.uiFamily, pointSize: pointSize, features: { "tnum": 1 } })
                              : Qt.font({ family: ShinkiStyle.uiFamily, pixelSize: ShinkiStyle.smallSize, features: { "tnum": 1 } })
+    }
+    // The figure before a list row's text (ShinkiListRow's leadingText).
+    function leadingFont() {
+        return Qt.font({ family: ShinkiStyle.uiFamily, pixelSize: ShinkiStyle.uiSize, features: { "tnum": 1 } })
     }
     // Titles in the book face (Crimson Pro), as the sheet and player titles of the bible; without
     // a size the player title's.

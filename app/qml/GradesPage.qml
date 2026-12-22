@@ -55,6 +55,7 @@ Kirigami.ScrollablePage {
                 ColumnLayout {
                     id: block
 
+                    required property int index
                     required property var modelData
                     readonly property string discipline: modelData.id
                     readonly property var passed: page.grades.filter(g => g.discipline === discipline)
@@ -72,6 +73,7 @@ Kirigami.ScrollablePage {
                     LookSectionLabel {
                         objectName: "gradesHeading"
                         Layout.fillWidth: true
+                        Layout.topMargin: !page.wide && block.index > 0 ? Kirigami.Units.largeSpacing : 0
                         rule: true
                         text: block.modelData.kurzname + " · "
                               + (block.highest ? qsTr("last %1").arg(block.highest.name) : qsTr("no grade yet"))
