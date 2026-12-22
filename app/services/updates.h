@@ -38,7 +38,7 @@ public:
     QString latestVersion() const { return m_latest; }
     QUrl latestUrl() const { return m_url; }
 
-    // Asks when the last answer is a day old; again by itself while the app stays open.
+    // Asks when the last request, also a failed one, is a day old; again by itself while the app stays open.
     Q_INVOKABLE void check();
     // No hint until the next version.
     Q_INVOKABLE void dismiss();
