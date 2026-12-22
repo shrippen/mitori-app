@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QDateTime>
+#include <QLocale>
 #include <QDir>
 #include <QHash>
 #include <QMap>
@@ -59,12 +60,18 @@ private:
         return p;
     }
 
+    // As every server writes it (RFC 9110): "Tue, 22 Dec 2026 14:58:00 GMT".
+    static QByteArray httpDate(const QDateTime &at)
+    {
+        return QLocale::c().toString(at.toUTC(), QStringLiteral("ddd, dd MMM yyyy HH:mm:ss")).toLatin1() + " GMT";
+    }
+
     static QString parentOf(const QString &p) { return p.section(u'/', 0, -2); }
 
     void answer(QTcpSocket *s, int status, const QByteArray &body = {}, const QByteArray &type = "text/plain")
     {
         QByteArray head = "HTTP/1.1 " + QByteArray::number(status) + " X\r\nDate: "
-                          + (clock.isValid() ? clock : QDateTime::currentDateTimeUtc()).toString(Qt::RFC2822Date).toLatin1()
+                          + httpDate(clock.isValid() ? clock : QDateTime::currentDateTimeUtc())
                           + "\r\nContent-Length: "
                           + QByteArray::number(body.size()) + "\r\nContent-Type: " + type + "\r\nConnection: close\r\n\r\n";
         s->write(head + body);
@@ -152,7 +159,7 @@ private:
         const bool folder = kind == Kind::Folder;
         return "<d:response><d:href>" + QUrl::toPercentEncoding(p, "/") + (folder ? "/" : "")
                + "</d:href><d:propstat><d:prop><d:resourcetype>" + (folder ? "<d:collection/>" : "")
-               + "</d:resourcetype><d:getlastmodified>" + at.toString(Qt::RFC2822Date).toLatin1()
+               + "</d:resourcetype><d:getlastmodified>" + httpDate(at)
                + "</d:getlastmodified><d:getcontentlength>" + QByteArray::number(size)
                + "</d:getcontentlength></d:prop></d:propstat></d:response>";
     }

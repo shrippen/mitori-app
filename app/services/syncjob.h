@@ -38,6 +38,7 @@ struct Input {
     QString courses;
     QString media;
     QString work;               // a folder for the downloads
+    SyncAccount::Sent sent;     // this device's archive is to lie in the folder
     QStringList forget;         // devices whose archives go from the folder when still damaged
 };
 

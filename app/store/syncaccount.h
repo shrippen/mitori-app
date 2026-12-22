@@ -113,6 +113,11 @@ public:
     QHash<QString, QDateTime> base() const;
     bool setBase(const QHash<QString, QDateTime> &base);
 
+    // This device's archive is to lie in the folder: gone from there, another device deleted it.
+    enum class Sent { No, Yes };
+    Sent sent() const;
+    void setSent(Sent sent);
+
     QList<TableMerge::Conflict> conflicts() const;
     bool setConflicts(const QList<TableMerge::Conflict> &conflicts);
 

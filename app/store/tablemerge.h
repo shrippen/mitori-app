@@ -43,6 +43,7 @@ struct Conflict {
     QDateTime mineChanged;      // UTC
     QDateTime theirsChanged;
     QString theirDevice;        // its device (the sync puts the name the user gave it)
+    QString theirId;            // and that device's id in the sync folder, set by the sync
 };
 
 // When conflicts count: `base` holds each row's `changed` when this device last synced it; a row

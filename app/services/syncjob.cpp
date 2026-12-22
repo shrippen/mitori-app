@@ -122,11 +122,12 @@ private:
     }
 
     // The versions this device has agreed on. Its archive gone (another device deleted it as
-    // damaged): nobody may have seen what it sent, so every row counts as changed since.
+    // damaged): nobody may have seen what it sent, so every row counts as changed since. Once: what
+    // this and the next runs see is agreed on again.
     QHash<QString, QDateTime> agreed() const
     {
         QHash<QString, QDateTime> base = in.base;
-        if (ownThere) {
+        if (ownThere || in.sent == SyncAccount::Sent::No) {
             return base;
         }
         for (QDateTime &version : base) {
@@ -143,7 +144,7 @@ private:
             held << c.uid;
         }
         const TableMerge::Watch watch{agreed(), held};
-        out.base = in.base;
+        out.base = watch.base;
         for (const WebDav::Item &a : std::as_const(archives)) {
             if (!mergeOne(a, watch)) {
                 return false;
@@ -152,9 +153,10 @@ private:
         clean();
 
         // An open conflict comes from the other side's archive: unread or deleted, it stays as it was.
+        // A third device's older text does not take its place.
         for (const TableMerge::Conflict &c : in.held) {
-            if (!wasRead(c.theirDevice) && !open.contains(c.uid)) {
-                open.insert(c.uid, c);
+            if (!wasRead(c)) {
+                keepNewest(c);
             }
         }
         out.conflicts = open.values();
@@ -162,19 +164,25 @@ private:
         return true;
     }
 
-    // The device of that name came in for certain: read, and no unreadable one could be it (a
-    // damaged archive often has no name).
-    bool wasRead(const QString &name) const
+    // Of a row's conflicts with several devices the newest text is the one to choose from.
+    void keepNewest(const TableMerge::Conflict &c)
     {
-        bool read = false;
-        for (const SyncAccount::Device &d : out.devices) {
-            const bool fine = d.archive == SyncAccount::Archive::Fine;
-            if (!fine && (d.name.isEmpty() || d.name == name)) {
-                return false;
-            }
-            read = read || (fine && d.name == name);
+        const auto it = open.constFind(c.uid);
+        if (it == open.cend() || it->theirsChanged < c.theirsChanged) {
+            open.insert(c.uid, c);
         }
-        return read;
+    }
+
+    // The archive a conflict came from was read again. One written by 0.4.1 names no device: only
+    // with every archive read it is.
+    bool wasRead(const TableMerge::Conflict &c) const
+    {
+        if (c.theirId.isEmpty()) {
+            return !unread();
+        }
+        return std::any_of(out.devices.cbegin(), out.devices.cend(), [&c](const SyncAccount::Device &d) {
+            return d.id == c.theirId && d.archive == SyncAccount::Archive::Fine;
+        });
     }
 
     // Why an archive did not come in. A fault of this device ends the sync: the archive is fine.
@@ -225,10 +233,8 @@ private:
         // A conflict names the device whose archive brought it.
         for (TableMerge::Conflict c : merged.conflicts()) {
             c.theirDevice = m.name.isEmpty() ? c.theirDevice : m.name;
-            const auto it = open.constFind(c.uid);
-            if (it == open.cend() || it->theirsChanged < c.theirsChanged) {
-                open.insert(c.uid, c);
-            }
+            c.theirId = device.id;
+            keepNewest(c);
         }
         out.received += merged.received();
         const QStringList names = merged.media();

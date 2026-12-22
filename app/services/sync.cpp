@@ -190,7 +190,7 @@ bool Sync::syncNow()
 
     const SyncJob::Input input{account,  m_account.id(), deviceName(), deviceId(),     m_account.base(),
                                m_account.conflicts(), m_practice, m_courses, m_media, m_work,
-                               std::exchange(m_forget, {})};
+                               m_account.sent(), std::exchange(m_forget, {})};
     m_busy = true;
     emit busyChanged();
     m_watcher.setFuture(QtConcurrent::run(&SyncJob::run, input));
@@ -245,6 +245,7 @@ void Sync::finished()
         keepDevices(out.devices);
         m_account.setConflicts(out.conflicts);
         m_account.setBase(out.base);
+        m_account.setSent(out.sent ? SyncAccount::Sent::Yes : SyncAccount::Sent::No);
         m_error = out.sent ? QString() : tr("Your data was not sent: one device's data on the server cannot be read.");
     }
     if (out.ok && out.sent) {

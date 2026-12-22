@@ -54,7 +54,7 @@ bool mergeTable(QSqlDatabase &db, const TableMerge::Table &t, const TableMerge::
             result->conflicts << TableMerge::Conflict{
                 t.name, q.value(0).toString(), q.value(1).toString(), q.value(2).toString(), q.value(3).toString(),
                 QDateTime::fromMSecsSinceEpoch(q.value(4).toLongLong(), QTimeZone::UTC),
-                QDateTime::fromMSecsSinceEpoch(q.value(5).toLongLong(), QTimeZone::UTC), q.value(6).toString()};
+                QDateTime::fromMSecsSinceEpoch(q.value(5).toLongLong(), QTimeZone::UTC), q.value(6).toString(), {}};
         }
         newer += QStringLiteral(" AND NOT (%1)").arg(clash);
     }

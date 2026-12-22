@@ -201,6 +201,93 @@ private slots:
         QCOMPARE(tablet.conflicts().constFirst().toMap().value(u"theirs"_s).toString(), u"Telefon-Text"_s);
     }
 
+    // Two devices of one name (a phone is called as its system): the conflict with the deleted one
+    // stays, though the other was read.
+    void sameNameKeepsConflict()
+    {
+        FakeDav dav;
+        const Device a = device(u"name-a"_s);
+        const Device b = device(u"name-b"_s);
+        const Device c = device(u"name-c"_s);
+        Sync desk(a.practice, a.courses, a.media, a.folder, a.store);
+        Sync tablet(b.practice, b.courses, b.media, b.folder, b.store);
+        Sync phone(c.practice, c.courses, c.media, c.folder, c.store);
+        join(desk, dav, u"Rechner"_s);
+        join(tablet, dav, u"Android 16"_s);
+        join(phone, dav, u"Android 16"_s);
+        addNote(a, u"Anfang"_s);
+        QVERIFY(synced(desk));
+        QVERIFY(synced(tablet));
+        const QStringList others = dav.files.keys();
+        QVERIFY(synced(phone));
+        QVERIFY(synced(desk));
+        QString uid;
+        {
+            PracticeLog log;
+            QVERIFY(log.open(a.practice));
+            uid = log.allNotes().constFirst().uid;
+        }
+        change(c.practice, uid, u"Telefon-Text"_s);
+        QVERIFY(synced(phone));
+        change(a.practice, uid, u"Rechner-Text"_s);
+        QVERIFY(synced(desk));
+        QCOMPARE(desk.conflicts().size(), 1);
+
+        QString phoneFile;
+        for (const QString &file : dav.files.keys()) {
+            phoneFile = others.contains(file) ? phoneFile : file;
+        }
+        dav.files[phoneFile] = dav.files.value(phoneFile).left(100);
+        desk.forgetDevice(phoneFile.section(u'/', -1).chopped(4));
+        QVERIFY(QTest::qWaitFor([&] { return !desk.busy(); }, 20000));
+        QVERIFY(!dav.files.contains(phoneFile));
+        QVERIFY(synced(desk));
+        QCOMPARE(desk.conflicts().size(), 1);
+        QCOMPARE(desk.conflicts().constFirst().toMap().value(u"theirs"_s).toString(), u"Telefon-Text"_s);
+    }
+
+    // Its archive deleted, and another one unreadable: this device does not send for a while. A
+    // conflict solved stays solved, and a change made there only comes in without one.
+    void waitingSolvesOnce()
+    {
+        FakeDav dav;
+        const Device a = device(u"warten-a"_s);
+        const Device b = device(u"warten-b"_s);
+        Sync phone(a.practice, a.courses, a.media, a.folder, a.store);
+        Sync tablet(b.practice, b.courses, b.media, b.folder, b.store);
+        join(phone, dav, u"Telefon"_s);
+        join(tablet, dav, u"Tablet"_s);
+        addNote(a, u"Anfang"_s);
+        QVERIFY(synced(phone));
+        const QString phoneFile = dav.files.firstKey();
+        QVERIFY(synced(tablet));
+        QVERIFY(synced(phone));
+        QString uid;
+        {
+            PracticeLog log;
+            QVERIFY(log.open(a.practice));
+            uid = log.allNotes().constFirst().uid;
+        }
+        change(b.practice, uid, u"Tablet-Text"_s);
+        QVERIFY(synced(tablet));
+        change(a.practice, uid, u"Telefon-Text"_s);
+        dav.files.remove(phoneFile);
+        dav.files.insert(archiveOf(u"kaputt"_s), "x");
+        QVERIFY(!synced(phone));
+        QCOMPARE(phone.conflicts().size(), 1);
+        QVERIFY(phone.resolve(0, Sync::Choice::Mine));
+        QVERIFY(!synced(phone));
+        QCOMPARE(phone.conflicts().size(), 0);
+        QVERIFY(!synced(phone));
+        QCOMPARE(phone.conflicts().size(), 0);
+        QCOMPARE(texts(a.practice), QStringList{u"Telefon-Text"_s});
+
+        dav.files.remove(archiveOf(u"kaputt"_s));
+        QVERIFY(synced(phone));
+        QVERIFY(synced(tablet));
+        QCOMPARE(texts(b.practice), QStringList{u"Telefon-Text"_s});
+    }
+
     // Repaired in the meantime, an archive is not deleted.
     void repairedStays()
     {
