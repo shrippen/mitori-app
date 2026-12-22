@@ -4,6 +4,7 @@
 #include "lessons.h"
 #include "practice.h"
 #include "programme.h"
+#include "techniquename.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -127,16 +128,13 @@ QString AllNotes::techniqueTitle(const QVariantMap &e) const
     if (title.isEmpty()) {
         return tr("Technique no longer in the programme");
     }
-    const QString nr = e.value(QStringLiteral("nr")).toString();
     // A Lernpaket's technique has no grade: its package stands there.
     QString gradeName = m_gradeNames.value(e.value(QStringLiteral("discipline")).toString() + QLatin1Char('/')
                                            + e.value(QStringLiteral("grade")).toString());
     if (gradeName.isEmpty() && !e.value(QStringLiteral("package")).toString().isEmpty()) {
         gradeName = e.value(QStringLiteral("disciplineName")).toString();
     }
-    QStringList parts{gradeName,
-                      (nr.isEmpty() ? QString() : nr + QStringLiteral(" · ")) + title,
-                      e.value(QStringLiteral("attack")).toString()};
+    QStringList parts = QStringList{gradeName} + techniqueParts(e);
     parts.removeAll(QString());
     return parts.join(QStringLiteral(" · "));
 }

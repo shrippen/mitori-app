@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
 import "coursedays.js" as CourseDays
+import "technique.js" as Technique
 
 // Notes on a technique (clickdummy "Notizen"): by day, newest day first; a field at the foot
 // adds a note for today. Press and hold a note (or right-click) to change or delete it.
@@ -114,15 +115,14 @@ Kirigami.ScrollablePage {
 
                 LookLabel {
                     Layout.fillWidth: true
-                    text: (page.entry.nr ? page.entry.nr + " · " : "") + (page.entry.title || "")
-                          + (page.entry.extra && !page.entry.nr ? " (" + page.entry.extra + ")" : "")
+                    text: Technique.numbered(page.entry)
                     strong: true
                     wrapMode: Text.Wrap
                 }
                 LookLabel {
                     Layout.fillWidth: true
                     visible: text !== ""
-                    text: [page.entry.attack, page.entry.jp].filter(x => x).join(" · ")
+                    text: [Technique.attack(page.entry), Technique.addition(page.entry), page.entry.jp].filter(x => x).join(" · ")
                     color: Look.mutedTextColor
                     wrapMode: Text.Wrap
                 }

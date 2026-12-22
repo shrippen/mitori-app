@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import QtMultimedia
 import org.kde.kirigami as Kirigami
 import Mitori
+import "technique.js" as Technique
 
 // The player (clickdummy "Player" and "Querformat"): the technique's chapter of the exam video,
 // without the black bars, in a loop by default; the style's transport bar with four tempi (sound off
@@ -58,8 +59,8 @@ Item {
     // that: Small may go below the minimum on purpose.
     readonly property real subtitleShare: 0.035
     readonly property real subtitleMinPixels: Look.unit(14)
-    // Where the technique stands: attack · addition · grade · position ("Shomen-uchi · 5. Kyu · 3 / 8").
-    readonly property string placeText: [current.attack, current.attackExtra, current.gradeName,
+    // Where the technique stands: attack (addition) · grade · position ("Shomen-uchi · 5. Kyu · 3 / 8").
+    readonly property string placeText: [Technique.attack(current), current.gradeName,
                                          playlist.length > 1 ? (index + 1) + " / " + playlist.length : ""]
                                         .filter(x => !!x).join(" · ")
     // How many of the playlist are rated today (the training's progress).
@@ -84,8 +85,8 @@ Item {
     // Kino: the dark page with its own controls; upright its middle shows the history.
     readonly property bool kino: !compact && hasVideo
     readonly property bool upright: kino && !landscape
-    readonly property string titleWithAddition: (current.title || "") + (current.extra && !current.nr ? " (" + current.extra + ")" : "")
-    readonly property string titleText: (current.nr ? current.nr + " · " : "") + titleWithAddition
+    readonly property string titleWithAddition: Technique.name(current)
+    readonly property string titleText: Technique.numbered(current)
     readonly property string timeText2: timeText(player.position - from) + " / " + timeText(to - from)
     readonly property var tempi: [0.25, 0.5, 0.75, 1]
     readonly property int frameMs: 40       // 25 frames per second (PAL DVDs)
@@ -738,7 +739,7 @@ Item {
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.margins: Kirigami.Units.largeSpacing
-                text: page.titleText + (!page.compact && page.current.attack ? "  ·  " + page.current.attack : "")
+                text: page.titleText + (!page.compact && page.current.attack ? "  ·  " + Technique.attack(page.current) : "")
                 color: Look.stageTextColor
                 style: Text.Outline
                 styleColor: Look.stageColor
@@ -1220,7 +1221,7 @@ Item {
                             Layout.fillWidth: true
                             visible: page.compact && !page.paneColumns
                             objectName: "compactTitle"
-                            text: (page.current.nr ? page.current.nr + " · " : "") + page.titleWithAddition
+                            text: page.titleText
                                   + (page.current.jp ? "  " + page.current.jp : "")
                             strong: true
                             wrapMode: Text.Wrap
@@ -1240,7 +1241,7 @@ Item {
                             objectName: "noVideoCard"
                             Layout.fillWidth: true
                             visible: !page.hasVideo
-                            titleText: (page.current.nr ? page.current.nr + " · " : "") + (page.current.title || "")
+                            titleText: page.titleText
                             // No video at all (the higher grades) or one not loaded on this device.
                             text: page.video === "" ? qsTr("There is no video of this technique. Practise it from memory, then rate it.")
                                                     : qsTr("Its video is not on this device. Practise it from memory, then rate it.")
@@ -1372,7 +1373,7 @@ Item {
                                     objectName: "paneTitle"
                                     Layout.fillWidth: true
                                     visible: page.paneColumns
-                                    text: (page.current.nr ? page.current.nr + " · " : "") + page.titleWithAddition
+                                    text: page.titleText
                                           + (page.current.jp ? "  " + page.current.jp : "")
                                     strong: true
                                     wrapMode: Text.Wrap

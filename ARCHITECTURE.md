@@ -88,8 +88,6 @@ uses too.
 
 ## Known deviations
 
-- A technique's name is put together in eight pages, already differently
-  (`AUDIT.md`, finding 4).
 - The small player builds playing a chapter a second time (`AUDIT.md`, finding 5).
 - The page "All notes" stores its filter itself (`AUDIT.md`, finding 6).
 - The programme page has its own guard for typing (`AUDIT.md`, finding 7).

@@ -5,15 +5,15 @@ exclude	app/qml/Kante/*
 exclude	entwuerfe/*
 exclude	*.ts
 app/catalog/lessons.cpp	Lessons::refresh	ccn=18 length=91
-app/qml/PlayerView.qml	-	lines=1720
-app/qml/ProgrammePage.qml	-	lines=936
+app/qml/PlayerView.qml	-	lines=1721
+app/qml/ProgrammePage.qml	-	lines=937
 app/qml/ProgrammePage.qml	scrollKey	nesting=5
 app/qml/SearchPage.qml	openRow	nesting=6
 app/services/backup.cpp	Backup::merge	ccn=19
 app/services/bundles.cpp	Bundles::bundles	ccn=20
 app/services/bundles.cpp	Bundles::next	ccn=45 length=149
 app/services/courses.cpp	-	lines=825
-app/services/programme.cpp	-	lines=865
+app/services/programme.cpp	-	lines=860
 app/services/programme.cpp	Programme::entry	nesting=5
 app/services/startboard.cpp	programmeTile	ccn=17
 app/services/sync.cpp	Sync::resolve	ccn=19

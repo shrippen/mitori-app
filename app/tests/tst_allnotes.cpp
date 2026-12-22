@@ -116,6 +116,23 @@ private slots:
         QCOMPARE(s.notes->count(), 2);
     }
 
+    // Two attacks of one name are told apart by their addition, as on the other pages.
+    void additionsInTitle()
+    {
+        auto s = made(u"additions"_s);
+        const QVariantList rows = s.programme->entries(u"aikido"_s, u"k5"_s);
+        const auto it = std::ranges::find_if(rows, [](const QVariant &r) {
+            return !r.toMap().value(u"attackExtra"_s).toString().isEmpty();
+        });
+        QVERIFY(it != rows.end());
+        const QVariantMap e = it->toMap();
+        QVERIFY(s.practice->addNote(e.value(u"id"_s).toString(), u"Hüfte"_s));
+
+        const QString title = row(*s.notes, 0).value(u"title"_s).toString();
+        const QString attack = e.value(u"attack"_s).toString() + u" ("_s + e.value(u"attackExtra"_s).toString() + u')';
+        QVERIFY2(title.endsWith(attack), qPrintable(title + u" / "_s + attack));
+    }
+
     // A note on a Lernpaket's technique: titled with its package, in the "lern" discipline, never "no
     // longer in the programme"; the title follows the package coming and going (its name stays).
     void lessonNotes()

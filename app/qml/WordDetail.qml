@@ -5,6 +5,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
+import "technique.js" as Technique
 
 // The glossary's detail pane (wide window): a word as the glossary gives it ({word, jp, reading,
 // meaning, speech}): the kanji large, the word, its reading, the translation, the pronunciation
@@ -94,12 +95,10 @@ ColumnLayout {
             objectName: "detailHit"
             leadingText: modelData.nr ? String(modelData.nr) : ""
             Layout.fillWidth: true
-            text: modelData.title + (modelData.extra && !modelData.nr ? " (" + modelData.extra + ")" : "")
+            text: Technique.name(modelData)
             // As the search's row: the attack tells apart the same technique of one grade.
             subtitle: [modelData.disciplineName + " " + modelData.gradeName, modelData.groupName,
-                       (modelData.attack || "") + (modelData.attackExtra ? " (" + modelData.attackExtra + ")" : ""),
-                       modelData.nr ? modelData.extra : ""]
-                      .filter(x => x).join(" · ")
+                       Technique.attack(modelData), Technique.addition(modelData)].filter(x => x).join(" · ")
             onClicked: detail.techniqueRequested(modelData)
         }
     }

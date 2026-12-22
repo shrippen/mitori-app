@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 import Mitori
 import "coursedays.js" as CourseDays
 import "playlists.js" as Playlists
+import "technique.js" as Technique
 
 // Glossary and search (clickdummy "Glossar & Suche"). Without a query: the glossary A–Z (word,
 // kanji, translation in the app's language, a speaker button). With a query: techniques of every
@@ -469,7 +470,7 @@ Kirigami.Page {
             return found.word
         }
         if (row.kind === "technique") {
-            return found.title + (found.extra && !found.nr ? " (" + found.extra + ")" : "") + (found.jp ? "  " + found.jp : "")
+            return Technique.name(found) + (found.jp ? "  " + found.jp : "")
         }
         if (row.kind === "comment") {
             return found.title
@@ -487,8 +488,7 @@ Kirigami.Page {
         }
         if (row.kind === "technique") {
             return [found.disciplineName + " " + found.gradeName, found.groupName,
-                    (found.attack || "") + (found.attackExtra ? " (" + found.attackExtra + ")" : ""),
-                    found.nr ? found.extra : ""].filter(x => x).join(" · ")
+                    Technique.attack(found), Technique.addition(found)].filter(x => x).join(" · ")
         }
         if (row.kind === "comment") {
             return found.excerpt

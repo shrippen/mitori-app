@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import Mitori
+import "technique.js" as Technique
 
 // The player as a page (PlayerView): from the programme, today's practice and the search; in
 // landscape without the page header (the plate and the overlays of PlayerView, "Kino", have its controls).
@@ -196,8 +197,8 @@ Kirigami.Page {
             leadingText: modelData.nr ? String(modelData.nr) : ""
             // ✓ what is done today, as the list under the player has it.
             text: (Practice.revision >= 0 && Practice.ratedToday(modelData.id) ? "✓ " : "")
-                  + modelData.title + (modelData.extra && !modelData.nr ? " (" + modelData.extra + ")" : "")
-            subtitle: [modelData.jp, modelData.nr ? modelData.extra : modelData.attack].filter(x => x).join(" · ")
+                  + Technique.name(modelData)
+            subtitle: [modelData.jp, modelData.nr ? Technique.addition(modelData) : Technique.attack(modelData)].filter(x => x).join(" · ")
             selected: index === view.index
             Accessible.name: text.replace("✓ ", "") + (Practice.revision >= 0 && Practice.ratedToday(modelData.id) ? ", " + qsTr("practised") : "")
             focusOnClick: false         // Space stays with the player
