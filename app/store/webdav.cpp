@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 #include <QEventLoop>
+#include <QHostAddress>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -16,6 +17,7 @@ constexpr int kCreated = 201;
 constexpr int kNoContent = 204;
 constexpr int kMultiStatus = 207;
 constexpr int kUnauthorized = 401;
+constexpr int kNotFound = 404;
 constexpr int kNotAllowed = 405;            // MKCOL on a folder that is there
 
 const QByteArray kPropfind =
@@ -32,6 +34,12 @@ QString trimmed(QString path)
 }
 
 } // namespace
+
+bool WebDav::isOpen(const QUrl &folder)
+{
+    const bool local = folder.host() == QLatin1String("localhost") || QHostAddress(folder.host()).isLoopback();
+    return folder.scheme() == QLatin1String("http") && !local;
+}
 
 WebDav::WebDav(const Account &account)
     : m_account(account)
@@ -164,4 +172,13 @@ bool WebDav::put(const QString &path, const QByteArray &data)
         return true;
     }
     return fail(status, "PUT", path);
+}
+
+bool WebDav::remove(const QString &path)
+{
+    const int status = send("DELETE", path, {}, nullptr);
+    if (status == kOk || status == kNoContent || status == kNotFound) {
+        return true;
+    }
+    return fail(status, "DELETE", path);
 }

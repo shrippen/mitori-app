@@ -4,13 +4,16 @@
 
 ### English
 
-The arrow keys move between the tiles of the start menu.
+One device no longer stops the sync of all others, and the arrow keys move between the tiles of the start menu.
 
 #### Improved
+- Sync: an address with http:// shows a warning, as the app password and the notes then go over the network unencrypted. An address without https:// or http:// gets https://.
 - Start menu: with the keyboard, the arrow keys move from tile to tile, and the page follows the tile in focus. Before, only Tab did.
 - Android: scanning a DVD's code uses the phone's camera directly. It needs less memory and lets go of the camera while Mitori is in the background.
 
 #### Fixed
+- Sync: one device whose data on the server is damaged, or comes from a newer Mitori, stopped the sync on all devices. Now the data of the others still comes in; "Backup and sync" names the device and says what helps. Your own data waits until all can be read, so no note is lost that was changed on two devices.
+- Sync: photos and voice notes of deleted notes stayed on the server for ever. Mitori now removes them there once they are 30 days old.
 - Android: "Scan code" said at once that Mitori may not use the camera, without ever asking, while an app such as KDE Connect or a screen reader was reading the screen. Now Android asks. The same for a photo or a voice note with a note.
 - Shinki: Enter opens the tile in focus, as Space does.
 - Android: starting took several seconds (6.5 s on a Pixel 4), because Mitori looked for the Japanese voice through every language of the phone.
@@ -18,13 +21,16 @@ The arrow keys move between the tiles of the start menu.
 
 ### Deutsch
 
-Die Pfeiltasten führen durch die Kacheln des Startmenüs.
+Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten führen durch die Kacheln des Startmenüs.
 
 #### Verbessert
+- Abgleich: Eine Adresse mit http:// zeigt eine Warnung, denn App-Passwort und Notizen gehen dann unverschlüsselt durchs Netz. Eine Adresse ohne https:// oder http:// bekommt https://.
 - Startmenü: Mit der Tastatur führen die Pfeiltasten von Kachel zu Kachel, und die Seite rollt zur Kachel im Fokus. Vorher ging das nur mit Tab.
 - Android: Das Scannen eines DVD-Codes nutzt die Kamera des Telefons direkt. Das braucht weniger Speicher und gibt die Kamera frei, solange Mitori im Hintergrund ist.
 
 #### Behoben
+- Abgleich: Waren die Daten eines Geräts auf dem Server beschädigt oder kamen von einem neueren Mitori, glich keines der Geräte mehr ab. Jetzt kommen die Daten der anderen trotzdem an; „Sicherung und Abgleich“ nennt das Gerät und sagt, was hilft. Die eigenen Daten warten, bis alle lesbar sind, damit keine auf zwei Geräten geänderte Notiz verloren geht.
+- Abgleich: Fotos und Sprachnotizen gelöschter Notizen blieben für immer auf dem Server. Mitori löscht sie dort jetzt, sobald sie 30 Tage alt sind.
 - Android: „Code scannen“ meldete sofort, Mitori dürfe die Kamera nicht benutzen, ohne je zu fragen, solange eine App wie KDE Connect oder ein Bildschirmleser den Bildschirm mitliest. Jetzt fragt Android. Ebenso bei Foto und Sprachnotiz zu einer Notiz.
 - Shinki: Enter öffnet die Kachel im Fokus, wie die Leertaste.
 - Android: Der Start dauerte mehrere Sekunden (6,5 s auf einem Pixel 4), weil Mitori die japanische Stimme in allen Sprachen des Telefons suchte.

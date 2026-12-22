@@ -45,10 +45,18 @@ class SyncAccount : public QObject
     Q_OBJECT
 
 public:
+    // What is wrong with a device's archive in the folder.
+    enum class Archive {
+        Fine,
+        Damaged,        // nobody can read it
+        Newer,          // from a newer Mitori
+    };
+
     struct Device {
         QString id;
         QString name;
         QDateTime synced;       // UTC: when it uploaded last
+        Archive archive = Archive::Fine;
     };
 
     enum class Toggle { Off, On };

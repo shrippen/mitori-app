@@ -322,7 +322,8 @@ QList<SyncAccount::Device> SyncAccount::devices() const
     const QJsonArray array = QJsonDocument::fromJson(settings()->value(QStringLiteral("stand/devices")).toByteArray()).array();
     for (const QJsonValue &v : array) {
         const QJsonObject o = v.toObject();
-        list << Device{o.value(u"id").toString(), o.value(u"name").toString(), fromIso(o.value(u"synced"))};
+        list << Device{o.value(u"id").toString(), o.value(u"name").toString(), fromIso(o.value(u"synced")),
+                       Archive(o.value(u"archive").toInt())};
     }
     return list;
 }
@@ -331,7 +332,7 @@ void SyncAccount::setDevices(const QList<Device> &devices)
 {
     QJsonArray array;
     for (const Device &d : devices) {
-        array << QJsonObject{{u"id"_s, d.id}, {u"name"_s, d.name}, {u"synced"_s, iso(d.synced)}};
+        array << QJsonObject{{u"id"_s, d.id}, {u"name"_s, d.name}, {u"synced"_s, iso(d.synced)}, {u"archive"_s, int(d.archive)}};
     }
     settings()->setValue(QStringLiteral("stand/devices"), QJsonDocument(array).toJson(QJsonDocument::Compact));
 }

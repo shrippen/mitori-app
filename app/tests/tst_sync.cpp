@@ -1,15 +1,9 @@
 #include <QBuffer>
-#include <QMap>
-#include <QPointer>
-#include <QSet>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
-#include <QTcpServer>
-#include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
-#include <QTimer>
 
 #include <csignal>
 #include <sys/resource.h>
@@ -18,221 +12,13 @@
 #include "mediastore.h"
 #include "practicelog.h"
 #include "sync.h"
-#include "webdav.h"
+#include "syncbench.h"
 #include "zipreader.h"
 
-using namespace Qt::StringLiterals;
-
-// A WebDAV server in memory, enough for WebDav: MKCOL, PROPFIND (depth 1), GET, PUT, Basic auth.
-// One request per connection.
-class FakeDav : public QTcpServer
-{
-public:
-    QSet<QString> folders{u"/dav"_s};
-    QMap<QString, QByteArray> files;
-    QByteArray auth = "Basic " + QByteArray("ich:geheim").toBase64();
-    int requests = 0;
-
-    FakeDav()
-    {
-        listen(QHostAddress::LocalHost);
-        connect(this, &QTcpServer::newConnection, this, [this] {
-            QTcpSocket *s = nextPendingConnection();
-            connect(s, &QTcpSocket::readyRead, s, [this, s] { take(s); });
-            connect(s, &QTcpSocket::disconnected, s, &QObject::deleteLater);
-        });
-    }
-
-    QString url() const { return u"http://127.0.0.1:%1/dav/Mitori/"_s.arg(serverPort()); }
-
-private:
-    QHash<QTcpSocket *, QByteArray> m_in;
-
-    static QString trimmed(QString p)
-    {
-        while (p.size() > 1 && p.endsWith(u'/')) {
-            p.chop(1);
-        }
-        return p;
-    }
-
-    static QString parentOf(const QString &p) { return p.section(u'/', 0, -2); }
-
-    void answer(QTcpSocket *s, int status, const QByteArray &body = {}, const QByteArray &type = "text/plain")
-    {
-        QByteArray head = "HTTP/1.1 " + QByteArray::number(status) + " X\r\nContent-Length: "
-                          + QByteArray::number(body.size()) + "\r\nContent-Type: " + type + "\r\nConnection: close\r\n\r\n";
-        s->write(head + body);
-        s->disconnectFromHost();
-    }
-
-    void take(QTcpSocket *s)
-    {
-        QByteArray &in = m_in[s];
-        in += s->readAll();
-        const qsizetype end = in.indexOf("\r\n\r\n");
-        if (end < 0) {
-            return;
-        }
-        const QList<QByteArray> lines = in.left(end).split('\n');
-        QHash<QByteArray, QByteArray> headers;
-        for (qsizetype i = 1; i < lines.size(); ++i) {
-            const QByteArray l = lines.at(i).trimmed();
-            const qsizetype colon = l.indexOf(':');
-            headers.insert(l.left(colon).toLower(), l.mid(colon + 1).trimmed());
-        }
-        const qsizetype length = headers.value("content-length").toLongLong();
-        if (in.size() < end + 4 + length) {
-            return;
-        }
-        const QByteArray body = in.mid(end + 4, length);
-        const QList<QByteArray> first = lines.first().trimmed().split(' ');
-        m_in.remove(s);
-        ++requests;
-
-        const QByteArray verb = first.at(0);
-        const QString path = trimmed(QUrl::fromPercentEncoding(first.at(1)));
-        if (headers.value("authorization") != auth) {
-            answer(s, 401);
-            return;
-        }
-        if (verb == "MKCOL") {
-            if (folders.contains(path) || files.contains(path)) {
-                answer(s, 405);
-            } else if (!folders.contains(parentOf(path))) {
-                answer(s, 409);
-            } else {
-                folders.insert(path);
-                answer(s, 201);
-            }
-        } else if (verb == "PUT") {
-            if (!folders.contains(parentOf(path))) {
-                answer(s, 409);
-                return;
-            }
-            const bool known = files.contains(path);
-            files.insert(path, body);
-            answer(s, known ? 204 : 201);
-        } else if (verb == "GET") {
-            files.contains(path) ? answer(s, 200, files.value(path), "application/octet-stream") : answer(s, 404);
-        } else if (verb == "PROPFIND") {
-            if (!folders.contains(path)) {
-                answer(s, 404);
-                return;
-            }
-            QByteArray xml = "<?xml version=\"1.0\"?><d:multistatus xmlns:d=\"DAV:\">";
-            auto item = [&](const QString &p, bool folder, qint64 size) {
-                xml += "<d:response><d:href>" + QUrl::toPercentEncoding(p, "/") + (folder ? "/" : "")
-                       + "</d:href><d:propstat><d:prop><d:resourcetype>" + (folder ? "<d:collection/>" : "")
-                       + "</d:resourcetype><d:getlastmodified>Mon, 02 Nov 2026 18:00:00 GMT</d:getlastmodified>"
-                       + "<d:getcontentlength>" + QByteArray::number(size)
-                       + "</d:getcontentlength></d:prop></d:propstat></d:response>";
-            };
-            item(path, true, 0);
-            for (const QString &f : std::as_const(folders)) {
-                if (parentOf(f) == path) {
-                    item(f, true, 0);
-                }
-            }
-            for (auto it = files.cbegin(); it != files.cend(); ++it) {
-                if (parentOf(it.key()) == path) {
-                    item(it.key(), false, it.value().size());
-                }
-            }
-            answer(s, 207, xml + "</d:multistatus>", "application/xml");
-        } else {
-            answer(s, 405);
-        }
-    }
-};
-
-// A key store in memory, late as the real one. `answer` is what it says; with `held` it waits for
-// release(), like a wallet waiting to be unlocked. It can also lie as the real ones do:
-//   losesWrites   says Ok, stores nothing (KWallet: writePassword fails, QtKeychain reports no error)
-//   readsEmpty    says Ok with no text (KWallet: readPassword fails)
-//   hidesEntry    says NotFound though it has it (libsecret: unlocking refused; another backend)
-class FakeSecretStore : public SecretStore
-{
-public:
-    QHash<QString, QString> entries;
-    Result answer = Result::Ok;
-    bool held = false;
-    bool losesWrites = false;
-    bool readsEmpty = false;
-    bool hidesEntry = false;
-    int asked = 0;
-
-    void read(const QString &key, QObject *context, ReadDone done) override
-    {
-        ++asked;
-        respond(context, [this, key, done = std::move(done)] {
-            if (readsEmpty) {
-                done(Result::Ok, QString());
-                return;
-            }
-            const bool hidden = hidesEntry || !entries.contains(key);
-            const Result result = answer == Result::Ok && hidden ? Result::NotFound : answer;
-            done(result, result == Result::Ok ? entries.value(key) : QString());
-        });
-    }
-
-    void write(const QString &key, const QString &secret, QObject *context, WriteDone done) override
-    {
-        ++asked;
-        respond(context, [this, key, secret, done = std::move(done)] {
-            if (answer == Result::Ok && !losesWrites) {
-                entries.insert(key, secret);
-            }
-            done(answer);
-        });
-    }
-
-    void release()
-    {
-        held = false;
-        for (const auto &answerNow : std::exchange(m_held, {})) {
-            answerNow();
-        }
-    }
-
-private:
-    QList<std::function<void()>> m_held;
-
-    void respond(QObject *context, std::function<void()> answerNow)
-    {
-        if (held) {
-            m_held << [guard = QPointer(context), answerNow] {
-                if (guard) {
-                    answerNow();
-                }
-            };
-            return;
-        }
-        QTimer::singleShot(0, context, answerNow);
-    }
-};
-
 // The sync: two devices through one WebDAV folder, a conflict on both, and a wrong password.
-class TstSync : public QObject
+class TstSync : public SyncBench
 {
     Q_OBJECT
-
-    QTemporaryDir m_dir;
-
-    struct Device {
-        QString practice;
-        QString courses;
-        QString media;
-        QString folder;
-        std::shared_ptr<FakeSecretStore> store = std::make_shared<FakeSecretStore>();
-    };
-
-    Device device(const QString &name) const
-    {
-        const QString root = m_dir.filePath(name);
-        QDir().mkpath(root);
-        return {root + u"/mitori.sqlite"_s, root + u"/lehrgaenge.sqlite"_s, root + u"/medien"_s, root + u"/sync"_s};
-    }
 
     static QString accountFile(const Device &d) { return d.folder + u"/konto.ini"_s; }
 
@@ -280,37 +66,6 @@ class TstSync : public QObject
     {
         QFile file(accountFile(d));
         return file.open(QIODevice::ReadOnly) && file.readAll().contains(text);
-    }
-
-    static bool synced(Sync &sync)
-    {
-        if (!sync.syncNow()) {
-            return false;
-        }
-        const auto waits = [&] { return sync.errorString().contains(u"Waiting"_s); };   // for the key store
-        if (!QTest::qWaitFor([&] { return !sync.busy() && !waits(); }, 20000)) {
-            return false;
-        }
-        return sync.errorString().isEmpty();
-    }
-
-    // The texts of the notes that are not deleted, sorted.
-    static QStringList texts(const QString &practice)
-    {
-        PracticeLog log;
-        log.open(practice);
-        QStringList list;
-        for (const PracticeLog::Note &n : log.allNotes()) {
-            list << n.text;
-        }
-        list.sort();
-        return list;
-    }
-
-    static QDateTime now()
-    {
-        QTest::qWait(5);        // a later millisecond than the last step
-        return QDateTime::currentDateTimeUtc();
     }
 
 private slots:
@@ -1078,13 +833,6 @@ private slots:
         QCOMPARE(texts(b.practice), both);
         QCOMPARE(texts(a.practice), both);
         QVERIFY(phone.conflicts().isEmpty());
-    }
-
-    static void change(const QString &practice, const QString &uid, const QString &text)
-    {
-        PracticeLog log;
-        QVERIFY(log.open(practice));
-        QVERIFY(log.changeNote(uid, text, now()));
     }
 
     // The tablet changes offline and uploads after the phone's sync; then the phone changes the

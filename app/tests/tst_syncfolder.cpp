@@ -1,0 +1,220 @@
+#include <QBuffer>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QTest>
+
+#include "mediastore.h"
+#include "sync.h"
+#include "syncbench.h"
+#include "syncjob.h"
+#include "zipwriter.h"
+
+// What lies in the sync's folder: an archive this device cannot read, media nobody names any
+// more, an address without encryption.
+class TstSyncFolder : public SyncBench
+{
+    Q_OBJECT
+
+    static void addNote(const Device &d, const QString &text, const QString &media = {})
+    {
+        PracticeLog log;
+        QVERIFY(log.open(d.practice));
+        QVERIFY(!log.addNote(u"aikido/k5/a"_s, text, now(), u"x"_s, media).uid.isEmpty());
+    }
+
+    static void join(Sync &sync, const FakeDav &dav, const QString &name)
+    {
+        sync.setAccount(dav.url(), u"ich"_s, u"geheim"_s, name);
+        sync.setEnabled(true);
+    }
+
+    static QString archiveOf(const QString &id) { return u"/dav/Mitori/geraete/"_s + id + u".zip"_s; }
+
+private slots:
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        QSettings().clear();
+        QVERIFY(m_dir.isValid());
+    }
+
+    // One device's archive is damaged (an upload cut off): what the third sent still comes in, the
+    // damaged one is named. This device's data waits until all can be read; with the archive
+    // deleted it goes up.
+    void damagedArchive()
+    {
+        FakeDav dav;
+        const Device a = device(u"heil-a"_s);
+        const Device b = device(u"heil-b"_s);
+        const Device c = device(u"heil-c"_s);
+        Sync phone(a.practice, a.courses, a.media, a.folder, a.store);
+        Sync one(b.practice, b.courses, b.media, b.folder, b.store);
+        Sync two(c.practice, c.courses, c.media, c.folder, c.store);
+        join(phone, dav, u"Telefon"_s);
+        join(one, dav, u"Tablet"_s);
+        join(two, dav, u"Rechner"_s);
+        QVERIFY(synced(one));
+        const QString oneFile = dav.files.firstKey();
+        QVERIFY(synced(two));
+        // The archive read first is the damaged one: the other comes in after it.
+        const QString brokenFile = dav.files.firstKey();
+        QVERIFY(synced(phone));
+
+        const bool oneBroken = brokenFile == oneFile;
+        Sync &broken = oneBroken ? one : two;
+        Sync &whole = oneBroken ? two : one;
+        const QString id = brokenFile.section(u'/', -1).chopped(4);
+        addNote(oneBroken ? c : b, u"vom heilen"_s);
+        QVERIFY(synced(whole));
+
+        dav.files[brokenFile] = dav.files.value(brokenFile).left(100);
+        const auto before = dav.files;
+        addNote(a, u"vom Telefon"_s);
+        QVERIFY(!synced(phone));
+        QCOMPARE(texts(a.practice), (QStringList{u"vom Telefon"_s, u"vom heilen"_s}));
+        QCOMPARE(dav.files, before);
+        int damaged = 0;
+        for (const QVariant &d : phone.devices()) {
+            const QVariantMap m = d.toMap();
+            if (m.value(u"archive"_s).value<Sync::Archive>() == Sync::Archive::Fine) {
+                continue;
+            }
+            ++damaged;
+            QCOMPARE(m.value(u"archive"_s).value<Sync::Archive>(), Sync::Archive::Damaged);
+            QCOMPARE(m.value(u"id"_s).toString(), id);
+            QCOMPARE(m.value(u"name"_s).toString(), oneBroken ? u"Tablet"_s : u"Rechner"_s);
+        }
+        QCOMPARE(damaged, 1);
+        QCOMPARE(phone.devices().size(), 2);
+
+        phone.forgetDevice(id);
+        QVERIFY(QTest::qWaitFor([&] { return !phone.busy(); }, 20000));
+        QVERIFY2(phone.errorString().isEmpty(), qPrintable(phone.errorString()));
+        QVERIFY(!dav.files.contains(brokenFile));
+
+        // The device comes back by itself, with everybody's notes.
+        QVERIFY(synced(broken));
+        QVERIFY(dav.files.contains(brokenFile));
+        QCOMPARE(texts(oneBroken ? b.practice : c.practice), (QStringList{u"vom Telefon"_s, u"vom heilen"_s}));
+    }
+
+    // While another device's archive cannot be read, a note changed on both sides is not sent: read
+    // again, it is a conflict, and no text is lost.
+    void damagedKeepsConflict()
+    {
+        FakeDav dav;
+        const Device a = device(u"streit-a"_s);
+        const Device b = device(u"streit-b"_s);
+        Sync phone(a.practice, a.courses, a.media, a.folder, a.store);
+        Sync tablet(b.practice, b.courses, b.media, b.folder, b.store);
+        join(phone, dav, u"Telefon"_s);
+        join(tablet, dav, u"Tablet"_s);
+        addNote(a, u"Anfang"_s);
+        QVERIFY(synced(phone));
+        QVERIFY(synced(tablet));
+        QVERIFY(synced(phone));
+        QString uid;
+        {
+            PracticeLog log;
+            QVERIFY(log.open(a.practice));
+            uid = log.allNotes().constFirst().uid;
+        }
+
+        change(b.practice, uid, u"Tablet-Text"_s);
+        QVERIFY(synced(tablet));
+        const auto files = dav.files;
+        for (auto it = dav.files.begin(); it != dav.files.end(); ++it) {
+            it.value() = it.value().left(100);
+        }
+        change(a.practice, uid, u"Telefon-Text"_s);
+        QVERIFY(!synced(phone));
+
+        dav.files = files;
+        QVERIFY(synced(phone));
+        QCOMPARE(phone.conflicts().size(), 1);
+        QCOMPARE(phone.conflicts().constFirst().toMap().value(u"theirs"_s).toString(), u"Tablet-Text"_s);
+
+        // The open conflict stays while the archive is damaged once more.
+        for (auto it = dav.files.begin(); it != dav.files.end(); ++it) {
+            it.value() = it.value().left(100);
+        }
+        QVERIFY(!synced(phone));
+        QCOMPARE(phone.conflicts().size(), 1);
+        QCOMPARE(texts(a.practice), QStringList{u"Telefon-Text"_s});
+    }
+
+    // An archive of a newer Mitori says so: updating helps, deleting would not.
+    void newerArchive()
+    {
+        FakeDav dav;
+        const Device a = device(u"neu-a"_s);
+        Sync phone(a.practice, a.courses, a.media, a.folder, a.store);
+        join(phone, dav, u"Telefon"_s);
+        QVERIFY(synced(phone));
+
+        QBuffer buffer;
+        buffer.open(QIODevice::WriteOnly);
+        ZipWriter zip(&buffer);
+        QVERIFY(zip.add(u"manifest.json"_s, R"({"app": "Mitori", "format": 99, "version": "99.0.0", "name": "Tablet"})"));
+        QVERIFY(zip.finish());
+        dav.files.insert(archiveOf(u"neuer"_s), buffer.data());
+        QVERIFY(!synced(phone));
+        const QVariantMap d = phone.devices().constFirst().toMap();
+        QCOMPARE(d.value(u"archive"_s).value<Sync::Archive>(), Sync::Archive::Newer);
+        QCOMPARE(d.value(u"name"_s).toString(), u"Tablet"_s);
+    }
+
+    // A deleted note's photo goes from the folder too, once it is old; one still named stays, and so
+    // does a young one (its note may still be on its way) and a file that is not Mitori's.
+    void unnamedMediaGoes()
+    {
+        FakeDav dav;
+        const Device a = device(u"medien-a"_s);
+        Sync phone(a.practice, a.courses, a.media, a.folder, a.store);
+        join(phone, dav, u"Telefon"_s);
+        QVERIFY(MediaStore(a.media).adopt(u"named.jpg"_s, "jpeg"));
+        addNote(a, u"mit Foto"_s, u"named.jpg"_s);
+        QVERIFY(synced(phone));
+
+        const QString folder = u"/dav/Mitori/medien/"_s;
+        const QDateTime old = QDateTime::currentDateTimeUtc().addDays(-SyncJob::kMediaGraceDays - 1);
+        for (const QString &name : {u"old.jpg"_s, u"young.jpg"_s, u"old.txt"_s}) {
+            dav.files.insert(folder + name, "x");
+        }
+        for (const QString &name : {u"old.jpg"_s, u"old.txt"_s, u"named.jpg"_s}) {
+            dav.modified.insert(folder + name, old);
+        }
+        // Named, though the file is not on this device: it stays.
+        QVERIFY(MediaStore(a.media).remove(u"named.jpg"_s));
+        QVERIFY(synced(phone));
+        QVERIFY(!dav.files.contains(folder + u"old.jpg"_s));
+        QVERIFY(dav.files.contains(folder + u"young.jpg"_s));
+        QVERIFY(dav.files.contains(folder + u"old.txt"_s));
+        QVERIFY(dav.files.contains(folder + u"named.jpg"_s));
+    }
+
+    void openConnection_data()
+    {
+        QTest::addColumn<QString>("server");
+        QTest::addColumn<QString>("saved");
+        QTest::addColumn<bool>("open");
+        QTest::newRow("https") << u"https://cloud.example.org/x/"_s << u"https://cloud.example.org/x/"_s << false;
+        QTest::newRow("http") << u"http://cloud.example.org/x"_s << u"http://cloud.example.org/x/"_s << true;
+        QTest::newRow("http at home") << u"http://192.168.0.2/x/"_s << u"http://192.168.0.2/x/"_s << true;
+        QTest::newRow("this computer") << u"http://localhost:8080/x/"_s << u"http://localhost:8080/x/"_s << false;
+        QTest::newRow("no scheme") << u"cloud.example.org/x"_s << u"https://cloud.example.org/x/"_s << false;
+        QTest::newRow("none") << QString() << QString() << false;
+    }
+    void openConnection()
+    {
+        QFETCH(QString, server);
+        const Device d = device(u"offen-"_s + QString::fromLatin1(QTest::currentDataTag()));
+        Sync sync(d.practice, d.courses, d.media, d.folder, d.store);
+        sync.setAccount(server, u"ich"_s, u"geheim"_s, u"X"_s);
+        QTEST(sync.server(), "saved");
+        QTEST(sync.openConnection(), "open");
+    }
+};
+
+QTEST_GUILESS_MAIN(TstSyncFolder)
+#include "tst_syncfolder.moc"
