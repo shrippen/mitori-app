@@ -56,6 +56,7 @@ nimmt darum das etwas dunklere `#6B655F` (nahe an `--muted` der Clickdummy-Seite
 | `paperAlt` | `#FAF9F7` | zweite Fläche: große Kachel, letzte Notiz, rechte Spalte am Tablet | |
 | `chip` | `#F3F1EE` | Hinweisfläche, Marke, Knopf unter dem Zeiger | |
 | `line` | `#E6E2DD` | feine Linien, Rahmen, Trenner | 1,3 (Linie, kein Text) |
+| `mark` | `#8C857E` | Rand eines Zeichens: ungewählte Bewertung, Punkt, Rest einer Leiste, Schalter aus | 3,6 (`paperAlt` 3,5; mindestens 3, WCAG 1.4.11) |
 | `ink` | `#1D1B1A` | Text, Symbole, gewähltes Tempo | 17,2 |
 | `inkMuted` | `#6B655F` | Nebentext: Untertitel, Achsen, Zeiten | 5,8 (`paperAlt` 5,5, `chip` 5,1, `selected` 4,9) |
 | `selected` | `#FBEAEB` | gewählte Listenzeile (9 % `red` in `paper` gemischt) | |
@@ -183,7 +184,7 @@ Clickdummy nicht zeigt (Schalter, Fokus, Tooltip, Toast), legt diese Bibel fest;
   - Zweitknopf: weiß mit 1 px Rahmen, Text `ink`.
   - Symbol 18 px; deaktiviert mit 50 % Deckkraft.
 - **Feld** (`.qnote input`): `paperAlt`, 1 px Rahmen, Notizen in Crimson Pro 15 px. Im Fokus wird der Rahmen 2 px `ink`.
-- **Schalter**: eckige Bahn 40 × 22 px; aus heißt `line`, an heißt `red`, der Knopf (16 px) ist weiß. An und Aus
+- **Schalter**: eckige Bahn 40 × 22 px; aus heißt `line` mit Rand in `mark`, an heißt `red`, der Knopf (16 px) ist weiß. An und Aus
   unterscheidet auch die Seite des Knopfes.
 - **Einstellungszeile**: Titel 14 px `ink`, darunter der Hinweis 12 px `inkMuted`, rechts das Steuerelement; unten eine
   Linie. Geändert: ein rotes Quadrat am Titel und „Zurücksetzen“ als Link. Ein Abschnitt darüber als Kolumne.
@@ -210,7 +211,7 @@ Clickdummy nicht zeigt (Schalter, Fokus, Tooltip, Toast), legt diese Bibel fest;
   - Der Abspielknopf ist ein roter Kreis.
   - Das gewählte Tempo ist `ink` gefüllt und weiß beschriftet; so liegt es nicht in Konkurrenz zum Rot.
 - **Stand-Leiste und Zähler** (Download eines Pakets)
-  - Die Leiste füllt sich rot auf `line`; solange der Stand offen ist (wartet auf WLAN), läuft ein rotes Stück
+  - Die Leiste füllt sich rot auf `line`, der Rest mit Rand in `mark`; solange der Stand offen ist (wartet auf WLAN), läuft ein rotes Stück
     von einem Viertel der Breite durch. Ohne Bewegung steht es in der Mitte.
   - Der Zähler zeigt die Prozent in PT Sans Narrow fett; jede Ziffer rollt in 150 ms gerade auf ihren Wert, alle
     zugleich.

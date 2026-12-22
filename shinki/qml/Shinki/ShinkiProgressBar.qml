@@ -27,6 +27,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: ShinkiStyle.line
+        // How far the whole goes; what is filled lies over it.
+        border.width: ShinkiStyle.lineWidth
+        border.color: ShinkiStyle.mark
     }
     Rectangle {
         id: piece

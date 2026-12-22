@@ -65,7 +65,7 @@ FocusScope {
                 background: Rectangle {
                     color: field.chosen ? ShinkiStyle.red : field.hovered ? ShinkiStyle.chip : ShinkiStyle.paper
                     border.width: field.focused ? ShinkiStyle.focusWidth : ShinkiStyle.lineWidth
-                    border.color: field.focused ? ShinkiStyle.ink : field.chosen ? ShinkiStyle.red : ShinkiStyle.line
+                    border.color: field.focused ? ShinkiStyle.ink : field.chosen ? ShinkiStyle.red : ShinkiStyle.mark
                 }
                 contentItem: ColumnLayout {
                     spacing: 0

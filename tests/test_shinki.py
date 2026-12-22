@@ -19,6 +19,7 @@ PAIRS = {
     "videoText": ["video"],
     "videoMuted": ["video"],
 }
+NON_TEXT = 3    # WCAG 1.4.11: what marks a control
 
 
 def luminance(hex_colour):
@@ -44,6 +45,12 @@ def test_text_reaches_aa():
             for text, grounds in PAIRS.items() for ground in grounds
             if contrast(colour[text], colour[ground]) < AA]
     assert not weak, weak
+
+
+def test_marks_stand_out():
+    colour = TOKENS["color"]
+    for ground in ("paper", "paperAlt", "chip", "selected"):
+        assert contrast(colour["mark"], colour[ground]) >= NON_TEXT, ground
 
 
 def test_level_numbers_readable():
