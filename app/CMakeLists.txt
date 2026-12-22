@@ -285,6 +285,8 @@ qt_add_qml_module(mitori_app
         services/startboard.cpp
         store/mediastore.h
         store/mediastore.cpp
+        store/targetfile.h
+        store/targetfile.cpp
         store/zipwriter.h
         store/zipwriter.cpp
         store/notebookexport.h

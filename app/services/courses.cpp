@@ -4,6 +4,7 @@
 #include "mediastore.h"
 #include "notebookexport.h"
 #include "sharefile.h"
+#include "targetfile.h"
 #include "devicecalendar.h"
 #include "programme.h"
 
@@ -11,7 +12,6 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QEvent>
-#include <QFile>
 #include <QFileInfo>
 #include <QLocale>
 #include <QRegularExpression>
@@ -646,26 +646,12 @@ int Courses::exportNotebook(const QString &uid, const QUrl &target)
     if (it == list.cend()) {
         return -1;
     }
-    // A local file, or a content:// URL from Android's file picker (QFile opens both there).
-    QFile file(target.isLocalFile() ? target.toLocalFile() : target.toString());
     int missing = 0;
-    // The last pieces (notizbuch.md, the directory) sit in QFile's buffer: a full disk shows only
-    // when they are flushed, and a ZIP without its directory does not open.
-    const bool opened = file.open(QIODevice::WriteOnly | QIODevice::Truncate);
-    const bool ok = opened && NotebookExport::write(&file, *it, namedEntries(uid), MediaStore::shared(), &missing)
-                    && file.flush();
-    QString why = file.errorString();           // close() may reset it (a write past the buffer failed)
-    file.close();
-    if (ok && file.error() != QFileDevice::NoError) {
-        why = file.errorString();
-    }
-    if (!ok || file.error() != QFileDevice::NoError) {
+    const QString why = TargetFile::write(target, [&](QIODevice *out, QString *) {
+        return NotebookExport::write(out, *it, namedEntries(uid), MediaStore::shared(), &missing);
+    });
+    if (!why.isEmpty()) {
         m_error = tr("The notebook could not be exported: %1").arg(why);
-        // Only a file this export truncated: no broken archive that looks like a backup, and never
-        // one it could not open (an old backup, read-only).
-        if (opened && target.isLocalFile() && QFileInfo(file).isFile()) {
-            file.remove();
-        }
         emit errorChanged();
         return -1;
     }
