@@ -310,9 +310,8 @@ Kirigami.ScrollablePage {
                         }
                         Accessible.name: qsTr("Discipline")
                     }
-                    Flow {
+                    ChipRow {
                         Layout.fillWidth: true
-                        spacing: Kirigami.Units.smallSpacing
 
                         Repeater {
                             model: page.examLadder

@@ -92,10 +92,8 @@ Kirigami.ScrollablePage {
             flickableDirection: Flickable.HorizontalFlick
             QQC2.ScrollIndicator.horizontal: QQC2.ScrollIndicator {}
 
-            Row {
+            ChipRow {
                 id: groups
-
-                spacing: Kirigami.Units.smallSpacing
 
                 Repeater {
                     model: page.matrix ? page.grids : []

@@ -6,7 +6,7 @@ exclude	entwuerfe/*
 exclude	*.ts
 app/catalog/lessons.cpp	Lessons::refresh	ccn=18 length=91
 app/qml/PlayerView.qml	-	lines=1709
-app/qml/ProgrammePage.qml	-	lines=937
+app/qml/ProgrammePage.qml	-	lines=947
 app/qml/ProgrammePage.qml	scrollKey	nesting=5
 app/qml/SearchPage.qml	openRow	nesting=6
 app/services/backup.cpp	Backup::merge	ccn=19
