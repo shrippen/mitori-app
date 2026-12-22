@@ -30,8 +30,11 @@ QtObject {
     readonly property int focusWidth: ShinkiStyle.focusWidth
     // The inner padding of a card (bible: 12 to 14 px).
     readonly property int cardPadding: ShinkiStyle.cardSpace
+    // Where a list row's text begins (ShinkiListRow): headings and what else stands in the list keep to it.
+    readonly property int rowEdge: ShinkiStyle.pageSpace
 
     readonly property font defaultFont: Qt.font({ family: ShinkiStyle.uiFamily, pixelSize: ShinkiStyle.uiSize })
+    readonly property font strongFont: Qt.font({ family: ShinkiStyle.uiFamily, pixelSize: ShinkiStyle.uiSize, bold: true })
     readonly property font smallFont: Qt.font({ family: ShinkiStyle.uiFamily, pixelSize: ShinkiStyle.smallSize })
     // Running text in the book face (Crimson Pro), as the bible's reading text.
     readonly property font readingFont: Qt.font({ family: ShinkiStyle.bookFamily, pixelSize: ShinkiStyle.readingSize })

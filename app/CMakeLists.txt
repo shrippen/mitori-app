@@ -119,6 +119,7 @@ qt_add_qml_module(mitori_app
         qml/LessonsPage.qml
         qml/LessonPackagePage.qml
         qml/BackupPage.qml
+        qml/GradeCard.qml
         qml/GradesPage.qml
         qml/grades.js
         qml/MediaView.qml
@@ -175,6 +176,7 @@ qt_add_qml_module(mitori_app
         qml/Look/LookOptionTile.qml
         qml/Look/LookToast.qml
         qml/Look/LookCalendarHeatmap.qml
+        qml/Look/LookArrive.qml
         qml/Look/LookBarChart.qml
         qml/Look/LookHead.qml
         qml/Look/LookHeatGrid.qml

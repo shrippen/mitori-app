@@ -13,6 +13,7 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 - Sync: an address with http:// shows a warning, as the app password and the notes then go over the network unencrypted. An address without https:// or http:// gets https://.
 - Start menu: with the keyboard, the arrow keys move from tile to tile, and the page follows the tile in focus. Before, only Tab did.
 - Android: scanning a DVD's code uses the phone's camera directly. It needs less memory and lets go of the camera while Mitori is in the background.
+- All pages: grades, headings and rows begin on one line, titles in lists stand below each other, and sections have the same room between them. Another grade, discipline, group or exam question fades in instead of snapping; with animations switched off it changes at once. Bold text keeps the style's own typeface.
 
 #### Fixed
 - Sync: one device whose data on the server is damaged, or comes from a newer Mitori, stopped the sync on all devices. Now the data of the others still comes in; "Backup and sync" names the device and says what helps. Your own data waits until all can be read, so no note is lost that was changed on two devices.
@@ -33,6 +34,7 @@ Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten f�
 - Abgleich: Eine Adresse mit http:// zeigt eine Warnung, denn App-Passwort und Notizen gehen dann unverschlüsselt durchs Netz. Eine Adresse ohne https:// oder http:// bekommt https://.
 - Startmenü: Mit der Tastatur führen die Pfeiltasten von Kachel zu Kachel, und die Seite rollt zur Kachel im Fokus. Vorher ging das nur mit Tab.
 - Android: Das Scannen eines DVD-Codes nutzt die Kamera des Telefons direkt. Das braucht weniger Speicher und gibt die Kamera frei, solange Mitori im Hintergrund ist.
+- Alle Seiten: Grade, Überschriften und Zeilen beginnen auf einer Linie, Titel in Listen stehen untereinander, und Abschnitte haben denselben Abstand. Ein anderer Grad, eine andere Sparte, Gruppe oder Prüfungsfrage blendet ein, statt umzuspringen; ohne Animationen wechselt sie sofort. Fetter Text behält die Schrift des Stils.
 
 #### Behoben
 - Abgleich: Waren die Daten eines Geräts auf dem Server beschädigt oder kamen von einem neueren Mitori, glich keines der Geräte mehr ab. Jetzt kommen die Daten der anderen trotzdem an; „Sicherung und Abgleich“ nennt das Gerät und sagt, was hilft. Die eigenen Daten warten, bis alle lesbar sind, damit keine auf zwei Geräten geänderte Notiz verloren geht.

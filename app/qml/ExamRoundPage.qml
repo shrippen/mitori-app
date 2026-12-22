@@ -126,6 +126,10 @@ Kirigami.Page {
                     width: Math.min(parent.width, Kirigami.Units.gridUnit * (page.tablet ? 40 : 28))
                     spacing: Kirigami.Units.largeSpacing
 
+                    LookArrive {
+                        target: column
+                        shows: page.index
+                    }
                     ExamBoard {
                         objectName: "examBoard"
                         Layout.fillWidth: true

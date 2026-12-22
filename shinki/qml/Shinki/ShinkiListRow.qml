@@ -16,6 +16,8 @@ QQC2.ItemDelegate {
     property string subtitle: ""
     property string glyph: ""
     property string leadingText: ""
+    // The figure's width, so a column of days lines up; 0 = its own.
+    property real leadingWidth: 0
     property string meta: ""
     property bool selected: false
     property bool focusOnClick: true
@@ -76,6 +78,7 @@ QQC2.ItemDelegate {
         QQC2.Label {
             visible: row.leadingText !== ""
             Layout.alignment: Qt.AlignTop
+            Layout.preferredWidth: row.leadingWidth > 0 ? row.leadingWidth : implicitWidth
             text: row.leadingText
             color: ShinkiStyle.inkMuted
             font.family: ShinkiStyle.uiFamily

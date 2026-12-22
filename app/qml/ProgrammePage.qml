@@ -182,6 +182,8 @@ Kirigami.Page {
             LookSegmented {
                 Layout.fillWidth: true
                 Layout.margins: Kirigami.Units.smallSpacing
+                Layout.leftMargin: Look.rowEdge
+                Layout.rightMargin: Look.rowEdge
                 model: Programme.disciplines.map(d => d.kurzname)
                 currentIndex: Programme.disciplines.findIndex(d => d.id === page.discipline)
                 onActivated: index => {
@@ -192,8 +194,8 @@ Kirigami.Page {
 
             Flow {
                 Layout.fillWidth: true
-                Layout.leftMargin: Kirigami.Units.smallSpacing
-                Layout.rightMargin: Kirigami.Units.smallSpacing
+                Layout.leftMargin: Look.rowEdge
+                Layout.rightMargin: Look.rowEdge
                 spacing: Kirigami.Units.smallSpacing
 
                 Repeater {
@@ -253,6 +255,11 @@ Kirigami.Page {
             ListView {
                 id: list
 
+                property LookArrive arrive: LookArrive {
+                    target: list
+                    shows: page.discipline + page.grade
+                }
+
                 objectName: "programmeList"
                 // The head above the rows changes height (its width, another grade): a list standing
                 // at its top stays there instead of cutting off the first line. One scrolled
@@ -306,6 +313,8 @@ Kirigami.Page {
                         objectName: "gradeInfo"
                         Layout.fillWidth: true
                         Layout.margins: Kirigami.Units.smallSpacing
+                        Layout.leftMargin: Look.rowEdge
+                        Layout.rightMargin: Look.rowEdge
                         readonly property var grade: page.chosenGrade
                         visible: !!grade.bedeutung && !page.noForms
                         text: [grade.bedeutung, grade.inhalt, grade.abstand ? qsTr("Waiting time: %1").arg(grade.abstand) : ""]
@@ -317,69 +326,40 @@ Kirigami.Page {
                         objectName: "kanjiProposal"
                         Layout.fillWidth: true
                         Layout.margins: Kirigami.Units.smallSpacing
+                        Layout.leftMargin: Look.rowEdge
+                        Layout.rightMargin: Look.rowEdge
                         visible: !!(Programme.disciplines.find(d => d.id === page.discipline) || {}).kanji_vorschlag
                         text: qsTr("The Japanese writing of these names is a proposal, not yet confirmed.")
                         color: Look.mutedTextColor
                         font: Look.smallFont
                         wrapMode: Text.Wrap
                     }
-                    // A grade without forms: what the catalog knows of it. On a tablet no player
-                    // stands beside it (nothing to play), and the card stays at a width that reads.
-                    QQC2.Control {
+                    // On a tablet no player stands beside it (nothing to play), and the card stays at a
+                    // width that reads.
+                    GradeCard {
                         objectName: "gradeCard"
                         Layout.fillWidth: true
                         Layout.maximumWidth: Kirigami.Units.gridUnit * 30
                         Layout.margins: Kirigami.Units.smallSpacing
+                        Layout.leftMargin: Look.rowEdge
+                        Layout.rightMargin: Look.rowEdge
                         visible: page.noForms
-                        padding: Look.cardPadding
-                        background: LookCard {}
-
-                        contentItem: ColumnLayout {
-                            spacing: Kirigami.Units.largeSpacing
-
-                            LookGroupHead {
-                                Layout.fillWidth: true
-                                title: page.chosenGrade.name || ""
-                                japanese: page.chosenGrade.jp || ""
-                            }
-                            Repeater {
-                                model: [{ label: qsTr("Meaning"), value: page.chosenGrade.bedeutung },
-                                        { label: qsTr("Content"), value: page.chosenGrade.inhalt },
-                                        { label: qsTr("Waiting time"), value: page.chosenGrade.abstand }].filter(f => f.value)
-
-                                LookFormRow {
-                                    id: fact
-
-                                    required property var modelData
-
-                                    label: modelData.label
-
-                                    LookLabel {
-                                        Layout.fillWidth: true
-                                        text: fact.modelData.value
-                                        wrapMode: Text.Wrap
-                                    }
-                                }
-                            }
-                            LookLabel {
-                                objectName: "gradeCardNote"
-                                Layout.fillWidth: true
-                                text: qsTr("The forms of this grade are not in the app yet.")
-                                color: Look.mutedTextColor
-                                wrapMode: Text.Wrap
-                            }
-                        }
+                        grade: page.chosenGrade
                     }
                     GradeStand {
                         objectName: "gradeStand"
                         Layout.fillWidth: true
                         Layout.margins: Kirigami.Units.smallSpacing
+                        Layout.leftMargin: Look.rowEdge
+                        Layout.rightMargin: Look.rowEdge
                         entries: page.rows
                     }
 
                     LookHint {
                         Layout.fillWidth: true
                         Layout.margins: Kirigami.Units.smallSpacing
+                        Layout.leftMargin: Look.rowEdge
+                        Layout.rightMargin: Look.rowEdge
                         visible: !page.hasVideo && !page.noForms
                         importance: LookHint.Importance.Info
                         titleText: qsTr("Exam videos")
@@ -429,8 +409,8 @@ Kirigami.Page {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
-                                anchors.leftMargin: Kirigami.Units.largeSpacing
-                                anchors.rightMargin: Kirigami.Units.largeSpacing
+                                anchors.leftMargin: Look.rowEdge
+                                anchors.rightMargin: Look.rowEdge
                                 anchors.bottomMargin: Kirigami.Units.smallSpacing
                                 title: groupRow.modelData.title
                                 japanese: groupRow.modelData.jp || ""
@@ -449,9 +429,10 @@ Kirigami.Page {
                             width: ListView.view.width
                             text: modelData.title + (modelData.extra ? " (" + modelData.extra + ")" : "")
                                   + "  " + (modelData.jp || "")
-                            font.bold: true
+                            strong: true
                             topPadding: Kirigami.Units.smallSpacing
-                            leftPadding: Kirigami.Units.largeSpacing
+                            leftPadding: Look.rowEdge
+                            rightPadding: Look.rowEdge
                             wrapMode: Text.Wrap
                         }
                     }
@@ -468,7 +449,8 @@ Kirigami.Page {
                             text: modelData.title + (modelData.extra ? " (" + modelData.extra + ")" : "")
                                   + "  " + (modelData.jp || "")
                             topPadding: Kirigami.Units.smallSpacing
-                            leftPadding: Kirigami.Units.largeSpacing
+                            leftPadding: Look.rowEdge
+                            rightPadding: Look.rowEdge
                             wrapMode: Text.Wrap
                         }
                     }

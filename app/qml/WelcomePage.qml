@@ -143,7 +143,7 @@ Kirigami.ScrollablePage {
                             LookLabel {
                                 Layout.fillWidth: true
                                 text: tourRow.modelData.title
-                                font.bold: true
+                                strong: true
                                 wrapMode: Text.Wrap
                             }
                             LookLabel {

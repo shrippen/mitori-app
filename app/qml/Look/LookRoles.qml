@@ -31,8 +31,11 @@ QtObject {
     readonly property int focusWidth: KanteStyle.borderWidth
     // The inner padding of a card.
     readonly property int cardPadding: Kirigami.Units.largeSpacing
+    // Where a list row's text begins: headings and what else stands in the list keep to it.
+    readonly property int rowEdge: unit(12)
 
     readonly property font defaultFont: KanteStyle.defaultFont
+    readonly property font strongFont: Qt.font({ family: defaultFont.family, pointSize: defaultFont.pointSize, bold: true })
     readonly property font smallFont: KanteStyle.smallFont
     // Running text: Kante reads in its own face; a theme with a book face sets its own here.
     readonly property font readingFont: defaultFont
@@ -43,8 +46,8 @@ QtObject {
     readonly property font narrowFont: defaultFont
     // The letter spacing of a column, in em (the kicker's wide spacing).
     readonly property real columnTracking: 0
-    // A change of state (a fade); 0 without motion.
-    readonly property int stateDuration: KanteStyle.durationFast
+    // A change of state (a fade); 0 without motion. Kante's own is 0 under Breeze and Material.
+    readonly property int stateDuration: KanteStyle.active ? KanteStyle.durationFast : Kirigami.Units.shortDuration
 
     function unit(px) {
         return KanteStyle.unit(px)

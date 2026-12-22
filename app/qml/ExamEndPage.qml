@@ -109,12 +109,13 @@ Kirigami.ScrollablePage {
 
                 objectName: "ratedPoint"
                 Layout.fillWidth: true
+                Layout.topMargin: index > 0 ? Kirigami.Units.largeSpacing : 0
                 spacing: Look.unit(4)
 
                 LookLabel {
                     Layout.fillWidth: true
                     text: (pointRow.modelData.nr ? pointRow.modelData.nr + " · " : "") + pointRow.modelData.title
-                    font.bold: true
+                    strong: true
                     wrapMode: Text.Wrap
                 }
                 LookLabel {

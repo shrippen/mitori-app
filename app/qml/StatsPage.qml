@@ -152,7 +152,6 @@ Kirigami.ScrollablePage {
                 }
                 LookButton {
                     objectName: "allYears"
-                    role: LookButton.Role.Quiet
                     icon.name: "view-calendar"
                     text: qsTr("All years …")
                     onClicked: page.Kirigami.PageStack.push(Qt.resolvedUrl("YearsPage.qml"))
@@ -171,6 +170,7 @@ Kirigami.ScrollablePage {
         // The discipline over both columns on a tablet (the clickdummy), its heading then in the column.
         LookSectionLabel {
             visible: !page.wide
+            Layout.topMargin: Kirigami.Units.largeSpacing
             text: qsTr("Rating by grade")
         }
         LookSegmented {
@@ -179,7 +179,13 @@ Kirigami.ScrollablePage {
             currentIndex: Programme.disciplines.findIndex(d => d.id === page.discipline)
             onActivated: index => page.discipline = Programme.disciplines[index].id
         }
+        LookArrive {
+            target: standing
+            shows: page.discipline
+        }
         TwoColumns {
+            id: standing
+
             wide: page.wide
 
             ColumnLayout {
@@ -211,7 +217,7 @@ Kirigami.ScrollablePage {
                             LookLabel {
                                 Layout.fillWidth: true
                                 text: gradeItem.modelData.name
-                                font.bold: true
+                                strong: true
                             }
                             // The figures without hovering (touch): exam-ready of all techniques.
                             LookLabel {
@@ -247,6 +253,7 @@ Kirigami.ScrollablePage {
                 // from 1 (seen) to 4 (exam-ready). A round of all 1 keeps a sliver (minBarHeight), else it
                 // would show no bar at all.
                 LookSectionLabel {
+                    Layout.topMargin: page.wide ? 0 : Kirigami.Units.largeSpacing
                     text: qsTr("Exam mode · average per round")
                 }
                 LookBarChart {
@@ -289,6 +296,7 @@ Kirigami.ScrollablePage {
 
         // My grades of the discipline, oldest first, and a planned exam.
         LookSectionLabel {
+            Layout.topMargin: Kirigami.Units.largeSpacing
             text: qsTr("My grades")
         }
         Repeater {

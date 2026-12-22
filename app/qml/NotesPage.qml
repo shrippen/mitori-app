@@ -116,7 +116,7 @@ Kirigami.ScrollablePage {
                     Layout.fillWidth: true
                     text: (page.entry.nr ? page.entry.nr + " · " : "") + (page.entry.title || "")
                           + (page.entry.extra && !page.entry.nr ? " (" + page.entry.extra + ")" : "")
-                    font.bold: true
+                    strong: true
                     wrapMode: Text.Wrap
                 }
                 LookLabel {

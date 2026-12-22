@@ -41,7 +41,9 @@ QtObject {
     readonly property color focusColor: roles.focusColor
     readonly property int focusWidth: roles.focusWidth
     readonly property int cardPadding: roles.cardPadding
+    readonly property int rowEdge: roles.rowEdge
     readonly property font defaultFont: roles.defaultFont
+    readonly property font strongFont: roles.strongFont
     readonly property font smallFont: roles.smallFont
     readonly property font readingFont: roles.readingFont
     readonly property font sheetTitleFont: roles.sheetTitleFont
