@@ -49,6 +49,7 @@ Kirigami.ScrollablePage {
     Component.onCompleted: {
         Courses.reload(Courses.Reload.Older)
         Bundles.reload(Bundles.Reload.Older)
+        Updates.check()
     }
 
     readonly property bool wide: Tablet.wide(width, height)
@@ -120,6 +121,30 @@ Kirigami.ScrollablePage {
                 importance: LookHint.Importance.Error
                 titleText: qsTr("Ratings are not saved")
                 text: Practice.errorString
+            }
+
+            // A newer Mitori, for the builds no store updates: its release page, or not until the next.
+            LookHint {
+                // A test sets what the network says.
+                property bool available: Updates.available
+
+                objectName: "appUpdate"
+                Layout.fillWidth: true
+                visible: available
+                importance: LookHint.Importance.Info
+                titleText: qsTr("Mitori %1 is out").arg(Updates.latestVersion)
+                text: qsTr("The release page says what is new and has the files.")
+
+                LookButton {
+                    objectName: "appUpdateOpen"
+                    text: qsTr("Release page")
+                    onClicked: Qt.openUrlExternally(Updates.latestUrl)
+                }
+                LookButton {
+                    objectName: "appUpdateLater"
+                    text: qsTr("Not now")
+                    onClicked: Updates.dismiss()
+                }
             }
 
             // A new version of a loaded video bundle (its own hint, apart from the app's updates).

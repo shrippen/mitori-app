@@ -146,6 +146,7 @@ public slots:
         LocalTime::pin();   // as main() does
         qputenv("MITORI_SPEECH_ENGINE", "mock");
         qputenv("MITORI_DEVICE_LEVELS", "memory");
+        qputenv("MITORI_VERSIONS", "file:///nonexistent.json");
         qputenv("MITORI_COURSES_CALENDAR", "file:///nonexistent.ics");
         qputenv("MITORI_BUNDLES_MANIFEST", "file:///nonexistent.json");
         QSettings().clear();

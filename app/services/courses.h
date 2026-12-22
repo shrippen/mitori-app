@@ -12,9 +12,8 @@
 #include "devicecalendar.h"
 #include "icsreader.h"
 #include "searchkey.h"
+#include "storeddownload.h"
 
-class QNetworkAccessManager;
-class QNetworkReply;
 
 // Courses for QML (clickdummy "Lehrgänge"): the coming events of the association's public course
 // calendar (ICS, kept on the device for offline use) and the user's notebooks, one per course,
@@ -52,6 +51,7 @@ class Courses : public QObject
     Q_PROPERTY(bool canShare READ canShare CONSTANT)
 
 public:
+    // As StoredDownload::State, for QML.
     enum class CalendarState { Empty, Loading, Ready, Failed };
     Q_ENUM(CalendarState)
     // How a grade's waiting time stands (waiting()):
@@ -74,8 +74,8 @@ public:
     QVariantList upcoming() const;
     QVariantList notebooks() const;
     QVariantList grades() const;
-    CalendarState calendarState() const { return m_state; }
-    QDateTime calendarLoaded() const { return m_loaded.toLocalTime(); }
+    CalendarState calendarState() const { return CalendarState(m_calendar.state()); }
+    QDateTime calendarLoaded() const { return m_calendar.loaded().toLocalTime(); }
     QString errorString() const { return m_error; }
 
     // Loads the calendar anew; `Older` only when the last load is older than a few hours.
@@ -179,8 +179,7 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
-    void loadCache();
-    void received(QNetworkReply *reply);
+    bool takeCalendar(const QByteArray &data);
     bool saved(bool ok, const QString &what);
     void dropCopy(const QString &uid);
     void dropGoneCopies();
@@ -211,12 +210,8 @@ private:
     Catalog::Language m_language;
 
     std::unique_ptr<CourseBook> m_book;
-    QNetworkAccessManager *m_network = nullptr;
-    QUrl m_source;
-    QString m_cache;
     QList<IcsReader::Event> m_events;
-    CalendarState m_state = CalendarState::Empty;
-    QDateTime m_loaded;
+    StoredDownload m_calendar;
     QString m_error;
     bool m_open = false;
     int m_revision = 0;

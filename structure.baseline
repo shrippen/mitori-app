@@ -12,7 +12,7 @@ app/qml/SearchPage.qml	openRow	nesting=6
 app/services/backup.cpp	Backup::merge	ccn=19
 app/services/bundles.cpp	Bundles::bundles	ccn=20
 app/services/bundles.cpp	Bundles::next	ccn=45 length=149
-app/services/courses.cpp	-	lines=869
+app/services/courses.cpp	-	lines=825
 app/services/programme.cpp	-	lines=865
 app/services/programme.cpp	Programme::entry	nesting=5
 app/services/startboard.cpp	programmeTile	ccn=17
@@ -55,6 +55,6 @@ app/tests/tst_programme.cpp	TstProgramme::searchFindsTechniques	length=84
 app/tests/tst_programme.cpp	TstProgramme::suggestFromText	length=83
 app/tests/tst_sync.cpp	-	lines=1072
 app/tests/tst_sync.cpp	TstSync::replacedData	length=106
-app/tests/tst_ui.cpp	Setup::applicationAvailable	length=110
+app/tests/tst_ui.cpp	Setup::applicationAvailable	length=98
 shinki/qml/Shinki/ShinkiHeatGrid.qml	-	lines=950
 shinki/qml/Shinki/ShinkiHeatGrid.qml	Keys.onPressed	nesting=6
