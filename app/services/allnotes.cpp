@@ -9,11 +9,15 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QEvent>
+#include <QSettings>
+
+#include <algorithm>
 
 namespace {
 
 const QString kTechnique = QStringLiteral("technique");
 const QString kCourse = QStringLiteral("course");
+constexpr auto kFilterKey = "allNotesFilter";
 
 } // namespace
 
@@ -35,6 +39,7 @@ void AllNotes::setPractice(Practice *practice)
 
 AllNotes::AllNotes(QObject *parent)
     : KeyedListModel(parent)
+    , m_filter(QSettings().value(QLatin1String(kFilterKey)).toString())
 {
     // A new catalog (Appearance::setLanguage): a row's texts are read anew.
     if (auto *app = QCoreApplication::instance()) {
@@ -104,12 +109,32 @@ void AllNotes::readGradeNames()
     }
 }
 
+QString AllNotes::lessonsFilter()
+{
+    return QString::fromLatin1(Lessons::kDiscipline);
+}
+
+bool AllNotes::exists(const QString &filter) const
+{
+    if (filter.isEmpty() || filter == coursesFilter()) {
+        return true;
+    }
+    if (filter == lessonsFilter()) {
+        return m_lessonNotes > 0;
+    }
+    const QVariantList disciplines = m_programme->disciplines();
+    return std::any_of(disciplines.cbegin(), disciplines.cend(),
+                       [&filter](const QVariant &d) { return d.toMap().value(QStringLiteral("id")) == filter; });
+}
+
 void AllNotes::setFilter(const QString &filter)
 {
-    if (m_filter == filter) {
+    const QString kept = !ready() || exists(filter) ? filter : QString();
+    if (m_filter == kept) {
         return;
     }
-    m_filter = filter;
+    m_filter = kept;
+    QSettings().setValue(QLatin1String(kFilterKey), m_filter);
     emit filterChanged();
     show();
 }
@@ -117,6 +142,11 @@ void AllNotes::setFilter(const QString &filter)
 void AllNotes::rebuild()
 {
     collect();
+    // With all sources there the remembered filter shows whether it still exists.
+    if (ready() && !m_restored) {
+        m_restored = true;
+        setFilter(m_filter);
+    }
     show();
 }
 

@@ -116,6 +116,28 @@ private slots:
         QCOMPARE(s.notes->count(), 2);
     }
 
+    // The filter is kept for the next time; one that no longer exists shows all.
+    void filterKept()
+    {
+        QSettings().clear();
+        {
+            auto s = made(u"kept"_s);
+            QCOMPARE(s.notes->filter(), QString());
+            s.notes->setFilter(u"daitoryu"_s);
+        }
+        {
+            auto s = made(u"kept"_s);
+            QCOMPARE(s.notes->filter(), u"daitoryu"_s);
+            s.notes->setFilter(u"kendo"_s);
+            QCOMPARE(s.notes->filter(), QString());
+            s.notes->setFilter(AllNotes::lessonsFilter());
+            QCOMPARE(s.notes->filter(), QString());
+        }
+        QSettings().setValue(u"allNotesFilter"_s, u"kendo"_s);
+        auto s = made(u"kept"_s);
+        QCOMPARE(s.notes->filter(), QString());
+    }
+
     // Two attacks of one name are told apart by their addition, as on the other pages.
     void additionsInTitle()
     {

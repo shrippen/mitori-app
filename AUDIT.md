@@ -74,6 +74,7 @@ Aufwand klein. Risiko gering: Der Oberflächentest prüft beide Spieler.
 Beleg: `app/qml/PlayerMini.qml:17-26`, `app/qml/PlayerMini.qml:33`, `app/qml/PlayerMini.qml:95-104`, `app/qml/PlayerView.qml:45`, `app/qml/PlayerView.qml:54`, `app/qml/PlayerView.qml:68-74`, `app/qml/PlayerView.qml:676-683`.
 
 ### 6. Die Seite „Alle Notizen“ speichert ihren Filter selbst, an den Diensten vorbei
+Behoben: #182
 
 Alle anderen gemerkten Einstellungen speichert ein Dienst, also eine Programmschicht unter der Oberfläche. So will es auch die Regel des Repos, dass die Oberfläche nie selbst Dateien schreibt. Die Seite „Alle Notizen“ schreibt ihren Filter dagegen selbst in die Einstellungsdatei. Sie prüft auch selbst, ob der gemerkte Filter noch gilt. Dafür kopiert sie zwei Schlüsselwörter („courses“, „lern“) von Hand aus dem Dienst. Der Filter wird damit an drei Stellen gehalten: in der Seite, in der Einstellungsdatei und im Dienst. Mehrere Kommentare umgehen Zeitprobleme, die nur daraus entstehen. Benennt jemand im Dienst einen Filter um, bricht die Seite, ohne dass es beim Bauen auffällt.
 
