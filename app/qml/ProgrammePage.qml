@@ -565,14 +565,12 @@ Kirigami.Page {
                             width: Math.min(paneFlick.width - 2 * x, Kirigami.Units.gridUnit * 36)
                             inPane: true
                             entry: page.paneEntry || ({})
-                            playable: page.paneEntry ? page.playable(page.paneEntry) : false
+                            host: page
+                            plays: TechniqueBody.Plays.InHost
                             onScrollKey: event => paneBody.scrollIn(paneFlick, event)
                             onPlayRequested: entry => page.play(entry)
                             // Not in the grade's list: the dialog shows it, the pane keeps its own.
                             onLessonRequested: entry => page.showDialog(entry)
-                            onCommentRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: entry })
-                            onNotesRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: entry })
-                            onVideosRequested: page.Kirigami.PageStack.push(Qt.resolvedUrl("VideosPage.qml"))
                         }
                     }
                 }
@@ -584,10 +582,9 @@ Kirigami.Page {
         id: sheet
 
         objectName: "techniqueSheet"
+        host: page
+        plays: TechniqueBody.Plays.InHost
         onPlayRequested: entry => page.play(entry)
-        onCommentRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: entry })
-        onNotesRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: entry })
-        onVideosRequested: page.Kirigami.PageStack.push(Qt.resolvedUrl("VideosPage.qml"))
     }
 
     property bool listChanging: false
@@ -822,9 +819,7 @@ Kirigami.Page {
         }
     }
     function showDialog(entry) {
-        sheet.entry = entry
-        sheet.playable = page.playable(entry)
-        sheet.open()
+        sheet.show(entry)
     }
 
     // Whether a technique is one of this grade's rows. The dialog can lead beyond them: from a

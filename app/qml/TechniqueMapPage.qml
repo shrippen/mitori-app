@@ -5,7 +5,6 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
-import "playlists.js" as Playlists
 import "technique.js" as Technique
 
 // Technique map (clickdummy "Landkarte"): every grade up to the chosen one, one group at a time
@@ -335,15 +334,11 @@ Kirigami.ScrollablePage {
                                 width: paneFlick.width - 2 * x
                                 inPane: true
                                 entry: page.paneEntry || ({})
-                                playable: page.paneEntry ? page.playable(page.paneEntry) : false
+                                host: page
                                 onScrollKey: event => paneBody.scrollIn(paneFlick, event)
-                                onPlayRequested: entry => page.play(entry)
                                 // Not on the map: the sheet shows it, the panel and the ring keep their place.
                                 onProgrammeRequested: entry => page.open(entry)
                                 onLessonRequested: entry => page.open(entry)
-                                onCommentRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: entry })
-                                onNotesRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: entry })
-                                onVideosRequested: page.Kirigami.PageStack.push(Qt.resolvedUrl("VideosPage.qml"))
                             }
                         }
                     }
@@ -383,15 +378,7 @@ Kirigami.ScrollablePage {
     }
 
     function open(entry) {
-        sheet.entry = entry
-        sheet.playable = page.playable(entry)
-        sheet.open()
-    }
-
-    function play(entry) {
-        sheet.close()
-        const window = page.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow
-        window.pageStack.push(Qt.resolvedUrl("PlayerPage.qml"), Playlists.around(Programme, Videos, Library, entry))
+        sheet.show(entry)
     }
 
     // A tap: wide, the panel shows the place and a ring marks it; a phone opens the sheet.
@@ -469,9 +456,6 @@ Kirigami.ScrollablePage {
         id: sheet
 
         objectName: "techniqueSheet"
-        onPlayRequested: entry => page.play(entry)
-        onCommentRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: entry })
-        onNotesRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: entry })
-        onVideosRequested: page.Kirigami.PageStack.push(Qt.resolvedUrl("VideosPage.qml"))
+        host: page
     }
 }

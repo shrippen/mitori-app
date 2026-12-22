@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
 import "technique.js" as Technique
+import "playlists.js" as Playlists
 
 // What the technique sheet says (clickdummy `blatt`): name, attack, kanji, how well it sits
 // (rate 1–4), the last note, the way on to the video, the notes and the comment, and the positions
@@ -15,7 +16,16 @@ ColumnLayout {
     id: body
 
     property var entry: ({})
-    property bool playable: false
+    // The page it stands on or over: its buttons open the next page from there.
+    property Item host: null
+    // Who plays the video: the player's page, or the host itself (playRequested).
+    enum Plays {
+        InPlayer,
+        InHost
+    }
+    property int plays: TechniqueBody.Plays.InPlayer
+    // Its video is on this device; reads Videos.folder to follow a new folder from the settings.
+    property bool playable: Videos.folder !== undefined && !!entry.video && Videos.available(entry.video.video)
     // Beside the list: its own head in every style, without grip and ✕.
     property bool inPane: false
     readonly property bool hasVideo: playable && !!entry.video
@@ -38,19 +48,31 @@ ColumnLayout {
     // The sheet from the bottom: its head (grip, ✕) stands in here instead of Kirigami's.
     readonly property bool shinkiSheet: Look.shinki && !inPane
 
+    // Only with Plays.InHost.
     signal playRequested(var entry)
-    signal commentRequested(var entry)
-    signal notesRequested(var entry)
     // The same technique in the exam programme (its entry): the host shows that one instead.
     signal programmeRequested(var entry)
     // The same technique in a learning video (its entry): the host shows that one instead.
     signal lessonRequested(var entry)
-    // Without the video on the device: to the videos and DVD codes.
-    signal videosRequested()
     // The ✕, or on the way to another page: a dialog closes.
     signal closeRequested()
     // Up/Down, Page Up/Down, Home and End: whoever holds the body scrolls it.
     signal scrollKey(var event)
+
+    function push(name, properties) {
+        body.closeRequested()
+        body.host.Kirigami.PageStack.push(Qt.resolvedUrl(name), properties)
+    }
+
+    function play() {
+        if (body.plays === TechniqueBody.Plays.InHost) {
+            body.playRequested(body.entry)
+            return
+        }
+        body.closeRequested()
+        const window = body.host.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow
+        window.pageStack.push(Qt.resolvedUrl("PlayerPage.qml"), Playlists.around(Programme, Videos, Library, body.entry))
+    }
 
     // A body taller than its place: the key's step in the flickable holding it.
     function scrollIn(f, event) {
@@ -262,10 +284,8 @@ ColumnLayout {
             objectName: "sheetCodeButton"
             visible: !!body.entry.video
             text: qsTr("Enter code")
-            onClicked: {
-                body.closeRequested()
-                body.videosRequested()
-            }
+            // Without the video on the device: to the videos and DVD codes.
+            onClicked: body.push("VideosPage.qml", {})
         }
         LookButton {
             objectName: "sheetDvdButton"
@@ -281,29 +301,24 @@ ColumnLayout {
         spacing: Kirigami.Units.smallSpacing
 
         LookButton {
+            objectName: "sheetPlay"
             visible: body.hasVideo
             role: LookButton.Role.Primary
             icon.name: "media-playback-start"
             text: qsTr("Watch video")
-            onClicked: body.playRequested(body.entry)
+            onClicked: body.play()
         }
         LookButton {
             objectName: "sheetNotesButton"
             icon.name: "view-pim-notes"
             text: body.noteCount > 0 ? qsTr("Notes (%1)").arg(body.noteCount) : qsTr("Notes")
-            onClicked: {
-                body.closeRequested()
-                body.notesRequested(body.entry)
-            }
+            onClicked: body.push("NotesPage.qml", { entry: body.entry })
         }
         LookButton {
             visible: body.hasComment
             icon.name: "documentinfo"
             text: qsTr("Comment")
-            onClicked: {
-                body.closeRequested()
-                body.commentRequested(body.entry)
-            }
+            onClicked: body.push("CommentPage.qml", { entry: body.entry })
         }
     }
 

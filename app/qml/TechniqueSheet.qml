@@ -7,8 +7,11 @@ import Mitori
 Kirigami.Dialog {
     id: sheet
 
-    property var entry: ({})
-    property bool playable: false
+    property alias entry: column.entry
+    // The page it opens over, and who plays (TechniqueBody).
+    property alias host: column.host
+    property alias plays: column.plays
+    property alias playable: column.playable
     readonly property bool hasVideo: column.hasVideo
     readonly property var steps: column.steps
     readonly property int noteCount: column.noteCount
@@ -16,10 +19,6 @@ Kirigami.Dialog {
     readonly property Flickable flickable: ((contentItem as QQC2.ScrollView)?.contentItem as Flickable) ?? null
 
     signal playRequested(var entry)
-    signal commentRequested(var entry)
-    signal notesRequested(var entry)
-    // Without the video on the device: to the videos and DVD codes.
-    signal videosRequested()
 
     title: column.title
     preferredWidth: Kirigami.Units.gridUnit * 24
@@ -47,6 +46,11 @@ Kirigami.Dialog {
     property Item lookScope: LookScope { target: sheet.contentItem }
     // The head lies beside the content: without it, its title and ✕ kept the platform's colours.
     property Item headScope: LookScope { target: sheet.header }
+
+    function show(entry) {
+        sheet.entry = entry
+        sheet.open()
+    }
 
     // Up/Down, Page Up/Down, Home and End scroll a sheet taller than the window (the Kamae
     // exercise on a phone); the mouse wheel does already. From the content and from the header
@@ -85,23 +89,11 @@ Kirigami.Dialog {
     TechniqueBody {
         id: column
 
-        entry: sheet.entry
-        playable: sheet.playable
         onScrollKey: event => sheet.scrollKey(event)
         onCloseRequested: sheet.close()
         onPlayRequested: entry => sheet.playRequested(entry)
-        onCommentRequested: entry => sheet.commentRequested(entry)
-        onNotesRequested: entry => sheet.notesRequested(entry)
-        // The same technique in the programme: this sheet takes its entry, whoever hosts it.
-        onProgrammeRequested: entry => {
-            sheet.entry = entry
-            sheet.playable = !!entry.video && Videos.available(entry.video.video)
-        }
-        // The same technique in a learning video: likewise.
-        onLessonRequested: entry => {
-            sheet.entry = entry
-            sheet.playable = !!entry.video && Videos.available(entry.video.video)
-        }
-        onVideosRequested: sheet.videosRequested()
+        // The same technique in the programme, or in a learning video: this sheet shows it.
+        onProgrammeRequested: entry => sheet.entry = entry
+        onLessonRequested: entry => sheet.entry = entry
     }
 }

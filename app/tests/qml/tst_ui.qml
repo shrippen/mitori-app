@@ -8568,7 +8568,7 @@ TestCase {
         const page = push("SearchPage")
         const sheet = findChild(page, "techniqueSheet")
         sheet.entry = rows[1]
-        sheet.playRequested(rows[1])
+        findChild(sheet.contentItem, "sheetPlay").clicked()
         tryVerify(() => window.pageStack.currentItem.playlist !== undefined)
         const player = window.pageStack.currentItem
         verify(player.playlist.length > 1, player.playlist.length)
