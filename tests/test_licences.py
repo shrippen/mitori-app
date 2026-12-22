@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 def test_readme_names_what_ships():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     licence = readme[readme.index("## Lizenz"):]
-    missing = [n for n in ("QtKeychain", "ZXing-C++", "libzueci", "librscpp", "Monocypher", "phone-camera", "OpenSSL", "libomp") if n not in licence]
+    missing = [n for n in ("QtKeychain", "ZXing-C++", "libzueci", "librscpp", "Monocypher", "phone-camera", "OpenSSL", "libomp", "libspeechd") if n not in licence]
     assert missing == []
 
 

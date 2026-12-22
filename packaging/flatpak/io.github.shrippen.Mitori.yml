@@ -73,6 +73,8 @@ modules:
       - -DCMAKE_PREFIX_PATH=/app
       - -DQT_FEATURE_speechd=ON
       - -DINSTALL_PLUGINSDIR=lib/plugins
+    post-install:
+      - install -Dm644 -t ${FLATPAK_DEST}/share/licenses/${FLATPAK_ID}/qtspeech ../LICENSES/LGPL-3.0-only.txt ../LICENSES/GPL-3.0-only.txt
     cleanup: [/include, /lib/cmake, /lib/pkgconfig, /lib/x86_64-linux-gnu, /lib/aarch64-linux-gnu, /lib/metatypes, /lib/modules, /mkspecs, /lib/sbom, /lib/qml, '/lib/libQt6TextToSpeech*', '*mock.so']
     sources:
       - type: archive

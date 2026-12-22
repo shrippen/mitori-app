@@ -8,7 +8,7 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 
 #### New
 - The start menu says when a newer Mitori is out, with the way to the release page. "Not now" hides the hint until the next version. Mitori asks once a day and sends nothing about you; Settings → Appearance switches it off.
-- Flatpak: the glossary speaks its words, as the other packages do, when the computer has speech-dispatcher with a Japanese voice.
+- Flatpak: the glossary speaks its words, as the other packages do, when speech-dispatcher with a Japanese voice runs on the computer.
 
 #### Improved
 - Sync: an address with http:// shows a warning, as the app password and the notes then go over the network unencrypted. An address without https:// or http:// gets https://.
@@ -35,7 +35,7 @@ Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten f�
 
 #### Neu
 - Das Startmenü meldet, wenn ein neueres Mitori da ist, mit dem Weg zur Release-Seite. „Jetzt nicht“ blendet den Hinweis bis zur nächsten Version aus. Mitori fragt einmal am Tag und sendet nichts über dich; unter Einstellungen → Darstellung lässt es sich abschalten.
-- Flatpak: Das Glossar spricht seine Wörter vor, wie in den anderen Paketen, wenn der Rechner speech-dispatcher mit einer japanischen Stimme hat.
+- Flatpak: Das Glossar spricht seine Wörter vor, wie in den anderen Paketen, wenn auf dem Rechner speech-dispatcher mit einer japanischen Stimme läuft.
 
 #### Verbessert
 - Abgleich: Eine Adresse mit http:// zeigt eine Warnung, denn App-Passwort und Notizen gehen dann unverschlüsselt durchs Netz. Eine Adresse ohne https:// oder http:// bekommt https://.
