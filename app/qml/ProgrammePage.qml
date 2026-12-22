@@ -7,6 +7,7 @@ import QtQml.Models
 import org.kde.kirigami as Kirigami
 import Mitori
 import "playlists.js" as Playlists
+import "technique.js" as Technique
 
 // Programme (clickdummy "Programm"): discipline, grade, and the grade's own material. A row opens
 // the technique sheet first; ▶ goes straight to the player. On a tablet in landscape
@@ -467,7 +468,7 @@ Kirigami.Page {
 
                             width: ListView.view.width
                             leadingText: entry.nr ? String(entry.nr) : ""
-                            text: entry.title + (entry.kind === "entry" && entry.extra && !entry.nr ? " (" + entry.extra + ")" : "")
+                            text: entry.kind === "entry" ? Technique.name(entry) : entry.title
                             subtitle: [entry.jp, entry.nr ? entry.extra : entry.text].filter(x => x).join(" · ")
                             selected: entry.id === (page.paneEntry ? page.paneEntry.id : page.split ? page.lastId : page.returnedId)
                             onClicked: page.open(entry)

@@ -5,6 +5,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
+import "technique.js" as Technique
 
 // The end of an exam round (clickdummy "Wie lief es?"): every point rated 1–4. "Apply" (once all
 // are rated) sets the techniques' ratings, keeps the round for the statistics and shows them.
@@ -50,7 +51,7 @@ Kirigami.ScrollablePage {
 
     // What a row says under the name: attack (or group), and whether it was a sample.
     function subtitle(point) {
-        const what = point.attack ? [point.attack, point.attackExtra].filter(x => x).join(" · ") : point.group
+        const what = point.attack ? Technique.attack(point) : point.group
         return [what, point.sample ? qsTr("Sample %1").arg(point.gradeName) : ""].filter(x => x).join(" · ")
     }
 
@@ -114,7 +115,7 @@ Kirigami.ScrollablePage {
 
                 LookLabel {
                     Layout.fillWidth: true
-                    text: (pointRow.modelData.nr ? pointRow.modelData.nr + " · " : "") + pointRow.modelData.title
+                    text: Technique.numbered(pointRow.modelData)
                     strong: true
                     wrapMode: Text.Wrap
                 }

@@ -114,6 +114,7 @@ qt_add_qml_module(mitori_app
         qml/CourseNewPage.qml
         qml/coursedays.js
         qml/playlists.js
+        qml/technique.js
         qml/comment.js
         qml/VideosPage.qml
         qml/LessonsPage.qml

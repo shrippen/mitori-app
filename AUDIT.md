@@ -52,6 +52,7 @@ Dazu gehören dieselben Zustände (leer, lädt, bereit, fehlgeschlagen) und Wart
 **Beleg:** `app/services/courses.cpp:120`, `app/services/courses.cpp:131`, `app/services/courses.cpp:160`, `app/services/bundles.cpp:252`, `app/services/bundles.cpp:275`, `app/services/bundles.cpp:292`, `app/services/courses.h:55`, `app/services/bundles.h:57`, `app/services/courses.cpp:38`, `app/services/bundles.cpp:31`.
 
 ### 4. Der Name einer Technik wird in acht Seiten von Hand zusammengesetzt, und die Regeln dafür weichen schon voneinander ab
+Behoben: #180
 
 Eine Technik hat einen Titel und oft einen Zusatz, etwa „(Omote)“. Dazu kommen eine Nummer und ein Angriff mit eigenem Zusatz. Wie daraus eine Zeile wird, entscheidet jede Seite selbst. Die meisten lassen den Zusatz weg, wenn die Technik eine Nummer trägt. Die Liste zum Verknüpfen von Techniken mit einem Lehrgang zeigt ihn trotzdem, obwohl ihr Kommentar sagt, sie zeige die Technik „wie die Suche“. Den Angriff setzen drei Seiten als „Angriff (Zusatz)“ und drei andere als „Angriff · Zusatz“. Ändert sich die Schreibweise eines Technik-Namens, muss jemand alle Stellen finden; jede übersehene zeigt dieselbe Technik anders.
 

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
+import "technique.js" as Technique
 
 // Links a notebook entry to techniques (⌗): those linked, those its text names, and a search. A
 // tap links or unlinks; nothing links by itself. The technique's notes then show the entry.
@@ -69,8 +70,8 @@ Kirigami.ScrollablePage {
         Layout.fillWidth: true
         selected: isLinked
         leadingText: modelData.nr ? String(modelData.nr) : ""
-        text: modelData.title + (modelData.extra ? " (" + modelData.extra + ")" : "")
-        subtitle: [(modelData.attack || "") + (modelData.attackExtra ? " (" + modelData.attackExtra + ")" : ""),
+        text: Technique.name(modelData)
+        subtitle: [Technique.attack(modelData), Technique.addition(modelData),
                    modelData.disciplineName + " " + modelData.gradeName].filter(x => x).join(" · ")
         Accessible.description: subtitle + ". " + (isLinked ? qsTr("Linked; removes the link") : qsTr("Links the technique"))
         onClicked: isLinked ? Courses.unlinkTechnique(page.entryUid, modelData.id)

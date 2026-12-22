@@ -22,6 +22,7 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 - Shinki: Enter opens the tile in focus, as Space does.
 - Android: starting took several seconds (6.5 s on a Pixel 4), because Mitori looked for the Japanese voice through every language of the phone.
 - Kante and Leinen: labels in capitals kept the small ß between them (“SCHLIEßEN”); now “SCHLIESSEN”.
+- A technique is written the same on every page: with a number its variant stands in the line below, and the attack reads "Attack (variant)".
 
 ### Deutsch
 
@@ -43,6 +44,7 @@ Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten f�
 - Shinki: Enter öffnet die Kachel im Fokus, wie die Leertaste.
 - Android: Der Start dauerte mehrere Sekunden (6,5 s auf einem Pixel 4), weil Mitori die japanische Stimme in allen Sprachen des Telefons suchte.
 - Kante und Leinen: Beschriftungen in Großbuchstaben behielten ein kleines ß („SCHLIEßEN“); jetzt „SCHLIESSEN“.
+- Eine Technik steht auf jeder Seite gleich da: Mit Nummer steht ihr Zusatz in der Zeile darunter, und der Angriff heißt überall „Angriff (Zusatz)“.
 
 ## [0.4.1] — 2026-11-14
 

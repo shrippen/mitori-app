@@ -5,6 +5,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
+import "technique.js" as Technique
 
 // What the technique sheet says (clickdummy `blatt`): name, attack, kanji, how well it sits
 // (rate 1–4), the last note, the way on to the video, the notes and the comment, and the positions
@@ -128,11 +129,11 @@ ColumnLayout {
         }
     }
 
-    // Where it stands: attack, its addition, grade ("Shomen-uchi · Irimi · 5. Kyu").
+    // Where it stands: attack, grade ("Shomen-uchi (Irimi) · 5. Kyu").
     LookLabel {
         objectName: "sheetEyebrow"
         Layout.fillWidth: true
-        text: [body.entry.attack, body.entry.attackExtra, body.entry.gradeName].filter(x => !!x).join(" · ")
+        text: [Technique.attack(body.entry), body.entry.gradeName].filter(x => !!x).join(" · ")
         visible: text !== ""
         color: Look.disabledTextColor
         wrapMode: Text.Wrap
