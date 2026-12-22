@@ -703,11 +703,8 @@ QString Programme::techniqueLabel(const QString &id) const
     if (title.isEmpty()) {
         return {};
     }
-    const int nr = e.value(QStringLiteral("nr")).toInt();
-    const QString attack = e.value(QStringLiteral("attack")).toString();
-    QStringList parts{nr > 0 ? QString::number(nr) : QString(), withExtra(title, e.value(QStringLiteral("extra")).toString()),
-                      withExtra(attack, e.value(QStringLiteral("attackExtra")).toString()),
-                      (e.value(QStringLiteral("disciplineName")).toString() + u' ' + e.value(QStringLiteral("gradeName")).toString()).trimmed()};
+    QStringList parts = techniqueParts(e);
+    parts << (e.value(QStringLiteral("disciplineName")).toString() + u' ' + e.value(QStringLiteral("gradeName")).toString()).trimmed();
     parts.removeAll(QString());
     return parts.join(QStringLiteral(" · "));
 }
