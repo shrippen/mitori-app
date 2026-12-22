@@ -4,6 +4,7 @@
 #include "lessons.h"
 #include "practice.h"
 #include "programme.h"
+#include "techniquename.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -164,9 +165,12 @@ QString AllNotes::techniqueTitle(const QVariantMap &e) const
     if (gradeName.isEmpty() && !e.value(QStringLiteral("package")).toString().isEmpty()) {
         gradeName = e.value(QStringLiteral("disciplineName")).toString();
     }
-    QStringList parts{gradeName,
-                      (nr.isEmpty() ? QString() : nr + QStringLiteral(" · ")) + title,
-                      e.value(QStringLiteral("attack")).toString()};
+    // One with a number has its addition apart, as in the lists.
+    const QString extra = e.value(QStringLiteral("extra")).toString();
+    QStringList parts{gradeName, nr,
+                      nr.isEmpty() ? withExtra(title, extra) : title,
+                      nr.isEmpty() ? QString() : extra,
+                      withExtra(e.value(QStringLiteral("attack")).toString(), e.value(QStringLiteral("attackExtra")).toString())};
     parts.removeAll(QString());
     return parts.join(QStringLiteral(" · "));
 }
