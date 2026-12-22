@@ -102,6 +102,19 @@ TestCase {
     }
 
     // F6 goes from the list to what stands beside it and back.
+    // One of a set stays chosen when tapped again; the page holds the choice, not the chip.
+    function test_chosen_stays_data() {
+        return [{ tag: "all notes", page: "AllNotesPage" }, { tag: "technique map", page: "TechniqueMapPage" }]
+    }
+    function test_chosen_stays(data) {
+        const page = push(data.page)
+        tryVerify(() => chips(page).some(c => c.checked))
+        const chosen = chips(page).filter(c => c.checked)
+        compare(chosen.length, 1)
+        mouseClick(chosen[0])
+        verify(chosen[0].checked, "tapped again: still chosen")
+    }
+
     function test_f6_between_panes() {
         const page = programme()
         const row = firstRow(page)

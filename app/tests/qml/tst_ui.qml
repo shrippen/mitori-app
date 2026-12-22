@@ -4662,15 +4662,14 @@ TestCase {
         compare(page.shown[list.indexAt(10, list.contentY + list.spacing + 10)].uid, next, "the next note moves up")
         // Tab: through the filter to the list, on a note in view (not the first one far above).
         mouseClick(findChild(page, "filter_all"))
-        const chips = Programme.disciplines.length + 2          // All, the disciplines, Courses
-        for (let i = 0; i <= chips + 2 && !list.activeFocus; i++)       // Back first if the page has the focus
+        for (let i = 0; i <= 3 && !list.activeFocus; i++)       // Back first if the page has the focus
             keyClick(Qt.Key_Tab)
         verify(list.activeFocus, "Tab reaches the list after the filter")
         keyClick(Qt.Key_Backtab)
         compare(window.activeFocusItem, findChild(page, "filter_all"), "Shift+Tab goes back to the chosen filter")
         keyClick(Qt.Key_Tab)
         verify(list.activeFocus)
-        // A whole round of Tab: the toolbar (Back), every chip and the list, each once.
+        // A whole round of Tab: the toolbar (Back), the filter (one stop) and the list, each once.
         const round = []
         for (let i = 0; i < 30; i++) {
             keyClick(Qt.Key_Tab)
@@ -4680,7 +4679,7 @@ TestCase {
         }
         verify(list.activeFocus, "back at the list: " + round.join(" > "))
         verify(round.some(t => t.indexOf("NavButton") >= 0 || t.indexOf("headBack") >= 0), "Tab reaches Back: " + round.join(" > "))
-        compare(round.filter(t => t.indexOf("filter_") >= 0).length, chips, round.join(" > "))
+        compare(round.filter(t => t.indexOf("filter_") >= 0).length, 1, round.join(" > "))
         const cur = list.itemAtIndex(list.currentIndex)
         verify(cur && cur.y + cur.height > list.contentY && cur.y < list.contentY + list.height,
                "the current note is in view (" + list.currentIndex + ")")

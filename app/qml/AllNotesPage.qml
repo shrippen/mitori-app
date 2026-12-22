@@ -77,6 +77,7 @@ Kirigami.Page {
                     objectName: "filter_" + (modelData.id || "all")
                     text: modelData.name
                     checkable: true
+                    choice: true        // the page holds it: a tap only reports it
                     checked: page.filter === modelData.id
                     onClicked: page.filter = modelData.id
                 }

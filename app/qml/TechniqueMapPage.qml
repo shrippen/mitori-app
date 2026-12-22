@@ -106,6 +106,7 @@ Kirigami.ScrollablePage {
                         objectName: "groupChip"
                         text: modelData.title
                         checkable: true
+                        choice: true        // the page holds it: a tap only reports it
                         checked: !!page.shown && modelData.title === page.shown.title
                         onClicked: page.group = modelData.title
                         // Tab to a chip out of view: it comes into view.
