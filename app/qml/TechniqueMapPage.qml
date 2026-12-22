@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
 import "playlists.js" as Playlists
+import "technique.js" as Technique
 
 // Technique map (clickdummy "Landkarte"): every grade up to the chosen one, one group at a time
 // (app-entscheidungen.md: groups apart), techniques against attacks, each place coloured by how
@@ -354,7 +355,7 @@ Kirigami.ScrollablePage {
     }
 
     function attackName(column) {
-        return column.extra ? column.title + " · " + column.extra : column.title
+        return Technique.attack({ attack: column.title, attackExtra: column.extra })
     }
     // A cell of a grid: the best level of its entries, its tip "row · column · grades: level" (every
     // grade of its entries: "5. Kyu, 4. Kyu"). The level as its number unless `label` is given (a

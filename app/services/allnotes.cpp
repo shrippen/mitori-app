@@ -158,19 +158,13 @@ QString AllNotes::techniqueTitle(const QVariantMap &e) const
     if (title.isEmpty()) {
         return tr("Technique no longer in the programme");
     }
-    const QString nr = e.value(QStringLiteral("nr")).toString();
     // A Lernpaket's technique has no grade: its package stands there.
     QString gradeName = m_gradeNames.value(e.value(QStringLiteral("discipline")).toString() + QLatin1Char('/')
                                            + e.value(QStringLiteral("grade")).toString());
     if (gradeName.isEmpty() && !e.value(QStringLiteral("package")).toString().isEmpty()) {
         gradeName = e.value(QStringLiteral("disciplineName")).toString();
     }
-    // One with a number has its addition apart, as in the lists.
-    const QString extra = e.value(QStringLiteral("extra")).toString();
-    QStringList parts{gradeName, nr,
-                      nr.isEmpty() ? withExtra(title, extra) : title,
-                      nr.isEmpty() ? QString() : extra,
-                      withExtra(e.value(QStringLiteral("attack")).toString(), e.value(QStringLiteral("attackExtra")).toString())};
+    QStringList parts = QStringList{gradeName} + techniqueParts(e);
     parts.removeAll(QString());
     return parts.join(QStringLiteral(" · "));
 }
