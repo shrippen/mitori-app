@@ -143,6 +143,107 @@ private slots:
         QCOMPARE(texts(a.practice), QStringList{u"Telefon-Text"_s});
     }
 
+    // Deleting a damaged archive loses no text either: its device finds its data gone from the
+    // folder, so what it had sent may never have been seen, and an open conflict stays open.
+    void deletedKeepsTexts_data()
+    {
+        QTest::addColumn<bool>("open");
+        QTest::newRow("conflict not seen yet") << false;
+        QTest::newRow("conflict open") << true;
+    }
+    void deletedKeepsTexts()
+    {
+        QFETCH(bool, open);
+        FakeDav dav;
+        const QString tag = QString::number(open);
+        const Device a = device(u"weg-a"_s + tag);
+        const Device b = device(u"weg-b"_s + tag);
+        Sync phone(a.practice, a.courses, a.media, a.folder, a.store);
+        Sync tablet(b.practice, b.courses, b.media, b.folder, b.store);
+        join(phone, dav, u"Telefon"_s);
+        join(tablet, dav, u"Tablet"_s);
+        addNote(a, u"Anfang"_s);
+        QVERIFY(synced(phone));
+        const QString phoneFile = dav.files.firstKey();
+        QVERIFY(synced(tablet));
+        QVERIFY(synced(phone));
+        QString uid;
+        {
+            PracticeLog log;
+            QVERIFY(log.open(a.practice));
+            uid = log.allNotes().constFirst().uid;
+        }
+
+        change(b.practice, uid, u"Tablet-Text"_s);
+        QVERIFY(synced(tablet));
+        change(a.practice, uid, u"Telefon-Text"_s);
+        if (open) {
+            QVERIFY(synced(phone));
+            QCOMPARE(phone.conflicts().size(), 1);
+        }
+        QString tabletFile;
+        for (auto it = dav.files.begin(); it != dav.files.end(); ++it) {
+            if (it.key() != phoneFile) {
+                it.value() = it.value().left(100);
+                tabletFile = it.key();
+            }
+        }
+        QVERIFY(!synced(phone));
+        phone.forgetDevice(tabletFile.section(u'/', -1).chopped(4));
+        QVERIFY(QTest::qWaitFor([&] { return !phone.busy(); }, 20000));
+        QVERIFY(!dav.files.contains(tabletFile));
+        QVERIFY(synced(phone));
+        QCOMPARE(phone.conflicts().size(), open ? 1 : 0);
+
+        QVERIFY(synced(tablet));
+        QCOMPARE(texts(b.practice), QStringList{u"Tablet-Text"_s});
+        QCOMPARE(tablet.conflicts().size(), 1);
+        QCOMPARE(tablet.conflicts().constFirst().toMap().value(u"theirs"_s).toString(), u"Telefon-Text"_s);
+    }
+
+    // Repaired in the meantime, an archive is not deleted.
+    void repairedStays()
+    {
+        FakeDav dav;
+        const Device a = device(u"repariert-a"_s);
+        const Device b = device(u"repariert-b"_s);
+        Sync phone(a.practice, a.courses, a.media, a.folder, a.store);
+        Sync tablet(b.practice, b.courses, b.media, b.folder, b.store);
+        join(phone, dav, u"Telefon"_s);
+        join(tablet, dav, u"Tablet"_s);
+        QVERIFY(synced(tablet));
+        const QString file = dav.files.firstKey();
+        phone.forgetDevice(file.section(u'/', -1).chopped(4));
+        QVERIFY(QTest::qWaitFor([&] { return !phone.busy(); }, 20000));
+        QVERIFY(dav.files.contains(file));
+        QCOMPARE(phone.devices().size(), 1);
+    }
+
+    // This device's own data broken: that is the failure, not the other's archive.
+    void ownDataBroken()
+    {
+        FakeDav dav;
+        const Device a = device(u"kaputt-a"_s);
+        const Device b = device(u"kaputt-b"_s);
+        Sync phone(a.practice, a.courses, a.media, a.folder, a.store);
+        Sync tablet(b.practice, b.courses, b.media, b.folder, b.store);
+        join(phone, dav, u"Telefon"_s);
+        join(tablet, dav, u"Tablet"_s);
+        QVERIFY(synced(tablet));
+        QVERIFY(synced(phone));
+
+        for (const QString &suffix : {QString(), u"-wal"_s, u"-shm"_s}) {
+            QFile::remove(a.courses + suffix);
+        }
+        QFile broken(a.courses);
+        QVERIFY(broken.open(QIODevice::WriteOnly));
+        broken.write(QByteArray(8192, 'x'));
+        broken.close();
+        QVERIFY(!synced(phone));
+        QVERIFY2(phone.errorString().startsWith(u"The sync failed"_s), qPrintable(phone.errorString()));
+        QCOMPARE(phone.devices().constFirst().toMap().value(u"archive"_s).value<Sync::Archive>(), Sync::Archive::Fine);
+    }
+
     // An archive of a newer Mitori says so: updating helps, deleting would not.
     void newerArchive()
     {
@@ -191,6 +292,21 @@ private slots:
         QVERIFY(dav.files.contains(folder + u"young.jpg"_s));
         QVERIFY(dav.files.contains(folder + u"old.txt"_s));
         QVERIFY(dav.files.contains(folder + u"named.jpg"_s));
+    }
+
+    // The age counts by the server's clock: a device whose clock runs ahead deletes nothing young.
+    void ageByServerClock()
+    {
+        FakeDav dav;
+        dav.clock = QDateTime::currentDateTimeUtc().addDays(-SyncJob::kMediaGraceDays - 10);
+        const Device a = device(u"uhr-a"_s);
+        Sync phone(a.practice, a.courses, a.media, a.folder, a.store);
+        join(phone, dav, u"Telefon"_s);
+        const QString file = u"/dav/Mitori/medien/new.jpg"_s;
+        dav.files.insert(file, "x");
+        dav.modified.insert(file, dav.clock.addDays(-1));
+        QVERIFY(synced(phone));
+        QVERIFY(dav.files.contains(file));
     }
 
     void openConnection_data()

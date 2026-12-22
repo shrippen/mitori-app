@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QFile>
 #include <QSet>
+#include <QTimeZone>
 #include <QVersionNumber>
 
 #include <algorithm>
@@ -72,7 +73,8 @@ private:
     QDir work;
     UserData own;
 
-    QList<WebDav::Item> archives;
+    QList<WebDav::Item> archives;                   // the other devices'
+    bool ownThere = false;                          // this device's archive lies in the folder
     QHash<QString, WebDav::Item> remoteMedia;       // by name
     QHash<QString, TableMerge::Conflict> open;      // one per row, the other side's newest version
     QSet<QString> named;                            // the media this device's rows name
@@ -99,7 +101,7 @@ private:
                            [](const SyncAccount::Device &d) { return d.archive != SyncAccount::Archive::Fine; });
     }
 
-    // 1  The folders and what is in them, without the devices to forget.
+    // 1  The folders and what is in them.
     bool listFolders()
     {
         QList<WebDav::Item> files;
@@ -112,18 +114,25 @@ private:
         }
 
         archives.removeIf([this](const WebDav::Item &a) {
-            return a.folder || !a.name.endsWith(kSuffix) || a.name == in.id + kSuffix;
+            const bool own = a.name == in.id + kSuffix;
+            ownThere = ownThere || own;
+            return a.folder || !a.name.endsWith(kSuffix) || own;
         });
-        for (const WebDav::Item &a : QList<WebDav::Item>(archives)) {
-            if (!in.forget.contains(a.name.chopped(kSuffix.size()))) {
-                continue;
-            }
-            if (!dav.remove(kDevices + QLatin1Char('/') + a.name)) {
-                return fail(dav.errorString());
-            }
-            archives.removeIf([&a](const WebDav::Item &other) { return other.name == a.name; });
-        }
         return true;
+    }
+
+    // The versions this device has agreed on. Its archive gone (another device deleted it as
+    // damaged): nobody may have seen what it sent, so every row counts as changed since.
+    QHash<QString, QDateTime> agreed() const
+    {
+        QHash<QString, QDateTime> base = in.base;
+        if (ownThere) {
+            return base;
+        }
+        for (QDateTime &version : base) {
+            version = QDateTime::fromMSecsSinceEpoch(0, QTimeZone::UTC);
+        }
+        return base;
     }
 
     // 2  Every other device's data merged in; an archive that cannot be read is only noted.
@@ -133,22 +142,60 @@ private:
         for (const TableMerge::Conflict &c : in.held) {
             held << c.uid;
         }
+        const TableMerge::Watch watch{agreed(), held};
         out.base = in.base;
         for (const WebDav::Item &a : std::as_const(archives)) {
-            if (!mergeOne(a, {in.base, held})) {
+            if (!mergeOne(a, watch)) {
                 return false;
             }
         }
         clean();
 
-        // An open conflict comes from the other side's archive: unread, it stays as it was.
+        // An open conflict comes from the other side's archive: unread or deleted, it stays as it was.
         for (const TableMerge::Conflict &c : in.held) {
-            if (unread() && !open.contains(c.uid)) {
+            if (!wasRead(c.theirDevice) && !open.contains(c.uid)) {
                 open.insert(c.uid, c);
             }
         }
         out.conflicts = open.values();
         seeConflicts();
+        return true;
+    }
+
+    // The device of that name came in for certain: read, and no unreadable one could be it (a
+    // damaged archive often has no name).
+    bool wasRead(const QString &name) const
+    {
+        bool read = false;
+        for (const SyncAccount::Device &d : out.devices) {
+            const bool fine = d.archive == SyncAccount::Archive::Fine;
+            if (!fine && (d.name.isEmpty() || d.name == name)) {
+                return false;
+            }
+            read = read || (fine && d.name == name);
+        }
+        return read;
+    }
+
+    // Why an archive did not come in. A fault of this device ends the sync: the archive is fine.
+    bool noteUnread(SyncAccount::Device device, const BackupArchive &archive)
+    {
+        UserData::Merged all;
+        const bool whole = archive.fault() == BackupArchive::Fault::None
+                           && UserData(copies()).merge(copies(), TableMerge::Mode::Preview, &all);
+        if (archive.fault() == BackupArchive::Fault::Device) {
+            return fail(archive.errorString());
+        }
+        if (whole) {
+            return fail(own.errorString());
+        }
+
+        qWarning("Sync: %s: %s", qPrintable(device.id), qPrintable(archive.errorString() + own.errorString()));
+        device.archive = fromNewer(archive.manifest()) ? SyncAccount::Archive::Newer : SyncAccount::Archive::Damaged;
+        if (device.archive == SyncAccount::Archive::Damaged && in.forget.contains(device.id)) {
+            return dav.remove(archivePath(device.id)) || fail(dav.errorString());
+        }
+        out.devices << device;
         return true;
     }
 
@@ -171,10 +218,7 @@ private:
         device.synced = m.created.isValid() ? m.created : a.modified;
         UserData::Merged merged;
         if (!read || !own.merge(copies(), TableMerge::Mode::Apply, &merged, watch)) {
-            qWarning("Sync: %s: %s", qPrintable(a.name), qPrintable(read ? own.errorString() : archive.errorString()));
-            device.archive = fromNewer(m) ? SyncAccount::Archive::Newer : SyncAccount::Archive::Damaged;
-            out.devices << device;
-            return true;
+            return noteUnread(device, archive);
         }
         out.devices << device;
 
@@ -294,7 +338,11 @@ private:
         }
         const QStringList names = all.media();
         const QSet<QString> kept(names.cbegin(), names.cend());
-        const QDateTime old = out.started.addDays(-SyncJob::kMediaGraceDays);
+        // By the server's clock, as the files' times: this device's may run ahead.
+        const QDateTime old = dav.serverTime().addDays(-SyncJob::kMediaGraceDays);
+        if (!old.isValid()) {
+            return;
+        }
         for (const WebDav::Item &f : std::as_const(remoteMedia)) {
             const bool ours = !f.folder && MediaStore::kindOf(f.name) != MediaStore::Kind::None;
             if (!ours || kept.contains(f.name) || media.has(f.name) || !f.modified.isValid() || f.modified > old) {

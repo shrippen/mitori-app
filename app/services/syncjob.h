@@ -38,7 +38,7 @@ struct Input {
     QString courses;
     QString media;
     QString work;               // a folder for the downloads
-    QStringList forget;         // devices whose archives go from the folder first
+    QStringList forget;         // devices whose archives go from the folder when still damaged
 };
 
 struct Output {

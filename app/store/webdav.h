@@ -40,6 +40,8 @@ public:
     WebDav &operator=(const WebDav &) = delete;
 
     QString errorString() const { return m_error; }
+    // The server's time at its last answer; invalid when it does not say.
+    QDateTime serverTime() const { return m_serverTime; }
 
     // Makes a folder unless it is there.
     bool ensureFolder(const QString &path);
@@ -63,4 +65,5 @@ private:
     QNetworkAccessManager *m_net;
     QString m_error;
     QString m_replyError;
+    QDateTime m_serverTime;
 };

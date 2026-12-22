@@ -31,6 +31,7 @@ class FakeDav : public QTcpServer
 public:
     QSet<QString> folders{u"/dav"_s};
     QMap<QString, QByteArray> files;
+    QDateTime clock;                            // the server's; not set: this computer's
     QHash<QString, QDateTime> modified;         // of a file older than now
     QByteArray auth = "Basic " + QByteArray("ich:geheim").toBase64();
     int requests = 0;
@@ -62,7 +63,9 @@ private:
 
     void answer(QTcpSocket *s, int status, const QByteArray &body = {}, const QByteArray &type = "text/plain")
     {
-        QByteArray head = "HTTP/1.1 " + QByteArray::number(status) + " X\r\nContent-Length: "
+        QByteArray head = "HTTP/1.1 " + QByteArray::number(status) + " X\r\nDate: "
+                          + (clock.isValid() ? clock : QDateTime::currentDateTimeUtc()).toString(Qt::RFC2822Date).toLatin1()
+                          + "\r\nContent-Length: "
                           + QByteArray::number(body.size()) + "\r\nContent-Type: " + type + "\r\nConnection: close\r\n\r\n";
         s->write(head + body);
         s->disconnectFromHost();

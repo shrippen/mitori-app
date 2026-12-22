@@ -84,6 +84,7 @@ int WebDav::send(const QByteArray &verb, const QString &path, const QByteArray &
 
     const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     m_replyError = reply->errorString();
+    m_serverTime = QDateTime::fromString(QString::fromLatin1(reply->rawHeader("Date")), Qt::RFC2822Date);
     if (answer) {
         *answer = reply->readAll();
     }
