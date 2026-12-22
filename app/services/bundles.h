@@ -15,6 +15,7 @@
 #include "bundlecrypto.h"
 #include "bundleshelf.h"
 #include "catalog.h"
+#include "storeddownload.h"
 
 class QNetworkAccessManager;
 class QNetworkReply;
@@ -54,6 +55,7 @@ class Bundles : public QObject
     Q_PROPERTY(QString errorString READ errorString NOTIFY changed)
 
 public:
+    // As StoredDownload::State, for QML.
     enum class ManifestState { Empty, Loading, Ready, Failed };
     Q_ENUM(ManifestState)
     // Unsupported: a Lernpaket in a content format this version does not know (update Mitori).
@@ -79,7 +81,7 @@ public:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
     QVariantList bundles() const;
-    ManifestState manifestState() const { return m_manifestState; }
+    ManifestState manifestState() const { return ManifestState(m_download.state()); }
     bool unlocking() const { return m_unlocking; }
     bool wifiOnly() const;
     void setWifiOnly(bool on);
@@ -140,7 +142,7 @@ private:
     void watchNetwork();
     void cleanOld(const QString &id);
     void loadCache();
-    void received(QNetworkReply *reply);
+    bool takeManifest(const QByteArray &data);
     // The manifest's entry of a bundle or Lernpaket (`kind` tells which list); empty for an unknown id.
     QJsonObject manifestBundle(const QString &id, Kind *kind = nullptr) const;
     void next(Job &job);
@@ -151,10 +153,8 @@ private:
     std::unique_ptr<BundleShelf> m_ownShelf;     // tests: a folder of their own
     BundleShelf *m_shelf = nullptr;             // else the shared one (Videos reads it too)
     QNetworkAccessManager *m_network = nullptr;
-    QUrl m_source;
+    StoredDownload m_download;
     QJsonObject m_manifest;
-    QDateTime m_loaded;
-    ManifestState m_manifestState = ManifestState::Empty;
     Catalog::Language m_language;               // the titles' language, as last shown
     QHash<QString, std::shared_ptr<Job>> m_jobs;
     QHash<QString, State> m_failed;     // Failed or Waiting, until the next load

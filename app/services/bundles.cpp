@@ -13,7 +13,6 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QRegularExpression>
-#include <QSaveFile>
 #include <QSettings>
 #include <QStorageInfo>
 #include <QtConcurrent/QtConcurrentRun>
@@ -74,13 +73,23 @@ bool plainLanguage(const QString &language)
     return plain.match(language).hasMatch();
 }
 
+// MITORI_BUNDLES_MANIFEST: another manifest (tests: a local file).
+QUrl manifestSource()
+{
+    return qEnvironmentVariableIsSet("MITORI_BUNDLES_MANIFEST") ? QUrl(qEnvironmentVariable("MITORI_BUNDLES_MANIFEST")) : kManifest;
+}
+
+QString manifestFile(const BundleShelf &shelf)
+{
+    return QDir(shelf.root()).filePath(kManifestFile);
+}
+
 } // namespace
 
-// MITORI_BUNDLES_MANIFEST: another manifest (tests: a local file).
 Bundles::Bundles(QObject *parent)
     : QObject(parent)
     , m_shelf(&BundleShelf::shared())
-    , m_source(qEnvironmentVariableIsSet("MITORI_BUNDLES_MANIFEST") ? QUrl(qEnvironmentVariable("MITORI_BUNDLES_MANIFEST")) : kManifest)
+    , m_download(manifestSource(), manifestFile(*m_shelf), kFreshSeconds, [this](const QByteArray &data) { return takeManifest(data); })
     , m_language(Catalog::language())
 {
     watchLanguage();
@@ -96,7 +105,7 @@ Bundles::Bundles(const QUrl &manifest, const QString &root, QObject *parent)
     : QObject(parent)
     , m_ownShelf(std::make_unique<BundleShelf>(root))
     , m_shelf(m_ownShelf.get())
-    , m_source(manifest)
+    , m_download(manifest, manifestFile(*m_shelf), kFreshSeconds, [this](const QByteArray &data) { return takeManifest(data); })
     , m_language(Catalog::language())
 {
     watchLanguage();
@@ -107,7 +116,7 @@ Bundles::Bundles(const QUrl &manifest, const QString &root, QObject *parent)
 Bundles::Bundles(const QUrl &manifest, BundleShelf &shelf, QObject *parent)
     : QObject(parent)
     , m_shelf(&shelf)
-    , m_source(manifest)
+    , m_download(manifest, manifestFile(*m_shelf), kFreshSeconds, [this](const QByteArray &data) { return takeManifest(data); })
     , m_language(Catalog::language())
 {
     watchLanguage();
@@ -259,57 +268,24 @@ void Bundles::loadCache()
         // A download the app did not finish: nothing loads yet, so its part goes (Storage waits for none).
         QDir(m_shelf->folder(it.key()) + QStringLiteral(".part")).removeRecursively();
     }
-    QFile file(QDir(m_shelf->root()).filePath(kManifestFile));
-    if (!file.open(QIODevice::ReadOnly)) {
-        return;
-    }
-    const QJsonObject m = QJsonDocument::fromJson(file.readAll()).object();
-    if (m.value(QStringLiteral("format")).toInt() != kFormat) {
-        return;
-    }
-    m_manifest = m;
-    m_loaded = QFileInfo(file).lastModified(QTimeZone::UTC);
-    m_manifestState = ManifestState::Ready;
+    connect(&m_download, &StoredDownload::changed, this, &Bundles::changed);
+    m_download.readFile();
 }
 
 void Bundles::reload(Reload when)
 {
-    if (m_manifestState == ManifestState::Loading) {
-        return;
-    }
-    if (when == Reload::Older && m_loaded.isValid() && m_loaded.secsTo(QDateTime::currentDateTimeUtc()) < kFreshSeconds) {
-        return;
-    }
-    QNetworkRequest request(m_source);
-    request.setTransferTimeout(kTimeoutMs);
-    QNetworkReply *reply = network()->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply] { received(reply); });
-    m_manifestState = ManifestState::Loading;
-    emit changed();
+    m_download.reload(StoredDownload::Reload(when));
 }
 
 // Another format or no JSON (an error page) does not replace the manifest on the device.
-void Bundles::received(QNetworkReply *reply)
+bool Bundles::takeManifest(const QByteArray &data)
 {
-    reply->deleteLater();
-    const QByteArray data = reply->error() == QNetworkReply::NoError ? reply->readAll() : QByteArray();
     const QJsonObject m = QJsonDocument::fromJson(data).object();
     if (m.value(QStringLiteral("format")).toInt() != kFormat) {
-        qWarning("Bundles: the manifest could not be loaded: %s", qPrintable(reply->errorString()));
-        m_manifestState = ManifestState::Failed;
-        emit changed();
-        return;
-    }
-    QDir().mkpath(m_shelf->root());
-    QSaveFile file(QDir(m_shelf->root()).filePath(kManifestFile));
-    if (file.open(QIODevice::WriteOnly)) {
-        file.write(data);
-        file.commit();
+        return false;
     }
     m_manifest = m;
-    m_loaded = QDateTime::currentDateTimeUtc();
-    m_manifestState = ManifestState::Ready;
-    emit changed();
+    return true;
 }
 
 // Only bundles whose id can name a folder (BundleShelf::validId): the id goes into paths.

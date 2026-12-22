@@ -50,6 +50,13 @@ Daten prüfen und erzeugen läuft automatisch beim App-Build (CMake ruft
 python3 third_party/mitori-daten/tools/daten.py
 ```
 
+## Netz
+
+Mitori holt von selbst: den Lehrgangskalender des Verbands (`cal.arianw.de`), die Liste der Videopakete
+(`git.arianw.de`), beide frühestens sechs Stunden nach der letzten Antwort wieder, und einmal am Tag die neueste Version
+(`shrippen.github.io/versions.json`, abschaltbar unter Darstellung; mit `-DMITORI_UPDATE_CHECK=OFF` gar
+nicht im Bau, für Stores). Mitgeschickt wird nichts. Videos und Abgleich nur auf Wunsch.
+
 ## Lizenz
 
 GPL-3.0-or-later. Texte und Listen aus `third_party/mitori-daten/quellen/` und die daraus
