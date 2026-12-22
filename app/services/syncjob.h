@@ -47,6 +47,7 @@ struct Output {
     QString error;
     QDateTime started;          // UTC
     bool sent = false;          // this device's archive went up: every other one was read
+    bool stored = false;        // it lies in the folder, from now or from before
     QHash<QString, QDateTime> base;         // the next sync's base: as uploaded, or as agreed with those read
     QList<SyncAccount::Device> devices;     // the other devices in the folder
     QList<TableMerge::Conflict> conflicts;  // open after this sync

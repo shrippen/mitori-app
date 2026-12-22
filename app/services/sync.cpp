@@ -245,7 +245,7 @@ void Sync::finished()
         keepDevices(out.devices);
         m_account.setConflicts(out.conflicts);
         m_account.setBase(out.base);
-        m_account.setSent(out.sent ? SyncAccount::Sent::Yes : SyncAccount::Sent::No);
+        m_account.setSent(out.stored ? SyncAccount::Sent::Yes : SyncAccount::Sent::No);
         m_error = out.sent ? QString() : tr("Your data was not sent: one device's data on the server cannot be read.");
     }
     if (out.ok && out.sent) {

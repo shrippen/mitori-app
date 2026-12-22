@@ -62,6 +62,7 @@ public:
         if (out.ok && out.sent) {
             dropUnnamedMedia();
         }
+        out.stored = out.sent || ownThere;
         return out;
     }
 
@@ -173,15 +174,17 @@ private:
         }
     }
 
-    // The archive a conflict came from was read again. One written by 0.4.1 names no device: only
-    // with every archive read it is.
+    // The archive a conflict came from was read again. One written by 0.4.1 knows only the device's
+    // name: one so called has to be there, and none unread.
     bool wasRead(const TableMerge::Conflict &c) const
     {
-        if (c.theirId.isEmpty()) {
-            return !unread();
+        const bool named = c.theirId.isEmpty();
+        if (named && unread()) {
+            return false;
         }
-        return std::any_of(out.devices.cbegin(), out.devices.cend(), [&c](const SyncAccount::Device &d) {
-            return d.id == c.theirId && d.archive == SyncAccount::Archive::Fine;
+        return std::any_of(out.devices.cbegin(), out.devices.cend(), [&c, named](const SyncAccount::Device &d) {
+            const bool same = named ? d.name == c.theirDevice : d.id == c.theirId;
+            return same && d.archive == SyncAccount::Archive::Fine;
         });
     }
 

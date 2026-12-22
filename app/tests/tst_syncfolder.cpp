@@ -30,6 +30,18 @@ class TstSyncFolder : public SyncBench
 
     static QString archiveOf(const QString &id) { return u"/dav/Mitori/geraete/"_s + id + u".zip"_s; }
 
+    // The open conflicts of a device without `theirId`, as 0.4.1 wrote them.
+    static void forgetIds(const QString &folder)
+    {
+        SyncAccount account(folder, std::make_shared<FakeSecretStore>());
+        QList<TableMerge::Conflict> conflicts = account.conflicts();
+        QVERIFY(!conflicts.isEmpty());
+        for (TableMerge::Conflict &c : conflicts) {
+            c.theirId.clear();
+        }
+        QVERIFY(account.setConflicts(conflicts));
+    }
+
 private slots:
     void initTestCase()
     {
@@ -148,14 +160,17 @@ private slots:
     void deletedKeepsTexts_data()
     {
         QTest::addColumn<bool>("open");
-        QTest::newRow("conflict not seen yet") << false;
-        QTest::newRow("conflict open") << true;
+        QTest::addColumn<bool>("old");      // written by 0.4.1, which named no device id
+        QTest::newRow("conflict not seen yet") << false << false;
+        QTest::newRow("conflict open") << true << false;
+        QTest::newRow("conflict open, of 0.4.1") << true << true;
     }
     void deletedKeepsTexts()
     {
         QFETCH(bool, open);
+        QFETCH(bool, old);
         FakeDav dav;
-        const QString tag = QString::number(open);
+        const QString tag = QString::number(open) + QString::number(old);
         const Device a = device(u"weg-a"_s + tag);
         const Device b = device(u"weg-b"_s + tag);
         Sync phone(a.practice, a.courses, a.media, a.folder, a.store);
@@ -180,6 +195,9 @@ private slots:
         if (open) {
             QVERIFY(synced(phone));
             QCOMPARE(phone.conflicts().size(), 1);
+        }
+        if (old) {
+            forgetIds(a.folder);
         }
         QString tabletFile;
         for (auto it = dav.files.begin(); it != dav.files.end(); ++it) {
@@ -286,6 +304,44 @@ private slots:
         QVERIFY(synced(phone));
         QVERIFY(synced(tablet));
         QCOMPARE(texts(b.practice), QStringList{u"Telefon-Text"_s});
+    }
+
+    // Once not sent (another archive was unreadable), then its own archive deleted unread: its
+    // text is still not replaced without a word.
+    void deletedAfterWaiting()
+    {
+        FakeDav dav;
+        const Device a = device(u"spaet-a"_s);
+        const Device b = device(u"spaet-b"_s);
+        Sync phone(a.practice, a.courses, a.media, a.folder, a.store);
+        Sync tablet(b.practice, b.courses, b.media, b.folder, b.store);
+        join(phone, dav, u"Telefon"_s);
+        join(tablet, dav, u"Tablet"_s);
+        addNote(a, u"Anfang"_s);
+        QVERIFY(synced(phone));
+        const QString phoneFile = dav.files.firstKey();
+        QVERIFY(synced(tablet));
+        QString uid;
+        {
+            PracticeLog log;
+            QVERIFY(log.open(a.practice));
+            uid = log.allNotes().constFirst().uid;
+        }
+        change(b.practice, uid, u"Tablet-Text"_s);
+        QVERIFY(synced(tablet));
+        dav.files.insert(archiveOf(u"kaputt"_s), "x");
+        QVERIFY(!synced(tablet));
+
+        for (const QString &file : dav.files.keys()) {
+            if (file != phoneFile) {
+                dav.files.remove(file);
+            }
+        }
+        change(a.practice, uid, u"Telefon-Text"_s);
+        QVERIFY(synced(phone));
+        QVERIFY(synced(tablet));
+        QCOMPARE(texts(b.practice), QStringList{u"Tablet-Text"_s});
+        QCOMPARE(tablet.conflicts().size(), 1);
     }
 
     // Repaired in the meantime, an archive is not deleted.
