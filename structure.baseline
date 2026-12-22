@@ -12,8 +12,8 @@ app/qml/SearchPage.qml	openRow	nesting=6
 app/services/backup.cpp	Backup::merge	ccn=19
 app/services/bundles.cpp	Bundles::bundles	ccn=20
 app/services/bundles.cpp	Bundles::next	ccn=45 length=149
-app/services/courses.cpp	-	lines=825
-app/services/programme.cpp	-	lines=860
+app/services/courses.cpp	-	lines=804
+app/services/programme.cpp	-	lines=842
 app/services/programme.cpp	Programme::entry	nesting=5
 app/services/startboard.cpp	programmeTile	ccn=17
 app/services/sync.cpp	Sync::resolve	ccn=19

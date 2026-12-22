@@ -65,7 +65,6 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
-    void readGradeNames();
     void collect();
     void show();
     bool ready() const { return m_practice && m_courses && m_programme; }
@@ -84,6 +83,5 @@ private:
     bool m_restored = false;
     QVariantList m_all;
     int m_lessonNotes = 0;
-    QHash<QString, QString> m_gradeNames;   // "aikido/k5" → "Aikido 5. Kyu"
     QHash<QString, Technique> m_techniques; // by entry id
 };

@@ -193,7 +193,6 @@ private:
     // Read from the catalog at each call: the names in its language of now.
     QList<Step> steps(const QString &discipline) const;
     QString gradeName(const QString &discipline, const QString &grade) const;
-    QString disciplineName(const QString &discipline) const;
     QString examName(const QString &discipline, const QString &grade) const;
     QVariantMap courseMap(const CourseBook::Course &c, int entries) const;
     // A notebook's entries with their techniques' names, for the export.

@@ -93,17 +93,12 @@ QString PracticeGrade::suggested(const QString &discipline, const QStringList &a
     }
 
     QString before;
-    for (const QVariant &d : m_programme->disciplines()) {
-        if (idOf(d) != discipline) {
-            continue;
+    for (const QVariant &g : m_programme->catalog().grades(discipline)) {
+        if (idOf(g) == next) {
+            break;
         }
-        for (const QVariant &g : d.toMap().value(QStringLiteral("grade")).toList()) {
-            if (idOf(g) == next) {
-                break;
-            }
-            if (available.contains(idOf(g))) {
-                before = idOf(g);
-            }
+        if (available.contains(idOf(g))) {
+            before = idOf(g);
         }
     }
     return before.isEmpty() ? available.value(0) : before;

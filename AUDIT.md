@@ -96,6 +96,7 @@ Aufwand klein. Risiko mittel: Das Verhalten mit Tastatur und Drehen ist nur teil
 Beleg: `app/qml/ProgrammePage.qml:63`, `app/qml/ProgrammePage.qml:68-84`, `app/qml/ProgrammePage.qml:549-557`, `app/qml/TypingHold.qml:15-65`, `app/qml/ListAndPage.qml:37`.
 
 ### 8. Der Katalog gibt die Programmdaten roh weiter, und sechs Dienste suchen darin selbst nach Disziplin und Grad.
+Behoben: #184 (die Suche nach Disziplin und Grad; offen: Felder wie „wartezeit“ oder „techniken“, die vier Dienste noch mit Namen lesen, ein Suchlauf nach dem Grad im Programm und der Sprachwechsel als eigenes Signal)
 **Was es kostet:** Der Katalog liest die Programmdaten ein. Er reicht sie als verschachtelte Listen mit den deutschen Feldnamen der Datendatei weiter („grade“, „kurzname“, „pruefbar“, „wartezeit“). Programm, Lehrgänge, Prüfung, Startseite, Notizübersicht und Übungsgrad suchen darin jeweils selbst, welche Disziplin und welcher Grad gemeint ist. Der Name „Aikido 5. Kyu“ wird an zwei Stellen getrennt zusammengesetzt.
 
 Wird ein Feld in `mitori-daten` umbenannt, merkt das der Compiler nicht, also das Programm, das den Code übersetzt. Man muss alle sechs Dienste von Hand finden. Ebenso meldet der Katalog einen Sprachwechsel nicht selbst. Sieben Dienste horchen deshalb jeder für sich auf das Signal der Anwendung, und vier halten eine eigene Kopie der aktuellen Sprache.

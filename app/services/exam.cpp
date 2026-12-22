@@ -131,17 +131,7 @@ QString Exam::grade(const QString &discipline, const QString &chosen) const
 QVariantList Exam::material(const QString &discipline, const QString &gradeId) const
 {
     // The grade as the data have it (Programme::grades would read every grade's entries).
-    QVariantMap grade;
-    for (const QVariant &d : m_programme.disciplines()) {
-        if (text(d.toMap(), "id") != discipline) {
-            continue;
-        }
-        for (const QVariant &g : d.toMap().value(QStringLiteral("grade")).toList()) {
-            if (text(g.toMap(), "id") == gradeId) {
-                grade = g.toMap();
-            }
-        }
-    }
+    const QVariantMap grade = m_programme.catalog().grade(discipline, gradeId);
     if (grade.isEmpty()) {
         return {};
     }

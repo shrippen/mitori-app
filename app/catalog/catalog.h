@@ -36,6 +36,14 @@ public:
 
     bool load(const QString &path);
     QVariantList disciplines() const;
+    // Empty for an unknown id, here and below.
+    QVariantMap discipline(const QString &id) const;
+    // A discipline's grades in programme order, all or only those one can take an exam for.
+    enum class Grades { All, Examinable };
+    QVariantList grades(const QString &discipline, Grades which = Grades::All) const;
+    QVariantMap grade(const QString &discipline, const QString &grade) const;
+    // "Aikido 5. Kyu".
+    QString gradeTitle(const QString &discipline, const QString &grade) const;
     // Per video key ("aikido/k5"): datei (path in the video folder), beschnitt {hoehe, y, h, verhaeltnis}.
     QVariantMap videos() const { return m_videos; }
     // The glossary, alphabetical: per word wort, jp (or null), de (or ""), en (beside a de), kana
