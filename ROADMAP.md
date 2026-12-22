@@ -54,8 +54,7 @@ aussieht und sich verhält, steht im Clickdummy (`entwuerfe/clickdummy/index.htm
   Hinweis. Sprechen kann: Android (Plugin im APK, japanische Stimme der Sprachausgabe nötig), Linux mit qt6-speech
   und einer japanischen Stimme (speech-dispatcher), das AppImage (bringt das speech-dispatcher-Plugin mit). Nicht:
   Flatpak (die KDE-Runtime hat nur das Test-Plugin). Auf dem Pixel 4 geprüft (20.12.2026, Googles Sprachausgabe). Offen: qtspeech für
-  Flatpak, A–Z-Sprungleiste, Lesungen ohne lange Vokale (Umschrift ohne ô, „aikido“ → あいきど), in der Suche
-  Kommentare und Lehrgänge.
+  Flatpak, Lesungen ohne lange Vokale (Umschrift ohne ô, „aikido“ → あいきど).
 - Schritt 3: Technik-Landkarte (Kachel 図 im Startmenü): Sparte, „bis“ Grad (anfangs der Übungsgrad, Chips nur für die Seite), je Gruppe
   ein Raster Technik × Angriff über alle Grade bis dahin (Gruppen gleichen Titels aus Kyu- und Dan-Graden zusammen),
   jeder Platz in der Farbe seiner besten Stufe, leer, wo die Kombination nicht vorkommt; Shinki Toho als nummerierte
@@ -125,7 +124,7 @@ aussieht und sich verhält, steht im Clickdummy (`entwuerfe/clickdummy/index.htm
   Shirakawa Vol. 1 und 2 (Zeiten `pruefen: true` am Video prüfen), bauen, Codes, hochladen.
 - Schritt 5: Demo-Modus (`demo/start.sh`, Emi Hartmanns Übungsstand aus der Studio-Weber-Welt, Abschnitt `dojo`),
   Screenshots (`demo/shots.json`), Landing Page `docs/index.html`, erstes Release 0.1.0 (APK, AppImage, Flatpak x86_64
-  und aarch64). Offen: Update-Check, Stores (F-Droid, Flathub).
+  und aarch64). Update-Hinweis im Startmenü. Offen: Stores (F-Droid, Flathub).
 
 ## Offene Punkte (Stand 03.11.2026)
 
@@ -166,25 +165,18 @@ Vergleich jeder Ansicht mit `entwuerfe/clickdummy/` (Bilder beider Seiten, Code 
 Kommentar leer, Programmliste über den Grad-Chips, Tippfehler im DVD-Code als „unvollständig“ gemeldet,
 Reihenfolge der Kacheln. Offen, nach Gewicht:
 
-- **Training**: Playliste auf dem Tablet links neben dem Player (Telefon: darunter, erledigt).
 - **Player**: Knopf ⤢ ins Querformat; Titelzeile mit Kanji (Angriff · Zusatz · Grad · i / n steht hochkant schon,
   quer fehlt sie im Bild); quer die schmale Spalte nach Entwurf B, Zeitleiste im Bild.
-- **Lehrgangsnotizbuch**: ⌗ verbindet Einträge mit Techniken (erledigt, #91). Noch offen aus der Vorlage: Angriff und
+- **Lehrgangsnotizbuch**: Angriff und
   Waffe als eigene Verknüpfung und „↗ im Programm“ (der Chip führt bisher zu den Notizen der Technik, nicht ins Programm).
-- **Einstellungen** als drei Unterseiten (Videos, Sicherung, Darstellung): erledigt.
-- **Startmenü**: Bento nach Entscheidung des Owners (12.11.2026, `entwuerfe/app-entscheidungen.md`): Programm-Kachel
-  immer 2 × 2 mit Stand, Gradleiter und „Weiter mit“, Telefon zwei Spalten, Heute 2 × 1, Countdown der Prüfung statt
-  Hinweisfeld, 30-Tage-Kalender, Landkarten-Miniatur, Wort des Tages, letzte Notiz, Werte asynchron aus `StartBoard`,
-  Raster und Kachel aus Kante (`KanteBento`, seit 10.12.2026): erledigt. Noch offen: Bundle-Update mit Namen (der Hinweis zählt nur).
-- **Programm**: Shinki-Toho-Infokarte (Bedeutung, Inhalt, Mindestabstand); Beschreibung von Suburi und
-  Kiriotoshi; Lupe im Kopf. Lange Ô-dachi-Zeilen der Tablet-Liste: erledigt (Zeilen brechen um, #150).
-- **Kommentar**: Fußnoten und Listen setzen; Gruppe und Kanji im Text (Überschriften und ganzer Titel: erledigt).
-- **Heute üben**: Hinweis „tippen öffnet das Blatt“ (Kalender 12 Wochen mit Legende: erledigt).
+- **Startmenü**: Bundle-Update mit Namen (der Hinweis zählt nur).
+- **Programm**: Beschreibung von Suburi und Kiriotoshi.
+- **Kommentar**: Fußnoten und Listen setzen; Gruppe und Kanji im Text.
+- **Heute üben**: Hinweis „tippen öffnet das Blatt“.
 - **Videos**: Code-Seite mit Erklärung
   (Schreibweise egal, was passiert, der Code bleibt auf dem Gerät).
 - **Sicherung**: Hinweis auf Android Auto Backup (ohne Medien); Konflikte als Hinweiszeile.
-- **Konflikte**: Kopf mit Angriff und Tag.
-- **Tablet zweispaltig**: Lehrgänge (Liste + Notizbuch), Einstellungen (Liste + Seite), Heute, Statistik.
+- **Konflikte**: Kopf mit dem Tag.
 - **Kleiner**: Meine Grade Eingabezeile bricht um, Fußtext ohne „Statistik“; Prüfungsende eine Zeile je Technik;
   Alle Jahre am Telefon zu kleine Tage (Dummy scrollt), Grade mit Datum unter dem Jahr; Suche: Programm vor
   Glossar, Trefferzahl je Gruppe; Notizen: Tagesköpfe „· Training/Lehrgang“, Kopf mit Zusatz und Grad; Alle
@@ -199,41 +191,32 @@ Training quer (Liste neben dem kleinen Player), Probeprüfung ohne Rückfrage, Z
 Sicherung ohne Endung, konto.ini 600, Alle Notizen und Alle Jahre schneller.
 
 Offen, größer (Vorschläge im Artefakt „Mitori: Nachtschicht“):
-- Telefon bei doppelter Anzeigegröße (206 px): erledigt (`test_8o` prüft diese Breite, `ChoiceBar`).
-- Tablet nach Vorlage (Programm: Player oder Blatt rechts; Heute, Statistik und Grade in zwei Spalten; Lehrgänge und
-  Einstellungen als Liste und Seite: erledigt).
-- Programmdaten auf Englisch: erledigt (Daten 2026.11.1, App zeigt sie bei Englisch).
 - Kante: Kopf beim ersten Bild hell. Die globale Kopfleiste trägt jetzt Kantes Farben (`KanteWindowScope`, Kante 1.78); ob das erste Bild beim Kaltstart stimmt, am Gerät prüfen.
 
 Offen, klein:
-- Kommentar mit Gruppe und Kanji.
-- Barrierefreiheit: Kontrast, Fokus nach Dialogen und Zurück, Tastaturweg zum Player: erledigt (`tst_contrast`, `tst_keyboard`).
 - Daten: „Ago: Kin“ (Lexikon, vermutlich „Kinn“), Glossar Kiri-otoshi ohne Übersetzung, „Kote“ ohne Kanji.
 
 
 Abschlussrunde auf `main` (06.11.2026, ohne Videos): behoben sind Kopf des Trainings unter Kante, Titel und ✕ des Blatts. Offen:
 - Kopf der Startseite unter Kante ohne System-Farbschema beim Kaltstart hell (`globalToolBar.colorSet` und späteres Erzeugen des Kopfs wirken nicht).
-- Englisch: Bedeutungen und Glossar deutsch: erledigt (Programmdaten auf Englisch).
-- Quer am Telefon bleiben im Programm rund 140 px für die Liste: erledigt (Sparte und Grade scrollen mit, wie auf dem Tablet).
 - `ScrollBar.qml:51` meldet Warnungen im Journal (59×); „not placed in the graphics scene“ je Seite.
+
 ## Kante-Bedarf
 
 Fehlt in Kante und kommt dort hinzu (GUI-Regel), bevor Mitori es endgültig nutzt:
 - Seiten-Scope: Kirigamis ScrollablePage erbt die Kante-Farben nicht (`Theme.inherit: false`); jetzt je Seite
   `KanteScope` plus Seitengrund. Besser eine Option in `KanteScope` (auch für System/Kante Light: View- statt
-  Window-Farbe bei Listen). Die globale Kopfleiste des pageStack: erledigt (`KanteWindowScope`, Kante 1.78).
+  Window-Farbe bei Listen).
 
 ## Querschnitt
 
 - **Stil Shinki** (Shinki News): eigener Stil neben Kante, kein Unterthema (Owner, 02.11.2026); Style-Bibel in
-  `shinki/README.md`, Umsetzung als Qt-Quick-Controls-Stil `shinki/qml/Shinki` mit der Schicht `app/qml/Look`.
-  Stand: `ShinkiStyle` aus `tokens.json`, Schriften (Japanisch und Crimson Pro als Teilmenge), Kontrasttest;
-  `app/qml/Look` (Dateiselektor „shinki“) mit Rollen, Kachel, Hinweis, Knopf, Scope; das Startmenü geht über Look;
-  `ctest ui_shinki`. Offen: Controls-Stil, die übrigen Bausteine, alle Seiten umziehen (Kopfzeile: erledigt, #62).
+  `shinki/README.md`, Umsetzung als Bausteine in `shinki/qml/Shinki` mit der Schicht `app/qml/Look`.
+  Alle Seiten gehen über Look, beide Stile prüft `ctest` (`ui`, `ui_shinki`). Offen: ein eigener Controls-Stil
+  (Menüs und mehrzeilige Felder zeichnet der Stil der Plattform), `ShinkiInk`, `ShinkiLogo`.
 - **Stil wählbar** (Owner, 03.11.2026): Breeze, Material, Kante, Leinen, Shinki; gefragt im
   **Einrichtungsassistenten beim ersten Start** mit kurzem Rundgang, später in Einstellungen → Darstellung
-  (`services/appearance`, gilt sofort, mit Vorschau; Material nur auf Android, Owner 06.11.2026). Shinki steht nur mit `-DMITORI_SHINKI=ON` zur Wahl, bis alle
-  Seiten über `app/qml/Look` gehen; bis dahin sieht es aus wie Leinen.
+  (`services/appearance`, gilt sofort, mit Vorschau; Material nur auf Android, Owner 06.11.2026). `-DMITORI_SHINKI=OFF` lässt Shinki weg.
 - **Videos ausliefern**: beschnitten (Aikido `crop=720:372:0:64`, Daitoryu `crop=720:374:0:50`,
   Shinki Toho ohne), HEVC, als versionierte Bundles: Dateien statisch über Caddy, immer nur die aktuelle Version; das Manifest (Gitea-Paket) nennt ihre Adressen und Schnittpunkte.
 - **Übersetzungen** deutsch und englisch von Anfang an.
