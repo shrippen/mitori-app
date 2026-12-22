@@ -12,6 +12,13 @@ QtObject {
     readonly property real minWidth: Kirigami.Units.gridUnit * 38
     readonly property real pageWidth: Look.unit(880)
 
+    // The other end: a phone at twice the scale (206 px). What stands in a row goes below each other,
+    // and an icon speaks for itself.
+    readonly property real tightWidth: Kirigami.Units.gridUnit * 15
+    function tight(width) {
+        return width < tightWidth
+    }
+
     function wide(width, height) {
         return width > height && height >= minHeight && width >= minWidth
     }

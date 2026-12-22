@@ -57,10 +57,9 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
 
-            LookSegmented {
+            ChoiceBar {
                 // A phone: a line of its own.
                 width: page.wide ? implicitWidth : filters.width
-                model: Programme.disciplines.map(d => d.kurzname)
                 currentIndex: Programme.disciplines.findIndex(d => d.id === page.discipline)
                 onActivated: index => {
                     page.discipline = Programme.disciplines[index].id
@@ -200,7 +199,7 @@ Kirigami.ScrollablePage {
                     id: forms
 
                     readonly property var list: page.shown && !page.matrix ? page.shown.cells : []
-                    readonly property int perRow: page.wide ? 11 : 8
+                    readonly property int perRow: page.wide ? 11 : Tablet.tight(page.width) ? 5 : 8
 
                     objectName: "formGrid"
                     Layout.fillWidth: true

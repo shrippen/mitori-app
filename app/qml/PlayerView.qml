@@ -1132,6 +1132,7 @@ Item {
                     focusPolicy: Qt.TabFocus
                     enabled: page.index > 0
                     icon.name: "media-skip-backward"
+                    display: Tablet.tight(page.width) ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon
                     text: qsTr("Previous")
                     Accessible.name: qsTr("Previous technique")
                     onClicked: page.go(-1)
@@ -1145,6 +1146,7 @@ Item {
                     focusPolicy: Qt.TabFocus
                     enabled: page.index < page.playlist.length - 1
                     icon.name: "media-skip-forward"
+                    display: Tablet.tight(page.width) ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon
                     text: qsTr("Next")
                     Accessible.name: qsTr("Next technique")
                     onClicked: page.go(1)
@@ -1427,6 +1429,7 @@ Item {
                             LookToolButton {
                                 enabled: page.index > 0
                                 icon.name: "media-skip-backward"
+                                display: Tablet.tight(page.width) ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon
                                 text: qsTr("Previous")
                                 Accessible.name: qsTr("Previous technique")
                                 onClicked: page.go(-1)
@@ -1437,6 +1440,7 @@ Item {
                             LookToolButton {
                                 enabled: page.index < page.playlist.length - 1
                                 icon.name: "media-skip-forward"
+                                display: Tablet.tight(page.width) ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon
                                 text: qsTr("Next")
                                 Accessible.name: qsTr("Next technique")
                                 onClicked: page.go(1)

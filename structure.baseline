@@ -5,8 +5,8 @@ exclude	app/qml/Kante/*
 exclude	entwuerfe/*
 exclude	*.ts
 app/catalog/lessons.cpp	Lessons::refresh	ccn=18 length=91
-app/qml/PlayerView.qml	-	lines=1709
-app/qml/ProgrammePage.qml	-	lines=947
+app/qml/PlayerView.qml	-	lines=1713
+app/qml/ProgrammePage.qml	-	lines=949
 app/qml/ProgrammePage.qml	scrollKey	nesting=5
 app/qml/SearchPage.qml	openRow	nesting=6
 app/services/backup.cpp	Backup::merge	ccn=19
@@ -25,7 +25,7 @@ app/store/searchkey.h	searchExcerpt	ccn=22
 app/store/searchkey.h	searchKey	ccn=19 nesting=5
 app/store/tablemerge.cpp	TableMerge::run	ccn=23
 app/store/webdav.cpp	WebDav::list	ccn=18 nesting=7
-app/tests/qml/tst_ui.qml	-	lines=9574
+app/tests/qml/tst_ui.qml	-	lines=9563
 app/tests/qml/tst_ui.qml	test_3d_backup_choices	length=108
 app/tests/qml/tst_ui.qml	test_4t_player_kino	ccn=20
 app/tests/qml/tst_ui.qml	test_4t_player_switches	ccn=25 length=83
@@ -44,7 +44,6 @@ app/tests/qml/tst_ui.qml	test_9n_videos_scan	length=121
 app/tests/qml/tst_ui.qml	test_9o_grades	length=127
 app/tests/qml/tst_ui.qml	test_9p_lessons	length=86
 app/tests/qml/tst_ui.qml	test_9p_lessons_subtitles	length=148
-app/tests/qml/tst_ui.qml	walk	ccn=17
 app/tests/tst_backup.cpp	-	lines=962
 app/tests/tst_backup.cpp	TstBackup::linksBackAndForth	length=131
 app/tests/tst_backup.cpp	TstBackup::mergeDevices	length=140

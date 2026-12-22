@@ -78,9 +78,10 @@ Kirigami.ScrollablePage {
                 LookSectionLabel {
                     text: qsTr("Last 30 days")
                 }
-                RowLayout {
+                GridLayout {
                     Layout.fillWidth: true
-                    spacing: Kirigami.Units.gridUnit * 2
+                    columns: Tablet.tight(page.width) ? 1 : 2
+                    columnSpacing: Kirigami.Units.gridUnit * 2
 
                     LookKpi {
                         objectName: "practiceDays"
@@ -173,9 +174,9 @@ Kirigami.ScrollablePage {
             Layout.topMargin: Kirigami.Units.largeSpacing
             text: qsTr("Rating by grade")
         }
-        LookSegmented {
+        ChoiceBar {
             Layout.fillWidth: true
-            model: Programme.disciplines.map(d => d.kurzname)
+            Layout.minimumWidth: 0
             currentIndex: Programme.disciplines.findIndex(d => d.id === page.discipline)
             onActivated: index => page.discipline = Programme.disciplines[index].id
         }

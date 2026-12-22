@@ -20,7 +20,7 @@ Flow {
             required property int index
             readonly property var modelData: Appearance.styles[index]
 
-            width: Math.max(Look.unit(140), (choice.width - choice.spacing) / 2)
+            width: Math.min(choice.width, Math.max(Look.unit(140), (choice.width - choice.spacing) / 2))
             tileName: "styleTile"
             text: modelData.name
             hint: modelData.text

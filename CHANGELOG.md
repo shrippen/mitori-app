@@ -26,6 +26,7 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 - Kante and Leinen: labels in capitals kept the small ß between them (“SCHLIEßEN”); now “SCHLIESSEN”.
 - A technique is written the same in the lists of techniques and in the technique map: with a number its variant stands in the line below, and the attack reads "Attack (variant)". In some lists two techniques with different attacks looked alike before.
 - "All notes", the technique map and the exam grade of a course: a tap on the chosen one no longer makes it look unchosen.
+- A phone at twice the display size: no text or button runs past the edge any more. The disciplines become a drop-down there, fields and figures stand below each other, and previous and next show their icon only.
 
 ### Deutsch
 
@@ -51,6 +52,7 @@ Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten f�
 - Kante und Leinen: Beschriftungen in Großbuchstaben behielten ein kleines ß („SCHLIEßEN“); jetzt „SCHLIESSEN“.
 - Eine Technik steht in den Listen der Techniken und auf der Technik-Landkarte gleich da: Mit Nummer steht ihr Zusatz in der Zeile darunter, und der Angriff heißt „Angriff (Zusatz)“. In manchen Listen sahen vorher zwei Techniken mit verschiedenem Angriff gleich aus.
 - „Alle Notizen“, Technik-Landkarte und Prüfungsgrad eines Lehrgangs: Ein Tipp auf das schon Gewählte lässt es nicht mehr abgewählt aussehen.
+- Telefon bei doppelter Anzeigegröße: Kein Text und kein Knopf läuft mehr über den Rand. Die Sparten werden dort zur Auswahlliste, Felder und Zahlen stehen untereinander, und Zurück und Weiter zeigen nur ihr Symbol.
 
 ## [0.4.1] — 2026-11-14
 

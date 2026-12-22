@@ -167,12 +167,12 @@ Kirigami.Page {
         ColumnLayout {
             spacing: Kirigami.Units.smallSpacing
 
-            LookSegmented {
+            ChoiceBar {
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
                 Layout.margins: Kirigami.Units.smallSpacing
                 Layout.leftMargin: Look.rowEdge
                 Layout.rightMargin: Look.rowEdge
-                model: Programme.disciplines.map(d => d.kurzname)
                 currentIndex: Programme.disciplines.findIndex(d => d.id === page.discipline)
                 onActivated: index => {
                     Programme.discipline = Programme.disciplines[index].id
@@ -366,6 +366,8 @@ Kirigami.Page {
                                 onClicked: page.Kirigami.PageStack.push(Qt.resolvedUrl("VideosPage.qml"))
                             }
                             LookButton {
+                                Layout.fillWidth: true
+                                Layout.maximumWidth: Math.min(implicitWidth, list.width - 2 * (Look.rowEdge + Look.cardPadding))
                                 visible: page.hasPositions
                                 text: qsTr("Order on shinkiryu.de")
                                 onClicked: Qt.openUrlExternally("https://www.shinkiryu.de/shinkiryu/de/DVD.php")

@@ -199,8 +199,7 @@ Training quer (Liste neben dem kleinen Player), Probeprüfung ohne Rückfrage, Z
 Sicherung ohne Endung, konto.ini 600, Alle Notizen und Alle Jahre schneller.
 
 Offen, größer (Vorschläge im Artefakt „Mitori: Nachtschicht“):
-- Telefon bei doppelter Anzeigegröße (206 px): Test `test_8o` auf diese Breite ausweiten; Segmente, lange Knöpfe,
-  Bewertung und Steuerzeilen des Players brauchen eine schmale Form.
+- Telefon bei doppelter Anzeigegröße (206 px): erledigt (`test_8o` prüft diese Breite, `ChoiceBar`).
 - Tablet nach Vorlage (Programm: Player oder Blatt rechts; Heute, Statistik und Grade in zwei Spalten; Lehrgänge und
   Einstellungen als Liste und Seite: erledigt).
 - Programmdaten auf Englisch: erledigt (Daten 2026.11.1, App zeigt sie bei Englisch).
@@ -208,8 +207,7 @@ Offen, größer (Vorschläge im Artefakt „Mitori: Nachtschicht“):
 
 Offen, klein:
 - Kommentar mit Gruppe und Kanji.
-- Barrierefreiheit: Kontrast der leeren Bewertungskästchen 1,36:1, Fortschrittsspur 1,07:1, Fokusring 2,05:1;
-  Fokus nach Dialogen und Zurück, Tastaturweg zum Player (29 Tabs).
+- Barrierefreiheit: Kontrast, Fokus nach Dialogen und Zurück, Tastaturweg zum Player: erledigt (`tst_contrast`, `tst_keyboard`).
 - Daten: „Ago: Kin“ (Lexikon, vermutlich „Kinn“), Glossar Kiri-otoshi ohne Übersetzung, „Kote“ ohne Kanji.
 
 

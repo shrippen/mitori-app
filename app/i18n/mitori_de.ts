@@ -852,10 +852,6 @@
         <translation>Prüfung hier ablegen</translation>
     </message>
     <message>
-        <source>Discipline</source>
-        <translation>Sparte</translation>
-    </message>
-    <message>
         <source>next</source>
         <translation>nächster</translation>
     </message>
@@ -1155,10 +1151,6 @@
     <message>
         <source>Exam mode</source>
         <translation>Prüfungsmodus</translation>
-    </message>
-    <message>
-        <source>Discipline</source>
-        <translation>Sparte</translation>
     </message>
     <message>
         <source>Planned: %1</source>
@@ -2921,10 +2913,6 @@
         <translation>Heute übe ich</translation>
     </message>
     <message>
-        <source>Discipline</source>
-        <translation>Sparte</translation>
-    </message>
-    <message>
         <source>up to %1 (from My grades)</source>
         <translation>bis %1 (aus Meine Grade)</translation>
     </message>
@@ -2971,10 +2959,6 @@
         </translation>
     </message>
     <message>
-        <source>Practice days of the last 12 weeks</source>
-        <translation>Übungstage der letzten 12 Wochen</translation>
-    </message>
-    <message>
         <source>no practice</source>
         <translation>kein Training</translation>
     </message>
@@ -3001,6 +2985,10 @@
     <message>
         <source>New techniques of the current grade come on top, at most two a day.</source>
         <translation>Neue Techniken des aktuellen Grades kommen dazu, höchstens zwei am Tag.</translation>
+    </message>
+    <message>
+        <source>Practice days of the last %1 weeks</source>
+        <translation>Übungstage der letzten %1 Wochen</translation>
     </message>
 </context>
 <context>
@@ -3533,6 +3521,13 @@
     <message>
         <source>The forms of this grade are not in the app yet.</source>
         <translation>Die Formen dieses Grades sind noch nicht in der App.</translation>
+    </message>
+</context>
+<context>
+    <name>ChoiceBar</name>
+    <message>
+        <source>Discipline</source>
+        <translation>Sparte</translation>
     </message>
 </context>
 </TS>

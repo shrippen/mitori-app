@@ -207,6 +207,7 @@ Kirigami.ScrollablePage {
         }
         LookSwitch {
             visible: Sync.enabled
+            Layout.fillWidth: true
             text: qsTr("Sync after every change")
             checked: Sync.automatic
             onToggled: Sync.automatic = checked

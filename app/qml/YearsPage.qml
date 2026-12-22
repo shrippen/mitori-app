@@ -64,9 +64,10 @@ Kirigami.ScrollablePage {
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
-        LookSegmented {
+        ChoiceBar {
             objectName: "yearsDiscipline"
             Layout.fillWidth: true
+            Layout.minimumWidth: 0
             model: [qsTr("All")].concat(Programme.disciplines.map(d => d.kurzname))
             currentIndex: page.discipline === "" ? 0 : 1 + Programme.disciplines.findIndex(d => d.id === page.discipline)
             onActivated: index => page.discipline = index === 0 ? "" : Programme.disciplines[index - 1].id
