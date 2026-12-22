@@ -20,6 +20,7 @@ TestCase {
         const page = made("StartPage")
         const hint = findChild(page, "appUpdate")
         verify(!hint.visible, "nothing newer known")
+        compare(findChild(page, "appUpdateOpen"), null, "built, though nobody sees it")
         hint.available = true
         verify(hint.visible)
         verify(findChild(page, "appUpdateOpen").visible && findChild(page, "appUpdateLater").visible)
