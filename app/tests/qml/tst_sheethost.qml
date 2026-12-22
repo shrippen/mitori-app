@@ -2,8 +2,8 @@ import QtQuick
 import QtTest
 import Mitori
 
-// The technique sheet opens notes and comment itself, from the page it is given: over every page
-// and beside the two lists. (Videos and player: Ui, test_2b_sheet_no_video, test_9_search_sheet_code.)
+// The technique sheet opens notes, comment and player itself, from the page it is given: over every
+// page and, but for the player, beside the two lists. (The videos page: Ui, test_9_search_sheet_code.)
 TestCase {
     id: test
 
@@ -11,6 +11,7 @@ TestCase {
     when: windowShown
 
     property var window: null
+    property var realFolder: null
     readonly property var entry: Programme.entries("aikido", "k5").find(r => r.kind === "entry")
 
     function initTestCase() {
@@ -21,6 +22,7 @@ TestCase {
         tryVerify(() => window.pageStack.currentItem !== null)
         Programme.discipline = "aikido"
         PracticeGrade.setGrade("aikido", "k5")
+        realFolder = Videos.folder
     }
     function cleanupTestCase() {
         window.destroy()
@@ -29,6 +31,8 @@ TestCase {
         while (window.pageStack.depth > 1) {
             pop()
         }
+        Videos.folder = realFolder
+        window.width = 1280
     }
 
     function slidIn() {
@@ -72,6 +76,29 @@ TestCase {
         const sheet = findChild(page, "techniqueSheet")
         compare(sheet.plays, row.plays)
         opensPages(sheet, sheet.contentItem, () => sheet.show(test.entry))
+    }
+
+    // "Watch video" with a stand-in for the file: the player opens on the technique. On a phone the
+    // programme, which plays itself, opens it too.
+    function test_watch_video_data() {
+        return test_over_a_page_data()
+    }
+    function test_watch_video(row) {
+        Videos.folder = standInVideos
+        window.width = 420
+        const page = push(row.tag, row.properties)
+        if (row.tag === "TodayPage") {
+            page.openSheet(test.entry)
+        }
+        const sheet = findChild(page, "techniqueSheet")
+        sheet.show(test.entry)
+        const button = findChild(sheet.contentItem, "sheetPlay")
+        tryVerify(() => button.visible, 5000, "its video is on the device")
+        button.clicked()
+        tryVerify(() => String(window.pageStack.currentItem).startsWith("PlayerPage"), 5000, "the player")
+        const player = window.pageStack.currentItem
+        compare(player.playlist[player.index].id, test.entry.id)
+        tryVerify(() => !sheet.visible, 5000, "the sheet has closed")
     }
 
     function test_beside_a_list_data() {
