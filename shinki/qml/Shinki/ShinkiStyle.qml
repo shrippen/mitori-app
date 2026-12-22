@@ -19,6 +19,7 @@ QtObject {
     readonly property color paperAlt: "#FAF9F7"
     readonly property color chip: "#F3F1EE"
     readonly property color line: "#E6E2DD"
+    readonly property color mark: "#8C857E"
     readonly property color ink: "#1D1B1A"
     readonly property color inkMuted: "#6B655F"
     readonly property color red: "#CE171E"

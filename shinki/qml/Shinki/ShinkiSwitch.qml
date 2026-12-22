@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 
-// Switch (bible section 5, Schalter): a square track, off `line`, on `red`; the white knob
+// Switch (bible section 5, Schalter): a square track, off `line` with an edge in `mark`, on `red`; the white knob
 // moves to its side, so on and off differ by more than colour. Keyboard focus: a 2 px frame in
 // ink. Same interface as QQC2.Switch (text, checked, toggled()).
 QQC2.Switch {
@@ -19,8 +19,8 @@ QQC2.Switch {
         implicitHeight: ShinkiStyle.switchHeight
         color: control.checked ? ShinkiStyle.red : ShinkiStyle.line
         opacity: control.enabled ? 1 : ShinkiStyle.disabledOpacity
-        border.width: control.visualFocus ? ShinkiStyle.focusWidth : 0
-        border.color: ShinkiStyle.ink
+        border.width: control.visualFocus ? ShinkiStyle.focusWidth : control.checked ? 0 : ShinkiStyle.lineWidth
+        border.color: control.visualFocus ? ShinkiStyle.ink : ShinkiStyle.mark
 
         Rectangle {
             readonly property int inset: (parent.height - height) / 2
