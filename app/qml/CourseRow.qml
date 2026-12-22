@@ -17,7 +17,7 @@ LookListRow {
     readonly property date firstDay: CourseDays.day(course.first)
 
     // As wide as the widest day, so the titles stand in line.
-    leadingWidth: Math.ceil(dayWidth.width)
+    leadingWidth: Math.ceil(dayWidth.advanceWidth)
     leadingText: firstDay.getDate() + " " + firstDay.toLocaleDateString(Qt.locale(), "MMM")
     text: course.title
     subtitle: [course.place, CourseDays.range(course.first, course.last), course.teacher].filter(x => x).join(" · ")
@@ -25,7 +25,7 @@ LookListRow {
         id: dayWidth
 
         text: "30 " + new Date(2026, 8, 1).toLocaleDateString(Qt.locale(), "MMM")    // September: the longest
-        font: Look.monoFont(0)
+        font: Look.leadingFont()
     }
 
     trailing: ColumnLayout {
