@@ -27,7 +27,7 @@ class Glossary : public QObject
 
 public:
     enum class Speech {
-        Unsupported,    // this build or platform has no speech output (AppImage, Flatpak)
+        Unsupported,    // this build or platform has no speech output
         Starting,
         NoVoice,        // no Japanese voice on the device
         Ready,

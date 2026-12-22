@@ -70,6 +70,10 @@ ebenfalls unter „Über Mitori“, ebenso der des Kameramoduls `phone-camera` (
 Das APK enthält zusätzlich OpenSSL (Apache-2.0) für HTTPS und libomp aus dem Android NDK (Apache-2.0 mit
 LLVM-Ausnahmen) für Kirigami; ihre Texte liegen ebenso in `app/third_party/` und unter „Über Mitori“.
 
+Das Flatpak bringt für die Aussprache die Client-Bibliothek von speech-dispatcher mit (`libspeechd`,
+LGPL-2.1-or-later) und das Plugin dazu aus Qt TextToSpeech (LGPL-3.0-only oder GPL); ihre Texte liegen darin unter
+`/app/share/licenses`.
+
 Die App enthält QtKeychain (auch in APK, AppImage und Flatpak; dort steht der Text unter „Über Mitori“):
 
 ```

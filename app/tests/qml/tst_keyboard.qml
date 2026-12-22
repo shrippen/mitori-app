@@ -165,6 +165,17 @@ TestCase {
         const at = window.activeFocusItem
         compare(at.entry ? at.entry.id : String(at), id)
         verify(at.mapToItem(list, 0, 0).y >= 0, "in view")
+
+        // The same from a grade's chip, which scrolls with the list.
+        const chip = chips(page).find(c => c.checked)
+        list.positionViewAtBeginning()
+        chip.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_F6)
+        list.positionViewAtIndex(list.count - 1, ListView.End)
+        wait(50)
+        keyClick(Qt.Key_F6)
+        focused(chip, "F6 back to the chip")
+        verify(chip.mapToItem(list, 0, 0).y >= 0, "the chip in view")
     }
 
     // Back leaves the focus where it was before the page came.

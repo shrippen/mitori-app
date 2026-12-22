@@ -10,7 +10,7 @@ Mitori says when a newer version is out, the glossary speaks in the Flatpak too,
 
 #### New
 - The start menu says when a newer Mitori is out, with the way to the release page. "Not now" hides the hint until the next version. Mitori asks once a day and sends nothing about you; Settings → Appearance switches it off.
-- Flatpak: the glossary speaks its words, as the other packages do, when the computer has speech-dispatcher with a Japanese voice.
+- Flatpak: the glossary speaks its words, as the other packages do, when speech-dispatcher with a Japanese voice runs on the computer.
 
 #### Improved
 - Sync: an address with http:// shows a warning, as the app password and the notes then go over the network unencrypted. An address without https:// or http:// gets https://.
@@ -27,7 +27,7 @@ Mitori says when a newer version is out, the glossary speaks in the Flatpak too,
 - Shinki: Enter opens the tile in focus, as Space does.
 - Android: starting took several seconds (6.5 s on a Pixel 4), because Mitori looked for the Japanese voice through every language of the phone.
 - Kante and Leinen: labels in capitals kept the small ß between them (“SCHLIEßEN”); now “SCHLIESSEN”.
-- A technique is written the same on every page: with a number its variant stands in the line below, and the attack reads "Attack (variant)".
+- A technique is written the same in every list and in the technique map: with a number its variant stands in the line below, and the attack reads "Attack (variant)". In some lists two techniques with different attacks looked alike before.
 - "All notes", the technique map and the exam grade of a course: a tap on the chosen one no longer makes it look unchosen.
 - A phone at twice the display size: no text or button runs past the edge any more. The disciplines become a drop-down there, fields and figures stand below each other, and previous and next show their icon only.
 
@@ -39,7 +39,7 @@ Mitori meldet, wenn es eine neuere Version gibt, das Glossar spricht auch im Fla
 
 #### Neu
 - Das Startmenü meldet, wenn ein neueres Mitori da ist, mit dem Weg zur Release-Seite. „Jetzt nicht“ blendet den Hinweis bis zur nächsten Version aus. Mitori fragt einmal am Tag und sendet nichts über dich; unter Einstellungen → Darstellung lässt es sich abschalten.
-- Flatpak: Das Glossar spricht seine Wörter vor, wie in den anderen Paketen, wenn der Rechner speech-dispatcher mit einer japanischen Stimme hat.
+- Flatpak: Das Glossar spricht seine Wörter vor, wie in den anderen Paketen, wenn auf dem Rechner speech-dispatcher mit einer japanischen Stimme läuft.
 
 #### Verbessert
 - Abgleich: Eine Adresse mit http:// zeigt eine Warnung, denn App-Passwort und Notizen gehen dann unverschlüsselt durchs Netz. Eine Adresse ohne https:// oder http:// bekommt https://.
@@ -56,7 +56,7 @@ Mitori meldet, wenn es eine neuere Version gibt, das Glossar spricht auch im Fla
 - Shinki: Enter öffnet die Kachel im Fokus, wie die Leertaste.
 - Android: Der Start dauerte mehrere Sekunden (6,5 s auf einem Pixel 4), weil Mitori die japanische Stimme in allen Sprachen des Telefons suchte.
 - Kante und Leinen: Beschriftungen in Großbuchstaben behielten ein kleines ß („SCHLIEßEN“); jetzt „SCHLIESSEN“.
-- Eine Technik steht auf jeder Seite gleich da: Mit Nummer steht ihr Zusatz in der Zeile darunter, und der Angriff heißt überall „Angriff (Zusatz)“.
+- Eine Technik steht in jeder Liste und auf der Technik-Landkarte gleich da: Mit Nummer steht ihr Zusatz in der Zeile darunter, und der Angriff heißt „Angriff (Zusatz)“. In manchen Listen sahen vorher zwei Techniken mit verschiedenem Angriff gleich aus.
 - „Alle Notizen“, Technik-Landkarte und Prüfungsgrad eines Lehrgangs: Ein Tipp auf das schon Gewählte lässt es nicht mehr abgewählt aussehen.
 - Telefon bei doppelter Anzeigegröße: Kein Text und kein Knopf läuft mehr über den Rand. Die Sparten werden dort zur Auswahlliste, Felder und Zahlen stehen untereinander, und Zurück und Weiter zeigen nur ihr Symbol.
 
