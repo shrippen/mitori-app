@@ -730,7 +730,7 @@ Item {
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.margins: Kirigami.Units.largeSpacing
-                text: page.titleText + (!page.compact && page.current.attack ? "  ·  " + page.current.attack : "")
+                text: page.titleText + (!page.compact && page.current.attack ? "  ·  " + Technique.attack(page.current) : "")
                 color: Look.stageTextColor
                 style: Text.Outline
                 styleColor: Look.stageColor

@@ -122,7 +122,7 @@ Kirigami.ScrollablePage {
                 LookLabel {
                     Layout.fillWidth: true
                     visible: text !== ""
-                    text: [page.entry.attack, page.entry.jp].filter(x => x).join(" · ")
+                    text: [Technique.attack(page.entry), Technique.addition(page.entry), page.entry.jp].filter(x => x).join(" · ")
                     color: Look.mutedTextColor
                     wrapMode: Text.Wrap
                 }

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Mitori
+import "technique.js" as Technique
 
 // The training's playlist under the player: numbered, ✓ for the rated ones, a tap jumps there.
 // Rows exist only while it is shown.
@@ -37,8 +38,8 @@ ColumnLayout {
             Layout.fillWidth: true
             focusOnClick: false     // Space stays with the player (play, pause)
             selected: trainingRow.index === list.current
-            text: (trainingRow.index + 1) + ". " + (modelData.title || "")
-            subtitle: [modelData.attack, modelData.gradeName].filter(x => !!x).join(" · ")
+            text: (trainingRow.index + 1) + ". " + Technique.name(modelData)
+            subtitle: [Technique.attack(modelData), Technique.addition(modelData), modelData.gradeName].filter(x => !!x).join(" · ")
             trailing: LookLabel {
                 text: trainingRow.done ? "✓" : ""
                 color: Look.positiveTextColor

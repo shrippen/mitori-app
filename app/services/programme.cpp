@@ -2,6 +2,7 @@
 
 #include "lessons.h"
 #include "searchkey.h"
+#include "techniquename.h"
 
 #include <QCoreApplication>
 #include <QEvent>
@@ -720,13 +721,10 @@ QString Programme::techniqueLabel(const QString &id) const
     if (title.isEmpty()) {
         return {};
     }
-    const auto withExtra = [](const QString &name, const QString &extra) {
-        return extra.isEmpty() ? name : QStringLiteral("%1 (%2)").arg(name, extra);
-    };
     const int nr = e.value(QStringLiteral("nr")).toInt();
     const QString attack = e.value(QStringLiteral("attack")).toString();
     QStringList parts{nr > 0 ? QString::number(nr) : QString(), withExtra(title, e.value(QStringLiteral("extra")).toString()),
-                      attack.isEmpty() ? QString() : withExtra(attack, e.value(QStringLiteral("attackExtra")).toString()),
+                      withExtra(attack, e.value(QStringLiteral("attackExtra")).toString()),
                       (e.value(QStringLiteral("disciplineName")).toString() + u' ' + e.value(QStringLiteral("gradeName")).toString()).trimmed()};
     parts.removeAll(QString());
     return parts.join(QStringLiteral(" · "));

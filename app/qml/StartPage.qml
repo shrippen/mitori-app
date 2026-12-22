@@ -8,6 +8,7 @@ import Mitori
 import "coursedays.js" as CourseDays
 import "grades.js" as Grades
 import "playlists.js" as Playlists
+import "technique.js" as Technique
 
 // Start menu, the owner's decision of 12.11.2026 (entwuerfe/app-entscheidungen.md, "Aufbau": Bento): tiles of different sizes; the programme
 // tile is always twice as wide and twice as high as the others. The tiles show what is theirs (the
@@ -235,7 +236,7 @@ Kirigami.ScrollablePage {
 
                     objectName: "nextTechnique"
                     readonly property var technique: programmeTile.t.next
-                    readonly property string label: technique ? technique.title + (technique.attack ? " · " + technique.attack : "") : ""
+                    readonly property string label: technique ? [Technique.name(technique), Technique.attack(technique)].filter(x => x).join(" · ") : ""
 
                     Layout.fillWidth: true
                     visible: !!technique

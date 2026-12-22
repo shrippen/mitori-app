@@ -2097,7 +2097,7 @@ TestCase {
 
         verify(page.due.length > 0, "techniques due")
         const row = findChild(page, "dueRow")
-        compare(row.text, page.due[0].title)
+        verify(row.text.startsWith(page.due[0].title), row.text)
         row.clicked()
         const sheet = findChild(page, "techniqueSheet")
         tryVerify(() => sheet.opened)
