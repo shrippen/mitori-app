@@ -299,7 +299,7 @@ Kirigami.ScrollablePage {
                         x: Look.unit(16)
                         y: Look.unit(16)
                         width: panel.width - 2 * x
-                        entry: page.paneEntry && page.playable(page.paneEntry) ? page.paneEntry : ({})
+                        entry: page.paneEntry || ({})
                         active: page.isCurrentPage && panel.visible
                     }
 
@@ -371,10 +371,6 @@ Kirigami.ScrollablePage {
     // The legend's words by level, the number first, as the places show it.
     function levelWords() {
         return Practice.levelNames.map((name, l) => l > 0 ? l + " " + name : name)
-    }
-
-    function playable(entry) {
-        return !!entry.video && Videos.available(entry.video.video)
     }
 
     function open(entry) {

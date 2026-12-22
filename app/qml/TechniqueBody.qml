@@ -315,6 +315,7 @@ ColumnLayout {
             onClicked: body.push("NotesPage.qml", { entry: body.entry })
         }
         LookButton {
+            objectName: "sheetCommentButton"
             visible: body.hasComment
             icon.name: "documentinfo"
             text: qsTr("Comment")
