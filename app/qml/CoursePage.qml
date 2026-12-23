@@ -111,11 +111,11 @@ Kirigami.ScrollablePage {
     property bool choosing: false
     property string examDiscipline: ""
     property string examGrade: ""
-    readonly property var examLadder: Courses.revision >= 0 && examDiscipline !== "" ? Courses.ladder(examDiscipline) : []
+    readonly property var examLadder: MyGrades.revision >= 0 && examDiscipline !== "" ? MyGrades.ladder(examDiscipline) : []
 
     function choose() {
         page.examDiscipline = page.course.examDiscipline || Programme.discipline
-        page.examGrade = page.course.examGrade || Courses.nextGrade(page.examDiscipline)
+        page.examGrade = page.course.examGrade || MyGrades.nextGrade(page.examDiscipline)
         page.choosing = true
     }
 
@@ -252,8 +252,8 @@ Kirigami.ScrollablePage {
                 LookLabel {
                     objectName: "examWait"
                     Layout.fillWidth: true
-                    readonly property var wait: Courses.revision >= 0 && page.planned
-                                                ? Courses.waiting(page.course.examDiscipline, page.course.examGrade, page.course.first) : ({})
+                    readonly property var wait: MyGrades.revision >= 0 && page.planned
+                                                ? MyGrades.waiting(page.course.examDiscipline, page.course.examGrade, page.course.first) : ({})
                     text: Grades.waitText(wait)
                     color: Grades.tooEarly(wait) ? Look.neutralTextColor : Look.mutedTextColor
                     wrapMode: Text.Wrap
@@ -288,7 +288,7 @@ Kirigami.ScrollablePage {
                         currentIndex: Programme.disciplines.findIndex(d => d.id === page.examDiscipline)
                         onActivated: index => {
                             page.examDiscipline = Programme.disciplines[index].id
-                            page.examGrade = Courses.nextGrade(page.examDiscipline)
+                            page.examGrade = MyGrades.nextGrade(page.examDiscipline)
                         }
                     }
                     ChipRow {
@@ -299,7 +299,7 @@ Kirigami.ScrollablePage {
 
                             LookChip {
                                 required property var modelData
-                                readonly property bool next: modelData.id === Courses.nextGrade(page.examDiscipline)
+                                readonly property bool next: modelData.id === MyGrades.nextGrade(page.examDiscipline)
 
                                 objectName: "examGrade_" + modelData.id
                                 text: modelData.name + (next ? " · " + qsTr("next") : modelData.passed ? " · " + qsTr("passed") : "")
@@ -313,7 +313,7 @@ Kirigami.ScrollablePage {
                     LookLabel {
                         objectName: "choiceWait"
                         Layout.fillWidth: true
-                        readonly property var wait: page.examGrade !== "" ? Courses.waiting(page.examDiscipline, page.examGrade, page.course.first) : ({})
+                        readonly property var wait: page.examGrade !== "" ? MyGrades.waiting(page.examDiscipline, page.examGrade, page.course.first) : ({})
                         text: page.examGrade !== "" ? qsTr("Waiting time: %1").arg(Grades.waitText(wait)) : qsTr("All grades passed.")
                         color: Grades.tooEarly(wait) ? Look.neutralTextColor : Look.mutedTextColor
                         wrapMode: Text.Wrap
@@ -328,7 +328,7 @@ Kirigami.ScrollablePage {
                             enabled: page.examGrade !== ""
                             text: qsTr("Plan")
                             onClicked: {
-                                if (Courses.planExam(page.uid, page.examDiscipline, page.examGrade)) {
+                                if (MyGrades.planExam(page.uid, page.examDiscipline, page.examGrade)) {
                                     page.choosing = false
                                 }
                             }
@@ -337,7 +337,7 @@ Kirigami.ScrollablePage {
                             objectName: "examNone"
                             text: qsTr("No exam")
                             onClicked: {
-                                if (Courses.planExam(page.uid, "", "")) {
+                                if (MyGrades.planExam(page.uid, "", "")) {
                                     page.choosing = false
                                 }
                             }

@@ -16,6 +16,7 @@
 class Catalog;
 class Courses;
 class Glossary;
+class MyGrades;
 class Practice;
 class PracticeGrade;
 class QJSEngine;
@@ -73,7 +74,7 @@ public:
     static StartBoard *create(QQmlEngine *engine, QJSEngine *);
     // The worker reads the programme through a Programme and an Exam of its own, made from `catalog`
     // and owned by the board, so that they live as long as a run: the services may go first.
-    StartBoard(const Catalog &catalog, Programme *programme, Practice *practice, PracticeGrade *grades, Courses *courses,
+    StartBoard(const Catalog &catalog, Programme *programme, Practice *practice, PracticeGrade *grades, Courses *courses, MyGrades *myGrades,
                Glossary *glossary, QObject *parent = nullptr);
     ~StartBoard() override;
 
@@ -102,6 +103,7 @@ private:
     QPointer<Practice> m_practice;
     QPointer<PracticeGrade> m_grades;
     QPointer<Courses> m_courses;
+    QPointer<MyGrades> m_myGrades;
     QPointer<Glossary> m_glossary;
 
     // What the worker reads (programme, exam): own instances, never the services'.

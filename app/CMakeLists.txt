@@ -71,6 +71,8 @@ qt_add_qml_module(mitori_app
         qml/Main.qml
         qml/StartPage.qml
         qml/ProgrammePage.qml
+        qml/ProgrammeKeys.qml
+        qml/ProgrammePane.qml
         qml/BottomSheet.qml
         qml/SheetHead.qml
         qml/TechniqueSheet.qml
@@ -85,6 +87,21 @@ qt_add_qml_module(mitori_app
         qml/CommentPage.qml
         qml/PlayerPage.qml
         qml/PlayerView.qml
+        qml/PlayerStage.qml
+        qml/PlayerUprightTitle.qml
+        qml/PlayerUpright.qml
+        qml/PlayerSideways.qml
+        qml/PlayerControls.qml
+        qml/PlayerRailButton.qml
+        qml/PlayerToggle.qml
+        qml/PlayerSubtitleSwitch.qml
+        qml/PlayerScrub.qml
+        qml/PlayerTempoRow.qml
+        qml/PlayerSoundToggle.qml
+        qml/PlayerAwakeToggle.qml
+        qml/PlayerPlayButton.qml
+        qml/PlayerNotesButton.qml
+        qml/PlayerRatingBar.qml
         qml/PlayerRatings.qml
         qml/PlayerHistory.qml
         qml/PlayerMini.qml
@@ -245,6 +262,8 @@ qt_add_qml_module(mitori_app
         store/device.h
         services/courses.h
         services/courses.cpp
+        services/mygrades.h
+        services/mygrades.cpp
         services/updates.h
         services/updates.cpp
         services/saveplace.h

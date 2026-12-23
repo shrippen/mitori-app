@@ -25,7 +25,7 @@ Kirigami.ScrollablePage {
     property Item lookScope: LookScope { target: page }
     background: Rectangle { color: Look.backgroundColor }
 
-    readonly property var grades: Courses.revision >= 0 ? Courses.grades : []
+    readonly property var grades: MyGrades.revision >= 0 ? MyGrades.grades : []
 
     // On a tablet sideways: two columns in a page of its own width, in the middle.
     readonly property TypingHold hold: TypingHold { target: page }
@@ -40,8 +40,8 @@ Kirigami.ScrollablePage {
 
         LookLabel {
             Layout.fillWidth: true
-            visible: Courses.errorString !== ""
-            text: Courses.errorString
+            visible: MyGrades.errorString !== ""
+            text: MyGrades.errorString
             color: Look.negativeTextColor
             wrapMode: Text.Wrap
         }
@@ -61,9 +61,9 @@ Kirigami.ScrollablePage {
                     readonly property var passed: page.grades.filter(g => g.discipline === discipline)
                     // The highest grade passed (by rank, not by day: a day may be entered later).
                     readonly property var highest: ladder.filter(g => g.passed).pop()
-                    readonly property var ladder: Courses.revision >= 0 ? Courses.ladder(discipline) : []
-                    readonly property string next: Courses.revision >= 0 ? Courses.nextGrade(discipline) : ""
-                    readonly property var exam: Courses.revision >= 0 ? Courses.nextExam(discipline) : ({})
+                    readonly property var ladder: MyGrades.revision >= 0 ? MyGrades.ladder(discipline) : []
+                    readonly property string next: MyGrades.revision >= 0 ? MyGrades.nextGrade(discipline) : ""
+                    readonly property var exam: MyGrades.revision >= 0 ? MyGrades.nextExam(discipline) : ({})
 
                     objectName: "grades_" + discipline
                     Layout.fillWidth: true
@@ -96,7 +96,7 @@ Kirigami.ScrollablePage {
                                 icon.name: "edit-delete"
                                 text: qsTr("Remove %1").arg(passedRow.modelData.name)
                                 display: QQC2.AbstractButton.IconOnly
-                                onClicked: Courses.removeGrade(passedRow.modelData.uid)
+                                onClicked: MyGrades.removeGrade(passedRow.modelData.uid)
                             }
                         }
                     }
@@ -106,7 +106,7 @@ Kirigami.ScrollablePage {
                     GridLayout {
                         Layout.fillWidth: true
                         columns: Tablet.tight(page.width) ? 1 : 2
-                        visible: Courses.countsFromStart(block.discipline)
+                        visible: MyGrades.countsFromStart(block.discipline)
 
                         LookLabel {
                             text: qsTr("Training since:")
@@ -117,7 +117,7 @@ Kirigami.ScrollablePage {
                             // The saved day; a pick sets `date` itself, so the binding comes back after
                             // it (a sync or a failed save shows the day that counts).
                             function saved() {
-                                const day = Courses.revision >= 0 ? Courses.trainingStart(block.discipline) : ""
+                                const day = MyGrades.revision >= 0 ? MyGrades.trainingStart(block.discipline) : ""
                                 return day ? CourseDays.day(day) : null
                             }
 
@@ -128,7 +128,7 @@ Kirigami.ScrollablePage {
                             date: saved()
                             Accessible.name: qsTr("Start of training")
                             onDateEdited: day => {
-                                Courses.setTrainingStart(block.discipline, day ? CourseDays.iso(day) : "")
+                                MyGrades.setTrainingStart(block.discipline, day ? CourseDays.iso(day) : "")
                                 startField.date = Qt.binding(() => startField.saved())
                             }
                         }
@@ -143,7 +143,7 @@ Kirigami.ScrollablePage {
                                 return ""
                             }
                             const name = (block.ladder.find(g => g.id === block.next) || {}).name || ""
-                            const parts = [qsTr("Next: %1").arg(name), Grades.waitText(Courses.waiting(block.discipline, block.next))]
+                            const parts = [qsTr("Next: %1").arg(name), Grades.waitText(MyGrades.waiting(block.discipline, block.next))]
                             if (block.exam.course) {
                                 parts.push(qsTr("planned: %1, %2").arg(block.exam.place || block.exam.title).arg(Grades.shortDate(block.exam.first)))
                             }
@@ -207,7 +207,7 @@ Kirigami.ScrollablePage {
                                 enabled: gradeBox.currentIndex >= 0 && !!dayField.date && !dayField.invalid
                                 onClicked: {
                                     const grade = block.ladder[gradeBox.currentIndex]
-                                    if (grade && Courses.addGrade(block.discipline, grade.id, CourseDays.iso(dayField.date), placeField.text)) {
+                                    if (grade && MyGrades.addGrade(block.discipline, grade.id, CourseDays.iso(dayField.date), placeField.text)) {
                                         placeField.clear()
                                     }
                                 }

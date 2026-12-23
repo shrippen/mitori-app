@@ -53,7 +53,7 @@ public:
 
     // Whether this version knows the format of the content an entry names.
     static bool knowsContent(const QJsonObject &entry);
-    // Clears up what a quit while loading or a crash while installing left behind.
+    // Clears up what a crash while loading or installing left behind.
     static void repair(const BundleShelf &shelf, const QString &id);
 
 signals:

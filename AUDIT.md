@@ -102,6 +102,8 @@ Aufwand mittel, zwei PRs. Risiko gering bis mittel, `tst_bundles` und `tst_stora
 Beleg: `app/services/bundles.cpp:500-648`, `app/services/bundles.cpp:623`, `app/services/bundles.cpp:632`, `app/services/bundles.cpp:643`, `app/services/bundles.cpp:722`, `app/services/storage.cpp:21`.
 
 ### 9. Bestandsliste: vier große Dateien haben eine klare Trennstelle, der Rest kann bleiben.
+Behoben: #202, #203
+
 Die Bestandsliste nennt, was heute über einer Grenze der Strukturprüfung liegt. In großen Dateien mit mehreren Aufgaben dauert jede Änderung länger, weil man mehr lesen und mehr mitprüfen muss.
 
 An einer Naht trennen sich:

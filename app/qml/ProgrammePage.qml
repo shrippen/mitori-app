@@ -23,6 +23,7 @@ import "links.js" as Links
 //   │ grades    │                       │
 //   │ rows …    │                       │
 //   └───────────┴───────────────────────┘
+// The right pane is ProgrammePane, the keyboard's way through the list ProgrammeKeys.
 Kirigami.Page {
     id: page
 
@@ -126,24 +127,8 @@ Kirigami.Page {
             sheetId = ""
         }
     }
-    // The small player beside the list (tablet), typed for the calls below.
-    readonly property PlayerView player: pane.item as PlayerView
-    // The first tap came (play control, a row, full screen): chosen techniques now play at once.
-    // Here, not in the player: turning the tablet makes the pane anew.
-    property bool started: false
-    // What the small player left when it went, for the pane made anew (same reason):
-    // { id, rate, looping, position, playing, source }; taken once.
-    property var paneRest: null
-    // Follows split, one step behind: the pane still says where it stood before it goes (a Loader
-    // has ended its item's functions by the time anyone hears of it).
-    property bool paneOn: false
-    onSplitChanged: {
-        if (!split && player) {
-            paneRest = player.restState()
-        }
-        paneOn = split
-    }
-    Component.onCompleted: paneOn = split
+    // The small player beside the list (tablet).
+    readonly property PlayerView player: beside.player
 
     title: qsTr("Programme")
 
@@ -282,7 +267,7 @@ Kirigami.Page {
                 // Up and Down scroll (the page's keys) also from a focused row; the list has no
                 // current item of its own to move.
                 keyNavigationEnabled: false
-                Keys.onPressed: event => page.scrollKey(event)
+                Keys.onPressed: event => listKeys.scrollKey(event)
 
                 // Scrolls with the list, so a small screen keeps room for the techniques.
                 header: ColumnLayout {
@@ -461,8 +446,8 @@ Kirigami.Page {
                             subtitle: [entry.jp, entry.nr ? entry.extra : entry.text].filter(x => x).join(" · ")
                             selected: entry.id === (page.paneEntry ? page.paneEntry.id : page.split ? page.lastId : page.returnedId)
                             onClicked: page.open(entry)
-                            Keys.onTabPressed: event => page.tabRow(index, 1, event)
-                            Keys.onBacktabPressed: event => page.tabRow(index, -1, event)
+                            Keys.onTabPressed: event => listKeys.tabRow(index, 1, event)
+                            Keys.onBacktabPressed: event => listKeys.tabRow(index, -1, event)
                             trailing: RowLayout {
                                 spacing: Kirigami.Units.smallSpacing
 
@@ -493,91 +478,36 @@ Kirigami.Page {
             Layout.fillHeight: true
         }
 
-        // The right pane (tablet): the small player, or the sheet of a technique without a video.
-        // The player stays under the sheet, paused: its place and tempo wait for its row.
-        Item {
-            id: rightPane
+        ProgrammePane {
+            id: beside
 
-            objectName: "rightPane"
             visible: page.twoPanes
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            Loader {
-                id: pane
-
-                objectName: "playerPane"
-                anchors.fill: parent
-                active: page.paneOn
-                visible: active && !page.paneEntry
-                onLoaded: {
-                    page.restorePane()
-                    page.resumeFromBig()    // second: what full screen left is newer
-                }
-
-                sourceComponent: PlayerView {
-                    id: paneView
-
-                    compact: true
-                    autoPlay: page.isCurrentPage && page.started && !page.paneEntry
-                    onPlayTapped: page.started = true
-                    playlist: page.playlist
-                    // The chosen technique (also after the pane is made anew, turning the tablet).
-                    index: Math.max(0, page.playlist.findIndex(r => r.id === page.lastId))
-                    // First values only: setList changes both in one step, bindings one after the other.
-                    Component.onCompleted: {
-                        paneView.playlist = page.playlist
-                        paneView.index = paneView.index
-                    }
-                    onShown: id => {
-                        if (id) {
-                            page.lastId = id
-                        }
-                    }
-                    onBigRequested: page.openBig()
-                    onCommentRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: entry })
-                    onNotesRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: entry })
-                }
-            }
-
-            Loader {
-                objectName: "sheetPane"
-                anchors.fill: parent
-                active: !!page.paneEntry
-
-                sourceComponent: LookScrollView {
-                    contentWidth: availableWidth
-                    clip: true
-
-                    Flickable {
-                        id: paneFlick
-
-                        contentHeight: paneBody.implicitHeight + 2 * paneBody.y
-                        boundsBehavior: Flickable.StopAtBounds
-                        readonly property LookFocusFollow focusFollow: LookFocusFollow { flickable: paneFlick }
-
-                        // A column that reads (the clickdummy's `.sheet.inline`).
-                        TechniqueBody {
-                            id: paneBody
-
-                            objectName: "paneSheet"
-                            x: Look.unit(28)
-                            y: Look.unit(28)
-                            width: Math.min(paneFlick.width - 2 * x, Kirigami.Units.gridUnit * 36)
-                            inPane: true
-                            entry: page.paneEntry || ({})
-                            host: page
-                            plays: TechniqueBody.Plays.InHost
-                            onScrollKey: event => paneBody.scrollIn(paneFlick, event)
-                            onPlayRequested: entry => page.play(entry)
-                            // Not in the grade's list: the dialog shows it, the pane keeps its own.
-                            onLessonRequested: entry => page.showDialog(entry)
-                        }
-                    }
-                }
-            }
+            host: page
+            playlist: page.playlist
+            lastId: page.lastId
+            paneEntry: page.paneEntry
+            split: page.split
+            inView: page.isCurrentPage
+            onShown: id => page.lastId = id
+            onBigOpening: page.cameFromPlayer = true
+            onPlayRequested: entry => page.play(entry)
+            onLessonRequested: entry => page.showDialog(entry)
         }
     }
+
+    ProgrammeKeys {
+        id: listKeys
+
+        host: page
+        rowList: list
+        pane: beside
+        rows: page.rows
+        twoPanes: page.twoPanes
+    }
+    Keys.onPressed: event => listKeys.press(event)
 
     TechniqueSheet {
         id: sheet
@@ -620,164 +550,19 @@ Kirigami.Page {
             page.cameFromPlayer = false
         }
     }
-    // The keys scroll the list as ScrollablePage did (Up, Down, Page Up, Page Down, Home, End).
-    // Keys the small player or the sheet beside the list leaves (Up, Down, Page Up, Page Down, End)
-    // stay with them.
-    function scrollBy(dy) {
-        list.contentY = Math.max(list.originY, Math.min(list.originY + list.contentHeight - list.height, list.contentY + dy))
-    }
-    function inPlayer() {
-        return page.inside(page.Window.activeFocusItem, rightPane)
-    }
-    // From the page and from a focused row (the list passes them on before its ScrollView, which
-    // would scroll a whole screen).
-    function scrollKey(event) {
-        if (inPlayer()) {
-            return
-        } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
-            scrollBy((event.key === Qt.Key_Down ? 1 : -1) * Kirigami.Units.gridUnit * 2)
-        } else if (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown) {
-            scrollBy((event.key === Qt.Key_PageDown ? 1 : -1) * list.height * 0.9)
-        } else if (event.key === Qt.Key_Home) {
-            list.positionViewAtBeginning()
-        } else if (event.key === Qt.Key_End) {
-            list.positionViewAtEnd()
-            endAgain.start()
-        } else {
-            return
-        }
-        event.accepted = true
-    }
-    Keys.onPressed: event => {
-        if (event.key === Qt.Key_F6 && page.twoPanes) {
-            page.switchPane()
-            event.accepted = true
-            return
-        }
-        scrollKey(event)
-    }
-    // F6, as the desktop has it: from the list to the player or the sheet beside it, and back to
-    // where the focus was, without a Tab for every row.
-    property Item listFocus: null
-    property string listFocusId: ""     // its technique: the list makes its rows over while it scrolls
-    function switchPane() {
-        if (inPlayer()) {
-            page.focusList()
-            return
-        }
-        page.listFocus = page.Window.activeFocusItem
-        page.listFocusId = page.listFocus && page.listFocus.entry ? page.listFocus.entry.id : ""
-        const first = rightPane.nextItemInFocusChain(true)
-        if (page.inside(first, rightPane)) {
-            first.forceActiveFocus(Qt.TabFocusReason)
-        }
-    }
-    function focusList() {
-        const row = listFocusId === "" ? -1 : page.rows.findIndex(r => r.id === listFocusId)
-        if (row >= 0) {
-            list.positionViewAtIndex(row, ListView.Contain)
-        }
-        const kept = page.listFocus && page.listFocus.visible ? page.listFocus : null
-        const back = (row >= 0 ? list.itemAtIndex(row) : kept) || list
-        back.forceActiveFocus(Qt.TabFocusReason)
-    }
-    // The rows differ in height: until the list made the last ones, its height is an estimate and
-    // End stopped a few pixels short. Once they are made, once more.
-    Timer {
-        id: endAgain
-        interval: 0
-        onTriggered: {
-            if (!list.atYEnd) {
-                list.positionViewAtEnd()
-            }
-        }
-    }
-
     // A row chosen in the list plays beside it; the list shows the row of the technique playing.
     onLastIdChanged: {
-        bigResume = null        // another technique: what full screen left is no longer its place
+        beside.bigResume = null // another technique: what full screen left is no longer its place
         const i = page.playlist.findIndex(r => r.id === page.lastId)
         if (page.player && i >= 0 && page.player.index !== i) {
             page.player.index = i
         }
         // Only within a list: opening the page or tapping a chip leaves the chips in view.
         const row = page.rows.findIndex(r => r.id === page.lastId)
-        if (page.split && row >= 0 && pane.status === Loader.Ready && !page.listChanging) {
+        if (page.split && row >= 0 && beside.ready && !page.listChanging) {
             page.keepTop = false
             list.positionViewAtIndex(row, ListView.Contain)
         }
-    }
-
-    // Tab and Shift+Tab from row to row in the list's order. The list reuses its rows, so the
-    // window's focus chain (the order of the rows as items) left the list after a row or two.
-    // Past the last row the focus leaves the list; before the first it goes to the list's head,
-    // or leaves too when that holds nothing to focus.
-    function tabRow(from, step, event) {
-        const reason = step > 0 ? Qt.TabFocusReason : Qt.BacktabFocusReason
-        event.accepted = true
-        for (let i = from + step; i >= 0 && i < page.rows.length; i += step) {
-            const kind = page.rows[i].kind
-            if (kind !== "entry" && kind !== "info") {
-                continue
-            }
-            list.positionViewAtIndex(i, ListView.Contain)
-            const row = list.itemAtIndex(i) as Item
-            if (row) {
-                row.forceActiveFocus(reason)
-            }
-            return
-        }
-        // Before the first row the chips, which scroll with the rows.
-        const chip = step < 0 ? page.lastInHead() : null
-        if (chip) {
-            chip.forceActiveFocus(reason)
-            list.positionViewAtBeginning()
-            return
-        }
-        // The next item of the window's chain outside the list (the small player, the header).
-        let item = page.Window.activeFocusItem
-        for (let n = 0; item && n < 1000; n++) {
-            item = item.nextItemInFocusChain(step > 0)
-            if (item && !page.inside(item, list)) {
-                item.forceActiveFocus(reason)
-                return
-            }
-        }
-    }
-    // The last item that takes the focus in the list's head (its chips where they scroll), or null.
-    function lastInHead() {
-        const head = list.headerItem
-        let last = null
-        let item = head ? head.nextItemInFocusChain(true) : null
-        for (let n = 0; item && n < 1000 && page.inside(item, head); n++) {
-            last = item
-            item = item.nextItemInFocusChain(true)
-        }
-        return last
-    }
-    // Tab stepped along the focus chain into the list's head ("All notes", then Tab): the list shows
-    // it. Focus that only comes back (a page gone, a dialog closed, another window) moves nothing, and
-    // a chip has no focusReason to tell them apart.
-    property Item focusBefore: null
-    readonly property Item focusNow: page.Window.activeFocusItem
-    onFocusNowChanged: {
-        const before = focusBefore
-        focusBefore = focusNow
-        const head = list.headerItem
-        if (!before || !focusNow || !head || !page.inside(focusNow, head)) {
-            return
-        }
-        if (before.nextItemInFocusChain(true) === focusNow || before.nextItemInFocusChain(false) === focusNow) {
-            list.positionViewAtBeginning()
-        }
-    }
-    function inside(item, ancestor) {
-        for (let p = item; p; p = p.parent) {
-            if (p === ancestor) {
-                return true
-            }
-        }
-        return false
     }
 
     function open(entry) {
@@ -814,7 +599,7 @@ Kirigami.Page {
         }
         page.sheetId = ""
         page.lastId = entry.id
-        page.paneRest = Object.assign({ looping: true }, page.paneRest, { playing: false })
+        beside.paneRest = Object.assign({ looping: true }, beside.paneRest, { playing: false })
         if (page.player) {
             page.player.holdStart = true
         }
@@ -839,12 +624,12 @@ Kirigami.Page {
         }
         sheet.close()
         page.sheetId = ""
-        bigResume = null
+        beside.bigResume = null
         if (page.split) {
             page.playBeside(entry)
             return
         }
-        page.paneRest = { playing: false, looping: true }   // a new player page starts anew, and so does the pane after it; it stands
+        beside.paneRest = { playing: false, looping: true }   // a new player page starts anew, and so does the pane after it; it stands
         page.cameFromPlayer = true
         const playlist = page.rows.filter(r => page.playable(r))
         // The window's page stack returns the new page (the attached PageStack.push returns nothing).
@@ -861,81 +646,11 @@ Kirigami.Page {
     function playBeside(entry) {
         const standing = page.player && page.player.current.id === entry.id && !page.player.playing
         page.sheetId = ""
-        page.started = true
+        beside.started = true
         page.lastId = entry.id
         if (standing) {
             page.player.togglePlay()
         }
-    }
-
-    // A pane made anew (the tablet turned, the window narrowed, back from the grade card): playing
-    // plays on, standing stands, the loop stays. The same technique keeps its tempo and place; another
-    // one chosen meanwhile starts at 1×. A new file of it waits at the chapter's start, as in an open
-    // player, also when full screen left a place in the old one.
-    function restorePane() {
-        const now = page.player
-        const rest = page.paneRest
-        page.paneRest = null
-        if (!now || !rest) {
-            return
-        }
-
-        now.holdStart = !rest.playing
-        now.looping = rest.looping
-        if (rest.id !== now.current.id) {
-            return
-        }
-
-        now.setSpeed(rest.rate)
-        if (rest.source === now.source.toString()) {
-            now.startAt = rest.position
-        } else {
-            now.holdStart = true
-            page.bigResume = null
-        }
-    }
-
-    // The small player goes full screen where it stands; back here it stays where it was, playing
-    // or paused as full screen left it. The pane may be gone by then (a window turned for full screen is no longer wide): the values
-    // wait until it is made anew.
-    property var bigResume: null
-    function resumeFromBig() {
-        const now = page.player
-        if (!now || !bigResume) {
-            return
-        }
-        now.holdStart = !bigResume.playing
-        now.looping = bigResume.looping
-        now.setSpeed(bigResume.rate)
-        if (now.duration > 0) {
-            now.seek(bigResume.position)
-            if (bigResume.playing) {
-                now.resume()
-            }
-        } else {
-            now.startAt = bigResume.position    // still loading: restart() would go to the start
-        }
-        bigResume = null
-    }
-    function openBig() {
-        const wasPlaying = page.player.willPlay()   // before started: it asks autoPlay
-        page.started = true     // full screen plays
-        page.cameFromPlayer = true
-        const small = page.player
-        const window = page.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow
-        const player = window.pageStack.push(Qt.resolvedUrl("PlayerPage.qml"), {
-            playlist: small.playlist, index: small.index, bigOnly: true, startAt: small.placeNow(), looping: small.looping
-        }) as PlayerPage
-        player.setSpeed(small.rate)
-        player.big = true
-        // Back in the small player: the same place, tempo and loop.
-        // Left before its file loaded, full screen played nothing: as the small player was.
-        player.bigEnded.connect((position, rate, looping, playing) => {
-            bigResume = { position: position, rate: rate, looping: looping,
-                          playing: player.startPending ? wasPlaying : playing }
-            resumeFromBig()
-        })
-        player.shown.connect(id => page.lastId = id)
     }
 
     // Reads Videos.folder so that bindings calling it follow a new folder from the settings.

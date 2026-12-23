@@ -36,8 +36,8 @@ Kirigami.ScrollablePage {
     }
     property string discipline: Programme.discipline
     // The grades passed in the discipline, oldest first, and its next planned exam.
-    readonly property var passed: Courses.revision >= 0 ? Courses.grades.filter(g => g.discipline === discipline).reverse() : []
-    readonly property var exam: Courses.revision >= 0 ? Courses.nextExam(discipline) : ({})
+    readonly property var passed: MyGrades.revision >= 0 ? MyGrades.grades.filter(g => g.discipline === discipline).reverse() : []
+    readonly property var exam: MyGrades.revision >= 0 ? MyGrades.nextExam(discipline) : ({})
     // The last eight exam rounds of the discipline, oldest first.
     readonly property var rounds: Practice.revision >= 0 ? Practice.rounds(discipline, 8) : []
 

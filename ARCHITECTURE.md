@@ -19,7 +19,7 @@ uses too.
 | `app/qml/` | The pages and their components: display only. Small display helpers without state in `*.js`. |
 | `app/qml/Look/` | The one way from a page to a style: one component per element, with a Kante and a Shinki form (`+shinki/`). |
 | `app/qml/Kante/`, `shinki/` | The two styles. Kante is a synced copy, never edited here. Shinki is this project's own: values in `tokens.json`, components in `qml/Shinki`, rules in `README.md`. |
-| `app/services/` | What QML talks to: one C++ object per topic (programme, practice, notes, exam, courses, glossary, videos and bundles, backup, sync, appearance, storage). The logic of the app. Apart from `programme`, its suggestion search (`suggestion`) and technique map (`techniquemap`). |
+| `app/services/` | What QML talks to: one C++ object per topic (programme, practice, notes, exam, courses, grades, glossary, videos and bundles, backup, sync, appearance, storage). The logic of the app. Apart from `programme`, its suggestion search (`suggestion`) and technique map (`techniquemap`). |
 | `app/catalog/` | The programme data, read from the built-in `mitori-daten.json`, and the questions about them (discipline, grade, lesson); it tells of a change of language. |
 | `app/store/` | Everything kept or exchanged: the two databases (practice log, course book), files and archives, the bundle shelf with its decryption, secrets, the WebDAV client, readers and writers of formats (calendar, subtitles, zip). No logic of the app. |
 | `app/player/` | Playing: which decoders exist, speaking a word. |
