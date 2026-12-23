@@ -47,6 +47,8 @@ Beleg: `app/qml/BackupPage.qml:346-359`, `app/qml/BackupPage.qml:376-378`, `app/
 
 ### 4. Notizen zu Techniken und zu Lehrgängen teilen sich noch nicht alles.
 
+Erster Teil (Eingabezeile) behoben: #207. Zweiter Teil (Techniken nicht mehr im Programm) offen.
+
 Zwei Reste sind vom letzten Aufräumen geblieben. Die Eingabezeile mit Textfeld, Foto und Hinzufügen steht auf beiden Seiten fast gleich. Eine Verbesserung am Eingeben muss also zweimal gemacht werden.
 
 Der zweite Rest betrifft Techniken, die es im Programm nicht mehr gibt. Diesen Fall behandeln sechs Dateien jeweils selbst, mit demselben Satz und verschieden gebautem Ersatzeintrag. Eine neue Seite, die Techniken zeigt, muss den Fall kennen und wieder nachbauen.

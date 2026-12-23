@@ -168,4 +168,26 @@ TestCase {
         mouseClick(findChild(page.leaveAsk.contentItem, "leaveDiscard"))
         tryVerify(() => window.pageStack.currentItem !== page, 3000, "discarded")
     }
+
+    // A save that fails leaves the typed text, and a photo that found no note goes again.
+    function test_compose_failed_save_data() {
+        return [{ tag: "NotesPage", field: "compose", media: "noteMedia", fail: page => page.entry = { id: "" } },
+                { tag: "CoursePage", field: "courseCompose", media: "courseMedia", fail: page => page.uid = "gone" }]
+    }
+    function test_compose_failed_save(row) {
+        const page = push(row.tag, row.tag === "NotesPage" ? { entry: entry } : { uid: course })
+        const field = findChild(page, row.field)
+        const name = Media.importPhoto("file://" + testMediaDir + "/foto.png")
+        verify(Media.exists(name))
+
+        // Without the wait of an event loop turn: a notebook that is gone leaves on the next one.
+        row.fail(page)
+        field.text = "bleibt stehen"
+        field.accepted()
+        compare(field.text, "bleibt stehen")
+        findChild(page.footer, row.media).attached(name)
+        compare(field.text, "bleibt stehen")
+        verify(!Media.exists(name), "the photo is discarded")
+        field.clear()
+    }
 }

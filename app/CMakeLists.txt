@@ -157,6 +157,7 @@ qt_add_qml_module(mitori_app
         qml/MediaView.qml
         qml/MediaVoice.qml
         qml/MediaCompose.qml
+        qml/NoteCompose.qml
         qml/CameraPage.qml
         qml/ScanPage.qml
         qml/ConflictsPage.qml
