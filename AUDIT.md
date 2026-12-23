@@ -45,6 +45,8 @@ Aufwand klein für den ersten Schritt, mittel für den zweiten. Risiko gering, d
 Beleg: `app/qml/NotesPage.qml:331`, `app/qml/CoursePage.qml:568`, `app/qml/AllNotesPage.qml:218`, `app/qml/NoteRow.qml:64`, `app/qml/TechniqueBody.qml:243`, `app/qml/NotesPage.qml:36`, `app/qml/CoursePage.qml:86`, `app/qml/NotesPage.qml:92`, `app/qml/CoursePage.qml:150`.
 
 ### 4. Der Rahmen des Technik-Blatts ist für das Blatt zum Exportieren abgeschrieben.
+Behoben: #201
+
 Beide Blätter kommen im Stil Shinki von unten und stehen sonst in der Mitte. Größe, Lage, Hintergrund, Kopf mit Schließknopf und das Blättern mit der Tastatur stehen in beiden Dateien fast gleich. Darin stecken auch Umwege um Eigenheiten der benutzten Oberflächenbibliothek. Ändert sich diese, muss jede Korrektur zweimal gemacht werden, und ein drittes Blatt wäre die nächste Kopie.
 
 Vorschlag: Ein gemeinsamer Baustein „Blatt“ mit Rahmen, Kopf und Tasten; beide Blätter liefern nur ihren Inhalt.
