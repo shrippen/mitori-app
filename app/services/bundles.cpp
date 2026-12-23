@@ -3,7 +3,6 @@
 #include "catalog.h"
 #include "diskspace.h"
 
-#include <QCoreApplication>
 #include <QDir>
 #include <QFutureWatcher>
 #include <QJsonArray>
@@ -76,12 +75,16 @@ Bundles::Bundles(const QUrl &manifest, BundleShelf &shelf, QObject *parent)
     connect(&BundleShelf::notifier(), &BundleShelfNotifier::changed, this, &Bundles::networkChanged);
 }
 
-// A new catalog (Appearance::setLanguage) may bring the titles' other language.
+// A new language may bring the titles' other one.
 void Bundles::watchLanguage()
 {
-    if (auto *app = QCoreApplication::instance()) {
-        app->installEventFilter(this);
-    }
+    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, [this] {
+        if (m_language == Catalog::language()) {
+            return;
+        }
+        m_language = Catalog::language();
+        emit changed();
+    });
 }
 
 // Wi-Fi or a cable may come after a bundle began to wait for it (State::Waiting).
@@ -107,16 +110,6 @@ void Bundles::networkChanged()
             load(id);
         }
     }
-}
-
-bool Bundles::eventFilter(QObject *watched, QEvent *event)
-{
-    if (event->type() == QEvent::LanguageChange && watched == QCoreApplication::instance()
-        && m_language != Catalog::language()) {
-        m_language = Catalog::language();
-        emit changed();
-    }
-    return QObject::eventFilter(watched, event);
 }
 
 Bundles::~Bundles()

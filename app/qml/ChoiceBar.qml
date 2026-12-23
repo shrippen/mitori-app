@@ -7,7 +7,7 @@ import Mitori
 FocusScope {
     id: choice
 
-    property var model: Programme.disciplines.map(d => d.kurzname)
+    property var model: Programme.disciplines.map(d => Programme.shortName(d.id))
     property int currentIndex: 0
     property string label: qsTr("Discipline")
     readonly property bool fits: segments.implicitWidth <= width

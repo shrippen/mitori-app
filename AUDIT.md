@@ -80,6 +80,8 @@ Aufwand klein bis mittel, zwei PRs. Risiko gering bis mittel, weil es um Nutzerd
 Beleg: `app/store/practicelog.cpp:46`, `app/store/practicelog.cpp:64-94`, `app/store/practicelog.cpp:524`, `app/store/coursebook.cpp:87`, `app/store/coursebook.cpp:116-148`, `app/store/coursebook.cpp:658`, `app/store/userdata.h`, `app/services/sync.cpp:329-336`, `app/services/sync.cpp:361-375`.
 
 ### 7. Der Rest des alten Fundes 8: Dienste und Seiten lesen Programmdaten noch mit Feldnamen, und sieben Dienste warten einzeln auf einen Sprachwechsel.
+Behoben: #202
+
 Disziplin und Grad fragen die Dienste inzwischen beim Katalog ab, also bei dem Teil, der die Programmdaten einliest. Felder wie Kurzname, Wartezeit, Gruppen und Techniken lesen sie weiter direkt unter dem Namen aus der Datendatei. Sechs Seiten tun das mit dem Kurznamen ebenso. Wird ein Feld umbenannt, meldet das beim Bauen niemand; die App zeigt dann Lücken. Das Programm durchläuft zudem alle Disziplinen und Grade an zwei Stellen mit eigenem Code. Einen Sprachwechsel muss jeder neue Dienst mit Texten aus dem Katalog selbst bemerken.
 
 Vorschlag: Der Katalog beantwortet auch diese Fragen und meldet den Sprachwechsel selbst; im Programm bleibt ein einziger Durchlauf.

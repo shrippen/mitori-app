@@ -11,8 +11,6 @@ app/qml/ProgrammePage.qml	scrollKey	nesting=5
 app/qml/SearchPage.qml	openRow	nesting=6
 app/services/backup.cpp	Backup::merge	ccn=19
 app/services/bundles.cpp	Bundles::bundles	ccn=19
-app/services/programme.cpp	-	lines=842
-app/services/programme.cpp	Programme::entry	nesting=5
 app/services/searchkey.h	NamedIn::endsClause	ccn=20
 app/services/searchkey.h	searchExcerpt	ccn=22
 app/services/searchkey.h	searchKey	ccn=19 nesting=5

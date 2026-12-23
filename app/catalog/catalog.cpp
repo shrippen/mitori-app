@@ -2,6 +2,8 @@
 
 #include <atomic>
 
+#include <QCoreApplication>
+#include <QEvent>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -59,6 +61,27 @@ QVariantMap byId(const QVariantList &list, const QString &id)
 }
 
 } // namespace
+
+CatalogNotifier::CatalogNotifier()
+{
+    if (auto *app = QCoreApplication::instance()) {
+        app->installEventFilter(this);
+    }
+}
+
+bool CatalogNotifier::eventFilter(QObject *watched, QEvent *event)
+{
+    if (event->type() == QEvent::LanguageChange && watched == QCoreApplication::instance()) {
+        emit languageChanged();
+    }
+    return QObject::eventFilter(watched, event);
+}
+
+CatalogNotifier &Catalog::notifier()
+{
+    static CatalogNotifier notifier;
+    return notifier;
+}
 
 Catalog::Language Catalog::language()
 {
@@ -129,7 +152,47 @@ QString Catalog::gradeTitle(const QString &discipline, const QString &grade) con
     if (name.isEmpty()) {
         return {};
     }
-    return this->discipline(discipline).value(QStringLiteral("kurzname")).toString() + QLatin1Char(' ') + name;
+    return shortName(discipline) + QLatin1Char(' ') + name;
+}
+
+QString Catalog::shortName(const QString &discipline) const
+{
+    return this->discipline(discipline).value(QStringLiteral("kurzname")).toString();
+}
+
+QVariantList Catalog::groups(const QString &discipline) const
+{
+    return this->discipline(discipline).value(QStringLiteral("gruppen")).toList();
+}
+
+QVariantList Catalog::techniques(const QString &discipline, const QString &grade) const
+{
+    QVariantList techniques = this->discipline(discipline).value(QStringLiteral("techniken")).toList();
+    techniques.removeIf([&grade](const QVariant &t) { return t.toMap().value(QStringLiteral("grad")).toString() != grade; });
+    return techniques;
+}
+
+// {"wartezeit": {"jahre": 1, "nach": "beginn"}}, `nach` only for a wait from the start of training.
+Catalog::WaitingTime Catalog::waitingTime(const QString &discipline, const QString &grade) const
+{
+    const QVariantMap wait = this->grade(discipline, grade).value(QStringLiteral("wartezeit")).toMap();
+    const bool fromStart = wait.value(QStringLiteral("nach")).toString() == QLatin1String("beginn");
+    return {wait.value(QStringLiteral("jahre")).toInt(), fromStart ? After::TrainingStart : After::PreviousGrade};
+}
+
+// Each grade names its last form (`bis`); it starts after the last one of the grades before.
+Catalog::FormRange Catalog::formRange(const QString &discipline, const QString &grade) const
+{
+    int previous = 0;
+    for (const QVariant &g : grades(discipline)) {
+        const QVariantMap map = g.toMap();
+        const int upTo = map.value(QStringLiteral("bis")).toInt();
+        if (map.value(QStringLiteral("id")).toString() == grade) {
+            return {previous + 1, upTo};
+        }
+        previous = upTo > 0 ? upTo : previous;
+    }
+    return {};
 }
 
 QVariantList Catalog::glossary() const

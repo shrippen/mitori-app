@@ -67,7 +67,7 @@ Kirigami.Page {
             rightPadding: notesView.rightPadding        // in line with the notes
 
             Repeater {
-                model: [{ id: "", name: qsTr("All") }].concat(Programme.disciplines.map(d => ({ id: d.id, name: d.kurzname })))
+                model: [{ id: "", name: qsTr("All") }].concat(Programme.disciplines.map(d => ({ id: d.id, name: Programme.shortName(d.id) })))
                                                      .concat(page.hasLessonChip
                                                              ? [{ id: page.lessonsFilter, name: qsTr("Learning videos") }] : [])
                                                      .concat([{ id: page.coursesFilter, name: qsTr("Courses") }])

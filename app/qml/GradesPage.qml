@@ -75,7 +75,7 @@ Kirigami.ScrollablePage {
                         Layout.fillWidth: true
                         Layout.topMargin: !page.wide && block.index > 0 ? Kirigami.Units.largeSpacing : 0
                         rule: true
-                        text: block.modelData.kurzname + " · "
+                        text: Programme.shortName(block.modelData.id) + " · "
                               + (block.highest ? qsTr("last %1").arg(block.highest.name) : qsTr("no grade yet"))
                     }
 

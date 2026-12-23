@@ -57,9 +57,6 @@ signals:
     // Each call of say(), with or without a voice (the UI test counts them).
     void sayRequested(const QString &speech);
 
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
-
 private:
     void load();
 

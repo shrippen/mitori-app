@@ -43,7 +43,7 @@ Kirigami.ScrollablePage {
             const ladder = Courses.ladder(d.id)
             const passed = ladder.filter(g => g.passed)
             if (passed.length > 0) {
-                parts.push(d.kurzname + " " + passed[passed.length - 1].name)
+                parts.push(Programme.shortName(d.id) + " " + passed[passed.length - 1].name)
             }
         }
         if (grades.length === 0) {

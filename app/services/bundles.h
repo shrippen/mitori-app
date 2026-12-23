@@ -72,8 +72,6 @@ public:
     Bundles(const QUrl &manifest, BundleShelf &shelf, QObject *parent = nullptr);
     ~Bundles() override;
 
-    bool eventFilter(QObject *watched, QEvent *event) override;
-
     QVariantList bundles() const;
     ManifestState manifestState() const { return ManifestState(m_download.state()); }
     bool unlocking() const { return m_unlocking; }
