@@ -472,7 +472,7 @@ Kirigami.Page {
             return Technique.name(found) + (found.jp ? "  " + found.jp : "")
         }
         if (row.kind === "comment") {
-            return found.title
+            return Technique.name(found)
         }
         if (row.kind === "courseEntry") {
             return found.excerpt
@@ -490,7 +490,7 @@ Kirigami.Page {
                     Technique.attack(found), Technique.addition(found)].filter(x => x).join(" · ")
         }
         if (row.kind === "comment") {
-            return found.excerpt
+            return [Technique.addition(found), found.excerpt].filter(x => x).join(" · ")
         }
         if (row.kind === "courseEntry") {
             return [found.title, CourseDays.range(found.first, found.last)].filter(x => x).join(" · ")
@@ -498,7 +498,7 @@ Kirigami.Page {
         if (row.kind !== "note") {
             return ""
         }
-        return [page.noteEntry(found.entry).title, found.created.toLocaleDateString(Qt.locale(), Locale.ShortFormat)].filter(x => x).join(" · ")
+        return [Technique.name(page.noteEntry(found.entry)), found.created.toLocaleDateString(Qt.locale(), Locale.ShortFormat)].filter(x => x).join(" · ")
     }
 
     // A note's technique; one no longer in the programme (a newer catalogue) keeps its notes.
