@@ -36,6 +36,8 @@ Aufwand klein. Risiko gering, der Oberflächentest prüft Kalender und Legende d
 Beleg: `app/qml/StartDays.qml:18`, `app/qml/StatsPage.qml:54`, `app/qml/StatsPage.qml:162`, `app/qml/TodayPage.qml:205`, `app/qml/TodayPage.qml:230`, `app/qml/YearsPage.qml:45`, `app/qml/YearsPage.qml:79`, `app/qml/ProgrammePage.qml:373`, `app/qml/TechniqueBody.qml:274`, `app/qml/VideosPage.qml:202`.
 
 ### 3. Notizen zu einer Technik und Einträge im Lehrgangsheft sind zwei Bauten für dasselbe.
+Behoben: #200
+
 Beide Seiten ordnen Notizen nach Tagen und fragen beim Verlassen mit angefangenem Text nach, jede mit eigenem, fast gleichem Code. Auch die Regel, wie eine Notiz ohne Text heißt („Foto“ oder „Sprachnotiz“), steht fünfmal in der Oberfläche. Käme eine weitere Art von Anhang dazu, etwa ein kurzes Video, müsste man alle fünf Stellen finden. Jede übersehene zeigte eine leere Zeile.
 
 Vorschlag: Zuerst eine gemeinsame Funktion für den Namen einer Notiz ohne Text, danach ein gemeinsamer Baustein für die nach Tagen geordnete Liste.
