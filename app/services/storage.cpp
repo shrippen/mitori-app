@@ -1,13 +1,13 @@
 #include "storage.h"
 
 #include "bundleshelf.h"
+#include "diskspace.h"
 #include "storageplaces.h"
 #include "videomove.h"
 
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
-#include <QStorageInfo>
 
 namespace {
 // The folder the videos get on a card: beside what else the app may keep there one day.
@@ -16,21 +16,6 @@ const QString kCardFolder = QStringLiteral("bundles");
 const QString kPickedFolder = QStringLiteral("Mitori");
 // Space kept free beyond the videos: a full card fails late and slowly.
 constexpr qint64 kReserve = 200LL * 1024 * 1024;
-
-// The nearest folder of a path that exists (a new place may not exist yet).
-QString existing(const QString &path)
-{
-    QString p = QDir::cleanPath(path);
-    while (!QFileInfo::exists(p) && QFileInfo(p).absolutePath() != p) {
-        p = QFileInfo(p).absolutePath();
-    }
-    return p;
-}
-
-qint64 freeAt(const QString &path)
-{
-    return QStorageInfo(existing(path)).bytesAvailable();
-}
 }
 
 Storage::Storage(QObject *parent)
@@ -62,7 +47,7 @@ QVariantList Storage::places() const
         return QVariantMap{{QStringLiteral("path"), path},
                            {QStringLiteral("name"), name},
                            {QStringLiteral("kind"), QVariant::fromValue(kind)},
-                           {QStringLiteral("free"), freeAt(path)},
+                           {QStringLiteral("free"), DiskSpace::freeAt(path)},
                            {QStringLiteral("current"), QDir::cleanPath(path) == now}};
     };
 
@@ -93,11 +78,7 @@ bool Storage::reachable() const
 
 bool Storage::picksFolder() const
 {
-#ifdef Q_OS_ANDROID
-    return false;
-#else
-    return true;
-#endif
+    return StoragePlaces::picksFolder();
 }
 
 void Storage::moveTo(const QString &path)
@@ -129,7 +110,7 @@ void Storage::moveTo(const QString &path)
 
     auto move = std::make_shared<VideoMove>(from, path, folders);
     m_total = move->total();
-    if (freeAt(path) < m_total + kReserve && QStorageInfo(existing(path)).device() != QStorageInfo(existing(from)).device()) {
+    if (DiskSpace::freeAt(path) < m_total + kReserve && !DiskSpace::sameDisk(path, from)) {
         fail(tr("Not enough space there: the videos need %1 MB.").arg(m_total / (1000 * 1000)));
         return;
     }

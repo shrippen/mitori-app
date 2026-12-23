@@ -9,7 +9,6 @@
 #include <QUuid>
 #include <QVariant>
 
-#include "writeahead.h"
 
 namespace {
 
@@ -82,19 +81,6 @@ QVariant bound(const QString &s)
     return s.isNull() ? QVariant(QString(QLatin1String(""))) : QVariant(s);
 }
 
-// Whether a table has a column (a step that adds one runs again on a file set back by hand or a
-// test, as the steps with IF NOT EXISTS do).
-bool hasColumn(QSqlQuery &q, const QString &table, const QString &column)
-{
-    q.exec(QStringLiteral("PRAGMA table_info(%1)").arg(table));
-    while (q.next()) {
-        if (q.value(1).toString() == column) {
-            return true;
-        }
-    }
-    return false;
-}
-
 QString newUid()
 {
     return QUuid::createUuid().toString(QUuid::WithoutBraces);
@@ -109,114 +95,70 @@ QString tagUid(const QString &entry, const QString &technique)
 } // namespace
 
 CourseBook::CourseBook()
-    : m_connection(QStringLiteral("coursebook-") + newUid())
+    : m_db(QStringLiteral("coursebook"))
 {
 }
 
-CourseBook::~CourseBook()
+// The steps from an empty file to the schema of today; one is never changed after its release.
+QList<UserDb::Step> CourseBook::steps()
 {
-    if (QSqlDatabase::contains(m_connection)) {
-        QSqlDatabase::database(m_connection).close();
-        QSqlDatabase::removeDatabase(m_connection);
-    }
+    using namespace Qt::StringLiterals;
+    return {
+        // 1: the courses and their entries.
+        [](QSqlQuery &q) {
+            return UserDb::run(q, {u"CREATE TABLE courses (uid TEXT PRIMARY KEY, calendar_uid TEXT NOT NULL DEFAULT '',"
+                                   " title TEXT NOT NULL, first TEXT NOT NULL, last TEXT NOT NULL, place TEXT NOT NULL DEFAULT '',"
+                                   " teacher TEXT NOT NULL DEFAULT '', info TEXT NOT NULL DEFAULT '',"
+                                   " announcement TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, changed INTEGER NOT NULL,"
+                                   " device TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)"_s,
+                                   u"CREATE TABLE entries (uid TEXT PRIMARY KEY, course TEXT NOT NULL, text TEXT NOT NULL,"
+                                   " created INTEGER NOT NULL, changed INTEGER NOT NULL, device TEXT NOT NULL,"
+                                   " deleted INTEGER NOT NULL DEFAULT 0)"_s,
+                                   u"CREATE INDEX entries_course ON entries (course)"_s});
+        },
+        // 2: the user's grades and an exam planned on a course.
+        [](QSqlQuery &q) {
+            return UserDb::run(q, {u"ALTER TABLE courses ADD COLUMN exam_discipline TEXT NOT NULL DEFAULT ''"_s,
+                                   u"ALTER TABLE courses ADD COLUMN exam_grade TEXT NOT NULL DEFAULT ''"_s,
+                                   u"CREATE TABLE grades (uid TEXT PRIMARY KEY, discipline TEXT NOT NULL, grade TEXT NOT NULL,"
+                                   " day TEXT NOT NULL, place TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL,"
+                                   " changed INTEGER NOT NULL, device TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)"_s});
+        },
+        // 3: a photo or voice note on an entry (the file's name in the media folder, "" for none).
+        [](QSqlQuery &q) {
+            return UserDb::hasColumn(q, u"entries"_s, u"media"_s)
+                || q.exec(u"ALTER TABLE entries ADD COLUMN media TEXT NOT NULL DEFAULT ''"_s);
+        },
+        // 4: when the user began training in a discipline (a grade's waiting time may count from it);
+        // the discipline is the uid, so two devices merge into one row.
+        [](QSqlQuery &q) {
+            return UserDb::run(q, {u"CREATE TABLE IF NOT EXISTS starts (uid TEXT PRIMARY KEY, day TEXT NOT NULL,"
+                                   " created INTEGER NOT NULL, changed INTEGER NOT NULL, device TEXT NOT NULL,"
+                                   " deleted INTEGER NOT NULL DEFAULT 0)"_s});
+        },
+        // 5: the techniques an entry is linked to.
+        [](QSqlQuery &q) {
+            return UserDb::run(q, {u"CREATE TABLE IF NOT EXISTS entry_tags (uid TEXT PRIMARY KEY, entry TEXT NOT NULL,"
+                                   " technique TEXT NOT NULL, created INTEGER NOT NULL, changed INTEGER NOT NULL,"
+                                   " device TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)"_s,
+                                   u"CREATE INDEX IF NOT EXISTS entry_tags_entry ON entry_tags (entry)"_s,
+                                   u"CREATE INDEX IF NOT EXISTS entry_tags_technique ON entry_tags (technique)"_s});
+        },
+    };
 }
 
 bool CourseBook::open(const QString &path)
 {
-    QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), m_connection);
-    db.setDatabaseName(path);
-    if (!db.open()) {
-        m_error = db.lastError().text();
+    const QList<UserDb::Step> all = steps();
+    Q_ASSERT(all.size() == schemaVersion);
+    const UserDb::Opened opened = m_db.open(path, all);
+    if (opened == UserDb::Opened::Newer) {
+        m_error = QCoreApplication::translate("CourseBook", "it comes from a newer Mitori (schema %1); update Mitori").arg(m_db.version());
         return false;
     }
-    WriteAhead::enable(db);
-    return migrate();
-}
-
-// user_version holds the schema; each step brings it one version further.
-bool CourseBook::migrate()
-{
-    QSqlDatabase db = QSqlDatabase::database(m_connection);
-    QSqlQuery q(db);
-    q.exec(QStringLiteral("PRAGMA user_version"));
-    const int version = q.next() ? q.value(0).toInt() : 0;
-    if (version > schemaVersion) {
-        m_error = QCoreApplication::translate("CourseBook", "it comes from a newer Mitori (schema %1); update Mitori").arg(version);
+    if (opened == UserDb::Opened::Failed) {
+        m_error = m_db.errorString();
         return false;
-    }
-    if (version < 1) {
-        const bool ok = db.transaction()
-            && q.exec(QStringLiteral("CREATE TABLE courses (uid TEXT PRIMARY KEY, calendar_uid TEXT NOT NULL DEFAULT '',"
-                                     " title TEXT NOT NULL, first TEXT NOT NULL, last TEXT NOT NULL, place TEXT NOT NULL DEFAULT '',"
-                                     " teacher TEXT NOT NULL DEFAULT '', info TEXT NOT NULL DEFAULT '',"
-                                     " announcement TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, changed INTEGER NOT NULL,"
-                                     " device TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)"))
-            && q.exec(QStringLiteral("CREATE TABLE entries (uid TEXT PRIMARY KEY, course TEXT NOT NULL, text TEXT NOT NULL,"
-                                     " created INTEGER NOT NULL, changed INTEGER NOT NULL, device TEXT NOT NULL,"
-                                     " deleted INTEGER NOT NULL DEFAULT 0)"))
-            && q.exec(QStringLiteral("CREATE INDEX entries_course ON entries (course)"))
-            && q.exec(QStringLiteral("PRAGMA user_version = 1"))
-            && db.commit();
-        if (!ok) {
-            m_error = q.lastError().text();
-            db.rollback();
-            return false;
-        }
-    }
-
-    // 2: the user's grades and an exam planned on a course.
-    if (version < 2) {
-        const bool ok = db.transaction()
-            && q.exec(QStringLiteral("ALTER TABLE courses ADD COLUMN exam_discipline TEXT NOT NULL DEFAULT ''"))
-            && q.exec(QStringLiteral("ALTER TABLE courses ADD COLUMN exam_grade TEXT NOT NULL DEFAULT ''"))
-            && q.exec(QStringLiteral("CREATE TABLE grades (uid TEXT PRIMARY KEY, discipline TEXT NOT NULL, grade TEXT NOT NULL,"
-                                     " day TEXT NOT NULL, place TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL,"
-                                     " changed INTEGER NOT NULL, device TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)"))
-            && q.exec(QStringLiteral("PRAGMA user_version = 2"))
-            && db.commit();
-        if (!ok) {
-            m_error = q.lastError().text();
-            db.rollback();
-            return false;
-        }
-    }
-
-    // 3: a photo or voice note on an entry (the file's name in the media folder, "" for none).
-    if (version < 3) {
-        const bool ok = (hasColumn(q, QStringLiteral("entries"), QStringLiteral("media"))
-                         || q.exec(QStringLiteral("ALTER TABLE entries ADD COLUMN media TEXT NOT NULL DEFAULT ''")))
-            && q.exec(QStringLiteral("PRAGMA user_version = 3"));
-        if (!ok) {
-            m_error = q.lastError().text();
-            return false;
-        }
-    }
-
-    // 4: when the user began training in a discipline (a grade's waiting time may count from it);
-    // the discipline is the uid, so two devices merge into one row.
-    if (version < 4) {
-        const bool ok = q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS starts (uid TEXT PRIMARY KEY, day TEXT NOT NULL,"
-                                              " created INTEGER NOT NULL, changed INTEGER NOT NULL, device TEXT NOT NULL,"
-                                              " deleted INTEGER NOT NULL DEFAULT 0)"))
-            && q.exec(QStringLiteral("PRAGMA user_version = 4"));
-        if (!ok) {
-            m_error = q.lastError().text();
-            return false;
-        }
-    }
-
-    // 5: the techniques an entry is linked to.
-    if (version < 5) {
-        const bool ok = q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS entry_tags (uid TEXT PRIMARY KEY, entry TEXT NOT NULL,"
-                                              " technique TEXT NOT NULL, created INTEGER NOT NULL, changed INTEGER NOT NULL,"
-                                              " device TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)"))
-            && q.exec(QStringLiteral("CREATE INDEX IF NOT EXISTS entry_tags_entry ON entry_tags (entry)"))
-            && q.exec(QStringLiteral("CREATE INDEX IF NOT EXISTS entry_tags_technique ON entry_tags (technique)"))
-            && q.exec(QStringLiteral("PRAGMA user_version = 5"));
-        if (!ok) {
-            m_error = q.lastError().text();
-            return false;
-        }
     }
     return true;
 }
@@ -224,7 +166,7 @@ bool CourseBook::migrate()
 QHash<QString, QDate> CourseBook::starts() const
 {
     QHash<QString, QDate> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT uid, day FROM starts WHERE deleted = 0"));
     while (q.next()) {
         result.insert(q.value(0).toString(), QDate::fromString(q.value(1).toString(), kDateFormat));
@@ -235,7 +177,7 @@ QHash<QString, QDate> CourseBook::starts() const
 bool CourseBook::setStart(const QString &discipline, const QDate &day, const QDateTime &at, const QString &device)
 {
     m_error.clear();
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     const qint64 now = at.toUTC().toMSecsSinceEpoch();
     if (!day.isValid()) {
         q.prepare(QStringLiteral("UPDATE starts SET deleted = 1, changed = ?, device = ? WHERE uid = ?"));
@@ -274,7 +216,7 @@ CourseBook::Course CourseBook::addCourse(Course c, const QDateTime &at, const QS
         c.last = c.first;
     }
 
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("INSERT INTO courses (%1) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)").arg(kCourseColumns));
     for (const QVariant &v : {QVariant(c.uid), bound(c.calendarUid), QVariant(c.title.trimmed()),
                               QVariant(c.first.toString(kDateFormat)), QVariant(c.last.toString(kDateFormat)),
@@ -294,7 +236,7 @@ CourseBook::Course CourseBook::addCourse(Course c, const QDateTime &at, const QS
 QList<CourseBook::Course> CourseBook::courses() const
 {
     QList<Course> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT %1 FROM courses WHERE deleted = 0 ORDER BY first DESC, created DESC").arg(kCourseColumns));
     while (q.next()) {
         result << course(q);
@@ -307,7 +249,7 @@ CourseBook::Course CourseBook::courseForEvent(const QString &calendarUid) const
     if (calendarUid.isEmpty()) {
         return {};
     }
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("SELECT %1 FROM courses WHERE calendar_uid = ? AND deleted = 0 ORDER BY created LIMIT 1").arg(kCourseColumns));
     q.addBindValue(calendarUid);
     return q.exec() && q.next() ? course(q) : Course();
@@ -316,7 +258,7 @@ CourseBook::Course CourseBook::courseForEvent(const QString &calendarUid) const
 // The notebook and its entries, in one step: the entries go as marks too (sync).
 bool CourseBook::deleteCourse(const QString &uid, const QDateTime &at)
 {
-    QSqlDatabase db = QSqlDatabase::database(m_connection);
+    QSqlDatabase db = m_db.connection();
     if (!db.transaction()) {
         m_error = db.lastError().text();
         return false;
@@ -348,7 +290,7 @@ bool CourseBook::planExam(const QString &uid, const QString &discipline, const Q
 {
     m_error.clear();
     const bool none = discipline.isEmpty() || grade.isEmpty();
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("UPDATE courses SET exam_discipline = ?, exam_grade = ?, changed = ? WHERE uid = ? AND deleted = 0"));
     q.addBindValue(none ? QString(QLatin1String("")) : discipline);
     q.addBindValue(none ? QString(QLatin1String("")) : grade);
@@ -369,7 +311,7 @@ CourseBook::Grade CourseBook::addGrade(Grade g, const QDateTime &at, const QStri
         m_error = QCoreApplication::translate("CourseBook", "a grade needs a discipline, a grade and a day");
         return {};
     }
-    QSqlDatabase db = QSqlDatabase::database(m_connection);
+    QSqlDatabase db = m_db.connection();
     QSqlQuery q(db);
     q.prepare(QStringLiteral("SELECT %1 FROM grades WHERE discipline = ? AND grade = ? AND deleted = 0").arg(kGradeColumns));
     q.addBindValue(g.discipline);
@@ -413,7 +355,7 @@ bool CourseBook::deleteGrade(const QString &uid, const QDateTime &at)
 QList<CourseBook::Grade> CourseBook::grades() const
 {
     QList<Grade> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT %1 FROM grades WHERE deleted = 0 ORDER BY day DESC, created DESC").arg(kGradeColumns));
     while (q.next()) {
         result << grade(q);
@@ -430,7 +372,7 @@ CourseBook::Entry CourseBook::addEntry(const QString &courseUid, const QString &
         m_error = QCoreApplication::translate("CourseBook", "an entry needs a text and a course");
         return {};
     }
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("INSERT INTO entries (uid, course, text, created, changed, device, deleted, media)"
                              " VALUES (?, ?, ?, ?, ?, ?, 0, ?)"));
     for (const QVariant &v : {QVariant(e.uid), QVariant(e.course), bound(e.text), QVariant(e.created.toMSecsSinceEpoch()),
@@ -448,7 +390,7 @@ CourseBook::Entry CourseBook::addEntry(const QString &courseUid, const QString &
 bool CourseBook::changeEntry(const QString &uid, const QString &text, const QDateTime &at)
 {
     m_error.clear();
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("UPDATE entries SET text = ?, changed = ? WHERE uid = ? AND deleted = 0 AND (? <> '' OR media <> '')"));
     q.addBindValue(text.trimmed());
     q.addBindValue(at.toUTC().toMSecsSinceEpoch());
@@ -463,7 +405,7 @@ bool CourseBook::changeEntry(const QString &uid, const QString &text, const QDat
 
 QString CourseBook::entryMedia(const QString &uid) const
 {
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("SELECT media FROM entries WHERE uid = ?"));
     q.addBindValue(uid);
     return q.exec() && q.next() ? q.value(0).toString() : QString();
@@ -472,7 +414,7 @@ QString CourseBook::entryMedia(const QString &uid) const
 QStringList CourseBook::courseMedia(const QString &course) const
 {
     QStringList result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("SELECT media FROM entries WHERE course = ? AND media <> ''"));
     q.addBindValue(course);
     q.exec();
@@ -485,7 +427,7 @@ QStringList CourseBook::courseMedia(const QString &course) const
 // The entry and its links, in one step.
 bool CourseBook::deleteEntry(const QString &uid, const QDateTime &at)
 {
-    QSqlDatabase db = QSqlDatabase::database(m_connection);
+    QSqlDatabase db = m_db.connection();
     if (!db.transaction()) {
         m_error = db.lastError().text();
         return false;
@@ -513,7 +455,7 @@ bool CourseBook::addTag(const QString &entryUid, const QString &technique, const
         m_error = QCoreApplication::translate("CourseBook", "a link needs a technique");
         return false;
     }
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("SELECT 1 FROM entries WHERE uid = ? AND deleted = 0"));
     q.addBindValue(entryUid);
     if (!q.exec() || !q.next()) {
@@ -546,7 +488,7 @@ bool CourseBook::removeTag(const QString &entry, const QString &technique, const
 QHash<QString, QStringList> CourseBook::courseTags(const QString &course) const
 {
     QHash<QString, QStringList> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("SELECT t.entry, t.technique FROM entry_tags t JOIN entries e ON e.uid = t.entry"
                              " WHERE e.course = ? AND t.deleted = 0 AND e.deleted = 0 ORDER BY t.created, t.rowid"));
     q.addBindValue(course);
@@ -560,7 +502,7 @@ QHash<QString, QStringList> CourseBook::courseTags(const QString &course) const
 QList<CourseBook::Linked> CourseBook::linkedEntries(const QString &technique) const
 {
     QList<Linked> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("SELECT %1, c.title, c.first, c.last FROM entry_tags t JOIN entries e ON e.uid = t.entry"
                              " JOIN courses c ON c.uid = e.course"
                              " WHERE t.technique = ? AND t.deleted = 0 AND e.deleted = 0 AND c.deleted = 0"
@@ -578,7 +520,7 @@ QList<CourseBook::Linked> CourseBook::linkedEntries(const QString &technique) co
 bool CourseBook::mark(const QString &table, const QString &uid, const QDateTime &at)
 {
     m_error.clear();
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("UPDATE %1 SET deleted = 1, changed = ? WHERE uid = ? AND deleted = 0").arg(table));
     q.addBindValue(at.toUTC().toMSecsSinceEpoch());
     q.addBindValue(uid);
@@ -592,7 +534,7 @@ bool CourseBook::mark(const QString &table, const QString &uid, const QDateTime 
 QList<CourseBook::Entry> CourseBook::entries(const QString &courseUid) const
 {
     QList<Entry> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("SELECT uid, course, text, created, changed, device, deleted, media FROM entries"
                              " WHERE course = ? AND deleted = 0 ORDER BY created, rowid"));
     q.addBindValue(courseUid);
@@ -606,7 +548,7 @@ QList<CourseBook::Entry> CourseBook::entries(const QString &courseUid) const
 QList<CourseBook::Entry> CourseBook::allEntries() const
 {
     QList<Entry> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT e.uid, e.course, e.text, e.created, e.changed, e.device, e.deleted, e.media FROM entries e"
                           " JOIN courses c ON c.uid = e.course WHERE e.deleted = 0 AND c.deleted = 0"
                           " ORDER BY e.created DESC, e.rowid DESC"));
@@ -618,7 +560,7 @@ QList<CourseBook::Entry> CourseBook::allEntries() const
 
 int CourseBook::entryCount() const
 {
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT COUNT(*) FROM entries e JOIN courses c ON c.uid = e.course"
                           " WHERE e.deleted = 0 AND c.deleted = 0"));
     return q.next() ? q.value(0).toInt() : 0;
@@ -626,7 +568,7 @@ int CourseBook::entryCount() const
 
 std::optional<CourseBook::Entry> CourseBook::newestEntry() const
 {
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT e.uid, e.course, e.text, e.created, e.changed, e.device, e.deleted, e.media FROM entries e"
                           " JOIN courses c ON c.uid = e.course WHERE e.deleted = 0 AND c.deleted = 0"
                           " ORDER BY e.created DESC, e.rowid DESC LIMIT 1"));
@@ -636,7 +578,7 @@ std::optional<CourseBook::Entry> CourseBook::newestEntry() const
 QHash<QString, int> CourseBook::entryCounts() const
 {
     QHash<QString, int> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT course, COUNT(*) FROM entries WHERE deleted = 0 GROUP BY course"));
     while (q.next()) {
         result.insert(q.value(0).toString(), q.value(1).toInt());
@@ -647,7 +589,7 @@ QHash<QString, int> CourseBook::entryCounts() const
 QHash<QString, QDateTime> CourseBook::entryVersions() const
 {
     QHash<QString, QDateTime> versions;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT uid, changed FROM entries"));
     while (q.next()) {
         versions.insert(q.value(0).toString(), QDateTime::fromMSecsSinceEpoch(q.value(1).toLongLong(), QTimeZone::UTC));
@@ -658,11 +600,8 @@ QHash<QString, QDateTime> CourseBook::entryVersions() const
 bool CourseBook::snapshot(const QString &path)
 {
     m_error.clear();
-    QSqlQuery q(QSqlDatabase::database(m_connection));
-    q.prepare(QStringLiteral("VACUUM INTO ?"));
-    q.addBindValue(path);
-    if (!q.exec()) {
-        m_error = q.lastError().text();
+    if (!m_db.snapshot(path)) {
+        m_error = m_db.errorString();
         return false;
     }
     return true;
@@ -758,6 +697,6 @@ bool CourseBook::merge(const QString &otherPath, TableMerge::Mode mode, TableMer
                    const TableMerge::Watch &watch)
 {
     m_error.clear();
-    QSqlDatabase db = QSqlDatabase::database(m_connection);
+    QSqlDatabase db = m_db.connection();
     return TableMerge::run(db, otherPath, tables(), mode, result, &m_error, joinDoubles, watch);
 }
