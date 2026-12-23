@@ -146,10 +146,11 @@ Item {
             noteDraft = noDraft
         }
     }
-    // Another technique, or the player is left but stays: saved; a field in view drops a blank one.
+    // Another technique, or the player is left but stays: saved. A blank draft belongs to no
+    // technique and goes, with a field in view or without.
     function keepDraft() {
         saveDraft()
-        if (noteDraft.text.trim() === "" && (uprightPart?.noteRow || controlsLoader.item)) {
+        if (noteDraft.text.trim() === "") {
             noteDraft = noDraft
         }
     }

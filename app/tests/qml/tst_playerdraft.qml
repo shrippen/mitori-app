@@ -14,6 +14,8 @@ TestCase {
     property var rows: []
     // The first small player of a run compiles PlayerView: the limit only tells a hang.
     readonly property int paneLoads: 20000
+    // What the run had before: the cases of tst_ui.qml follow in the same process.
+    property var before: ({})
 
     function initTestCase() {
         const component = Qt.createComponent("Mitori", "Main")
@@ -21,6 +23,8 @@ TestCase {
         window = component.createObject(null, { width: 420, height: 960 })
         window.show()
         tryVerify(() => window.pageStack.currentItem !== null)
+        before = { folder: Videos.folder, discipline: Programme.discipline,
+                   aikido: PracticeGrade.grade("aikido"), shinkitoho: PracticeGrade.grade("shinkitoho") }
         Videos.folder = standInVideos
         Programme.discipline = "aikido"
         PracticeGrade.setGrade("aikido", "k5")
@@ -28,7 +32,10 @@ TestCase {
     }
     function cleanupTestCase() {
         window.destroy()
-        Videos.folder = ""
+        PracticeGrade.setGrade("aikido", before.aikido)
+        PracticeGrade.setGrade("shinkitoho", before.shinkitoho)
+        Programme.discipline = before.discipline
+        Videos.folder = before.folder
     }
     function init() {
         failOnWarning(/ReferenceError|TypeError|Binding loop/)
@@ -114,6 +121,129 @@ TestCase {
         window.back()
         tryCompare(window.pageStack, "depth", 1)
         compare(noteTexts(rows[1]), [])
+    }
+
+    // Typed and erased again, or only spaces: such a draft belongs to no technique, also when the
+    // player moves on while no field is built (sideways, short middle).
+    function test_erased_draft_data() {
+        const data = []
+        for (const place of [{ tag: "sideways", width: 860, height: 420 }, { tag: "short middle", width: 360, height: 640 }]) {
+            for (const left of ["", "   "]) {
+                data.push({ tag: place.tag + (left ? ", spaces" : ", empty"),
+                            width: place.width, height: place.height, left: left })
+            }
+        }
+        return data
+    }
+    function test_erased_draft(data) {
+        const page = push("PlayerPage", { playlist: rows, index: 0 })
+        fieldOf(page).text = "x"
+        fieldOf(page).text = data.left
+        window.width = data.width
+        window.height = data.height
+        tryVerify(() => !findChild(page, "noteField"), 3000, "no field")
+        page.go(1)
+        window.width = 420
+        window.height = 960
+        tryVerify(() => page.upright, 3000)
+        tryCompare(fieldOf(page), "text", "")
+        fieldOf(page).text = "for B"
+        findChild(page, "addNote").clicked()
+        compare(noteTexts(rows[0]), [])
+        compare(noteTexts(rows[1]), ["for B"])
+    }
+
+    // The same with the field beside the training's list.
+    function test_erased_draft_in_split_data() {
+        return [{ tag: "empty", left: "" }, { tag: "spaces", left: "   " }]
+    }
+    function test_erased_draft_in_split(data) {
+        window.width = 860
+        window.height = 420
+        const page = push("PlayerPage", { playlist: rows, index: 0, training: true })
+        tryVerify(() => page.split, 3000)
+        fieldOf(page).text = "x"
+        fieldOf(page).text = data.left
+        page.go(1)
+        tryCompare(fieldOf(page), "text", "")
+        fieldOf(page).text = "for B"
+        findChild(page, "addNote").clicked()
+        compare(noteTexts(rows[0]), [])
+        compare(noteTexts(rows[1]), ["for B"])
+    }
+
+    // Full screen from beside the list has no field: rated there, the training moves on.
+    function test_erased_draft_full_screen_data() {
+        return test_erased_draft_in_split_data()
+    }
+    function test_erased_draft_full_screen(data) {
+        window.width = 860
+        window.height = 420
+        const page = push("PlayerPage", { playlist: rows, index: 0, training: true })
+        tryVerify(() => page.split, 3000)
+        fieldOf(page).text = "x"
+        fieldOf(page).text = data.left
+        page.big = true
+        tryVerify(() => !page.split && !findChild(page, "noteField"), 3000, "full screen")
+        findChild(page, "kinoRating").rated(3)
+        tryVerify(() => page.current.id !== rows[0].id, 3000, "the next one")
+        const next = page.current
+        page.big = false
+        tryVerify(() => page.split, 3000)
+        tryCompare(fieldOf(page), "text", "")
+        fieldOf(page).text = "for B"
+        findChild(page, "addNote").clicked()
+        compare(noteTexts(rows[0]), [])
+        compare(noteTexts(next), ["for B"])
+    }
+
+    // A word the on-screen keyboard has not committed yet belongs to the technique on screen: each
+    // way on saves it there and leaves the field empty.
+    function test_composing_word_data() {
+        return [
+            { tag: "next", text: "", move: page => page.go(1) },
+            { tag: "after typed text", text: "für die ", move: page => page.go(1) },
+            { tag: "rating", text: "", training: true, move: page => findChild(page, "kinoRating").rated(3) },
+            { tag: "add", text: "", stays: true, move: page => findChild(page, "addNote").clicked() },
+            { tag: "turned, next", text: "", move: page => {
+                window.width = 860
+                window.height = 420
+                tryVerify(() => !findChild(page, "noteField"), 3000, "no field")
+                page.go(1)
+                window.width = 420
+                window.height = 960
+                tryVerify(() => page.upright, 3000)
+            } }
+        ]
+    }
+    function test_composing_word(data) {
+        const page = push("PlayerPage", { playlist: rows, index: 0, training: !!data.training })
+        const field = fieldOf(page)
+        field.forceActiveFocus()
+        field.text = data.text
+        field.cursorPosition = field.text.length
+        uiCatalog.compose(field, "Hüfte")
+        compare(field.preeditText, "Hüfte")
+
+        data.move(page)
+        const moved = data.stays ? rows[0] : rows[1]
+        tryVerify(() => page.current.id === moved.id, 3000)
+        compare(noteTexts(rows[0]), [data.text + "Hüfte"])
+        tryCompare(fieldOf(page), "text", "")
+        compare(fieldOf(page).preeditText, "")
+        if (!data.stays) {
+            compare(noteTexts(rows[1]), [])
+        }
+    }
+    function test_composing_word_left() {
+        const page = push("PlayerPage", { playlist: rows, index: 0 })
+        const field = fieldOf(page)
+        field.forceActiveFocus()
+        uiCatalog.compose(field, "Hüfte")
+        window.back()
+        tryCompare(window.pageStack, "depth", 1)
+        tryVerify(() => noteTexts(rows[0]).length === 1, 5000, "saved")
+        compare(noteTexts(rows[0]), ["Hüfte"])
     }
 
     // A training held sideways is another arrangement (the list beside the small player): what was

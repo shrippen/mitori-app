@@ -19,6 +19,7 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 - Keyboard: the grades (and the filters of "All notes") are one stop of the Tab key, Left and Right go from one to the next. In the programme on a wide window F6 goes from the list to the player beside it and back; before it took up to 29 Tabs.
 
 #### Fixed
+- Video player: after you typed a note, erased it and moved on, your next note could land on the earlier technique. A word the keyboard had not finished yet now stays with its technique and is saved there.
 - Sync: one device whose data on the server is damaged, or comes from a newer Mitori, stopped the sync on all devices. Now the data of the others still comes in; "Backup and sync" names the device and says what helps. Your own data waits until all can be read, so no note is lost that was changed on two devices.
 - Sync: photos and voice notes of deleted notes stayed on the server for ever. Mitori now removes them there once they are 30 days old.
 - Android: "Scan code" said at once that Mitori may not use the camera, without ever asking, while an app such as KDE Connect or a screen reader was reading the screen. Now Android asks. The same for a photo or a voice note with a note.
@@ -49,6 +50,7 @@ Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten f�
 - Tastatur: Die Grade (und die Filter von „Alle Notizen“) sind ein einziger Halt der Tab-Taste, die Pfeiltasten links und rechts gehen von einem zum nächsten. Im Programm auf einem breiten Fenster springt F6 von der Liste zum Player daneben und zurück; vorher brauchte es bis zu 29-mal Tab.
 
 #### Behoben
+- Videoplayer: Wer eine Notiz tippte, wieder löschte und weiterging, fand die nächste Notiz womöglich bei der früheren Technik. Ein Wort, das die Tastatur noch nicht fertig hatte, bleibt jetzt bei seiner Technik und wird dort gespeichert.
 - Abgleich: Waren die Daten eines Geräts auf dem Server beschädigt oder kamen von einem neueren Mitori, glich keines der Geräte mehr ab. Jetzt kommen die Daten der anderen trotzdem an; „Sicherung und Abgleich“ nennt das Gerät und sagt, was hilft. Die eigenen Daten warten, bis alle lesbar sind, damit keine auf zwei Geräten geänderte Notiz verloren geht.
 - Abgleich: Fotos und Sprachnotizen gelöschter Notizen blieben für immer auf dem Server. Mitori löscht sie dort jetzt, sobald sie 30 Tage alt sind.
 - Android: „Code scannen“ meldete sofort, Mitori dürfe die Kamera nicht benutzen, ohne je zu fragen, solange eine App wie KDE Connect oder ein Bildschirmleser den Bildschirm mitliest. Jetzt fragt Android. Ebenso bei Foto und Sprachnotiz zu einer Notiz.

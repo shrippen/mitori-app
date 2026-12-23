@@ -28,7 +28,20 @@ ColumnLayout {
     signal edited(string text)
     signal addRequested()
 
-    onDraftChanged: field.text = draft
+    // A draft of "" also drops the word the keyboard is still composing.
+    onDraftChanged: {
+        if (draft === field.typed) {
+            return
+        }
+        // Not typing: clear() drops the preedit first, while the old text still stands.
+        field.writing = true
+        if (draft === "") {
+            field.clear()
+        } else {
+            field.text = draft
+        }
+        field.writing = false
+    }
     Component.onCompleted: field.text = draft
 
     spacing: Look.unit(6)
@@ -60,14 +73,19 @@ ColumnLayout {
             id: field
 
             objectName: "noteField"
+            // While the holder's draft is put into the field.
+            property bool writing: false
+            // With the word the keyboard has not committed yet (preedit): it belongs to the
+            // technique on screen, so the holder has it before that changes.
+            readonly property string typed: text.slice(0, cursorPosition) + preeditText + text.slice(cursorPosition)
             Layout.fillWidth: true
             Layout.minimumHeight: noteRow.touchHeight
             placeholderText: qsTr("Note for today …")
             Accessible.name: qsTr("New note")
             onAccepted: noteRow.addRequested()
-            onTextChanged: {
-                if (text !== noteRow.draft) {
-                    noteRow.edited(text)
+            onTypedChanged: {
+                if (!writing && typed !== noteRow.draft) {
+                    noteRow.edited(typed)
                 }
             }
             onActiveFocusChanged: {
@@ -81,7 +99,7 @@ ColumnLayout {
         LookButton {
             objectName: "addNote"
             Layout.minimumHeight: noteRow.touchHeight
-            enabled: field.text.trim() !== ""
+            enabled: field.typed.trim() !== ""
             role: LookButton.Role.Primary
             text: qsTr("Add")
             onClicked: noteRow.addRequested()

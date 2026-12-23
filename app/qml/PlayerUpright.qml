@@ -12,8 +12,6 @@ ColumnLayout {
     id: upright
 
     required property PlayerView view
-    // The note field, null while it is not built.
-    readonly property alias noteRow: kinoNote.item
 
     spacing: 0
 

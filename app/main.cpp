@@ -64,7 +64,7 @@ int main(int argc, char *argv[])
 #endif
     const int code = app.exec();
 
-    // Before the engine: the pages' last words need it (NoteRow saves a draft).
+    // Before the engine: the pages' last words need it (PlayerView saves a draft).
     delete engine.singletonInstance<Appearance *>("Mitori", "Appearance")->window();
     return code;
 }
