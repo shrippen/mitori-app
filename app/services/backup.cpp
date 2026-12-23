@@ -152,6 +152,7 @@ bool Backup::replace()
     discard();
     if (ok) {
         emit restored();
+        emit replaced();
     }
     return ok;
 }
