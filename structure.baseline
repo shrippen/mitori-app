@@ -16,9 +16,7 @@ app/services/programme.cpp	-	lines=842
 app/services/programme.cpp	Programme::entry	nesting=5
 app/services/startboard.cpp	programmeTile	ccn=17
 app/services/sync.cpp	Sync::resolve	ccn=19
-app/store/coursebook.cpp	CourseBook::migrate	ccn=29 length=86
 app/store/icsreader.cpp	IcsReader::read	ccn=24 nesting=7
-app/store/practicelog.cpp	PracticeLog::migrate	ccn=24
 app/store/searchkey.h	NamedIn::endsClause	ccn=20
 app/store/searchkey.h	searchExcerpt	ccn=22
 app/store/searchkey.h	searchKey	ccn=19 nesting=5
@@ -48,6 +46,7 @@ app/tests/tst_backup.cpp	TstBackup::linksBackAndForth	length=131
 app/tests/tst_backup.cpp	TstBackup::mergeDevices	length=140
 app/tests/tst_bundles.cpp	-	lines=1140
 app/tests/tst_export.cpp	TstExport::notebookArchive	length=128
+app/tests/tst_practice.cpp	-	lines=805
 app/tests/tst_programme.cpp	-	lines=1097
 app/tests/tst_programme.cpp	TstProgramme::searchFindsTechniques	length=84
 app/tests/tst_programme.cpp	TstProgramme::suggestFromText	length=83

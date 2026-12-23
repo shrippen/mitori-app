@@ -14,6 +14,7 @@
 #include "practice.h"
 #include "searchkey.h"
 #include "practicelog.h"
+#include "userdb.h"
 
 class TstPractice : public QObject
 {
@@ -242,6 +243,27 @@ private slots:
         PracticeLog log;
         QVERIFY(!log.open(path));
         QVERIFY(log.errorString().contains(QStringLiteral("99")));
+    }
+
+    // A step that fails halfway leaves the file as it was, and the next start tries it again.
+    void failedStepChangesNothing()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("some.sqlite"));
+        const UserDb::Step first = [](QSqlQuery &q) { return q.exec(QStringLiteral("CREATE TABLE a (x)")); };
+        const UserDb::Step broken = [](QSqlQuery &q) {
+            return UserDb::run(q, {QStringLiteral("CREATE TABLE b (x)"), QStringLiteral("NO SQL")});
+        };
+        const UserDb::Step whole = [](QSqlQuery &q) { return q.exec(QStringLiteral("CREATE TABLE b (x)")); };
+        {
+            UserDb db(QStringLiteral("some"));
+            QCOMPARE(db.open(path, {first, broken}), UserDb::Opened::Failed);
+            QVERIFY(!db.errorString().isEmpty());
+            QCOMPARE(db.version(), 1);
+        }
+        UserDb again(QStringLiteral("some"));
+        QVERIFY2(again.open(path, {first, whole}) == UserDb::Opened::Ready, qPrintable(again.errorString()));
+        QCOMPARE(again.version(), 2);
     }
 
     // A merged or edited log may carry other levels: they do not count (and cannot overrun counts()).

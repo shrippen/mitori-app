@@ -297,6 +297,8 @@ qt_add_qml_module(mitori_app
         store/tablemerge.cpp
         store/storeddownload.h
         store/storeddownload.cpp
+        store/userdb.h
+        store/userdb.cpp
         store/userdata.h
         store/userdata.cpp
         store/backuparchive.h

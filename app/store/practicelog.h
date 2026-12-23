@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "tablemerge.h"
+#include "userdb.h"
 
 // The practice log in SQLite: every rating of a technique as its own entry with a time stamp
 // and the device it came from, so that devices can later be merged entry by entry (sync) and
@@ -49,7 +50,6 @@ public:
     };
 
     PracticeLog();
-    ~PracticeLog();
     PracticeLog(const PracticeLog &) = delete;
     PracticeLog &operator=(const PracticeLog &) = delete;
 
@@ -131,9 +131,9 @@ public:
     static constexpr int schemaVersion = 6;
 
 private:
-    bool migrate();
-    bool mergeKamae();
+    static QList<UserDb::Step> steps();
+    static bool mergeKamae(QSqlQuery &q);
 
-    QString m_connection;
+    UserDb m_db;
     QString m_error;
 };
