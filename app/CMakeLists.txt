@@ -531,7 +531,7 @@ if(MITORI_BUILD_TESTS AND NOT ANDROID)
     endfunction()
     foreach(name allnotes appearance backup bundlecrypto bundles catalog codescanner courses exam export
                  filedialog glossary ics keyedlistmodel lessons levels localtime media practice programme
-                 schedule startboard storage sync syncfolder updates webvtt)
+                 schedule startboard storage sync syncfolder updates userdb webvtt)
         mitori_test(${name})
     endforeach()
     if(MITORI_SHINKI)
