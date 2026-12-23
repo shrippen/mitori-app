@@ -43,8 +43,8 @@ Kirigami.Page {
     // Kino: the dark page with a picture; upright it has the history in the middle.
     readonly property alias kino: view.kino
     readonly property alias upright: view.upright
-    // The note begun in the field of Kino, for the UI test.
-    readonly property alias kinoDraft: view.kinoDraft
+    // The begun note, for the UI test.
+    readonly property alias kinoDraft: view.noteDraft
     function go(direction) { view.go(direction) }
     function jump(ms) { view.jump(ms) }
     function step(direction) { view.step(direction) }

@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QInputMethodEvent>
 #include <QPointer>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -175,6 +176,13 @@ public:
     Q_INVOKABLE int watchedAlive() const
     {
         return int(std::count_if(m_watched.begin(), m_watched.end(), [](const QPointer<QObject> &o) { return !o.isNull(); }));
+    }
+
+    // A word the on-screen keyboard has in the field, not committed yet (the preedit).
+    Q_INVOKABLE void compose(QObject *field, const QString &preedit)
+    {
+        QInputMethodEvent event(preedit, {});
+        QCoreApplication::sendEvent(field, &event);
     }
 
     // Whether an item is drawn by Shinki's component ("ShinkiButton" among its QML base types).
