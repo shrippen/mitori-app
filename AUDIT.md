@@ -72,6 +72,8 @@ Vorschlag: Die Liste der Grade mit Name und Wartezeit wandert in den Katalog, un
 Beleg: `app/services/courses.h:141`, `app/services/courses.h:148-156`, `app/services/courses.cpp:429-454`, `app/services/mygrades.cpp:39`, `app/services/mygrades.cpp:56`, `app/services/mygrades.cpp:101`
 
 ### 7. In der Bestandsliste haben zwei Funktionen eine natürliche Trennstelle; der Rest ist überwiegend in Ordnung.
+Behoben: #206
+
 
 Das Einlesen der Lernpakete ist mit 91 Zeilen die längste Funktion außerhalb der Tests. Sie liest jedes Paket und baut zugleich das Verzeichnis, wo eine Technik vorkommt; das sind zwei Schritte. Das Zusammenführen einer Sicherung mischt das eigentliche Zusammenführen, das Übernehmen der Fotos und die Zahlen für die Vorschau. Das Übernehmen der Fotos steht ähnlich auch beim Ersetzen der Daten.
 
