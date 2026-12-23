@@ -109,7 +109,7 @@ Kirigami.Page {
                         objectName: "examBoard"
                         Layout.fillWidth: true
                         point: page.current
-                        techniqueOnly: page.discipline === "shinkitoho"
+                        techniqueOnly: Exam.techniqueOnly(page.discipline)
                         zoom: page.tablet ? 1.6 : 1
                     }
                     LookChip {
