@@ -11,6 +11,9 @@ TestCase {
     when: windowShown
 
     property var window: null
+    // What a case changes, put back after it: the cases of tst_ui.qml run in the same process.
+    property string discipline
+    property string grade
 
     function initTestCase() {
         const component = Qt.createComponent("Mitori", "Main")
@@ -22,7 +25,13 @@ TestCase {
     function cleanupTestCase() {
         window.destroy()
     }
+    function init() {
+        discipline = Programme.discipline
+        grade = PracticeGrade.grade("aikido")
+    }
     function cleanup() {
+        Programme.discipline = discipline
+        PracticeGrade.setGrade("aikido", grade)
         uiCatalog.setLocale("")
         verify(uiCatalog.forgetPast(Practice))
     }
@@ -57,8 +66,8 @@ TestCase {
         compare(StartBoard.tiles.today.unsure, page.unsure)
         compare(StartBoard.tiles.today.fresh, page.fresh)
 
-        // Practised: not due, the split follows.
-        Practice.rate(ids[0], 2)
+        // Practised today: not due, the split follows. Written as test data, so cleanup() takes it out.
+        verify(uiCatalog.ratePast(Practice, ids[0], 2, 0))
         compare(page.unsure, 1)
         window.pageStack.pop()
     }
@@ -73,7 +82,9 @@ TestCase {
         verify(uiCatalog.ratePast(Practice, ids[1], 2, 30))     // the day before
         compare(page.last30.days, days + 1)
         compare(page.last30.techniques, techniques + 1)
-        tryVerify(() => StartBoard.ready && StartBoard.tiles.stats.days === page.last30.days)
+        // The board runs after a pause: its first cell (29 days back) tells the new run from the last.
+        tryVerify(() => StartBoard.ready && StartBoard.tiles.stats.cells[0] === 1)
+        compare(StartBoard.tiles.stats.days, page.last30.days)
         compare(StartBoard.tiles.stats.techniques, page.last30.techniques)
         window.pageStack.pop()
     }
