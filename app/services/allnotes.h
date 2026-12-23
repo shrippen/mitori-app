@@ -66,7 +66,7 @@ private:
     void show();
     bool ready() const { return m_practice && m_courses && m_programme; }
     bool exists(const QString &filter) const;
-    QString techniqueTitle(const QVariantMap &entry) const;
+    QString techniqueTitle(const QString &id, const QVariantMap &entry) const;
     struct Technique {
         QString title;
         QString discipline;

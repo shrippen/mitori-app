@@ -95,67 +95,90 @@ void Lessons::refresh() const
 
     const QStringList ids = m_shelf.lessonIds();
     for (const QString &id : ids) {
-        QVariantMap content = m_shelf.content(id).toVariantMap();
-        if (language == Catalog::Language::English) {
-            content = Catalog::inEnglish(content).toMap();
-        }
-        // The content of another package under this name is none of ours.
-        if (text(content, "id") != id) {
-            continue;
-        }
-
-        const bool installed = m_shelf.bundle(id).version > 0;
-        const QString title = text(content, "titel");
-        // Ids from the content must lie in the package's own namespace: no technique replaces another.
-        const QString prefix = QString::fromLatin1(kPrefix) + id + QLatin1Char('/');
-
-        Package package;
-        int count = 0;
-        for (const QVariant &s : content.value(QStringLiteral("abschnitte")).toList()) {
-            const QVariantMap section = s.toMap();
-            package.rows << QVariantMap{{QStringLiteral("kind"), QStringLiteral("group")},
-                                        {QStringLiteral("title"), text(section, "titel")},
-                                        {QStringLiteral("jp"), QString()},
-                                        {QStringLiteral("text"), text(section, "text")}};
-            for (const QVariant &v : section.value(QStringLiteral("techniken")).toList()) {
-                const QVariantMap row = rowOf(v.toMap(), id, title, text(section, "titel"));
-                const QString techniqueId = text(row, "id");
-                if (!techniqueId.startsWith(prefix) || m_entries.contains(techniqueId)) {
-                    continue;
-                }
-                m_entries.insert(techniqueId, row);
-                package.rows << row;
-                ++count;
-            }
-        }
-
-        QVariantList videos;
-        for (const QVariant &v : content.value(QStringLiteral("videos")).toList()) {
-            const QVariantMap video = v.toMap();
-            videos << QVariantMap{{QStringLiteral("video"), text(video, "id")}, {QStringLiteral("title"), text(video, "titel")}};
-            const QVariantMap crop = video.value(QStringLiteral("beschnitt")).toMap();
-            if (!crop.isEmpty()) {
-                m_crops.insert(text(video, "id"), crop);
-            }
-        }
-
-        if (!installed) {
-            continue;
-        }
-        package.info = {{QStringLiteral("id"), id},
-                        {QStringLiteral("title"), title},
-                        {QStringLiteral("text"), text(content, "text")},
-                        {QStringLiteral("sparte"), text(content, "sparte")},
-                        {QStringLiteral("count"), count},
-                        {QStringLiteral("videos"), videos}};
-        m_packages << package;
+        readPackage(id, language);
     }
 
     std::stable_sort(m_packages.begin(), m_packages.end(), [](const Package &a, const Package &b) {
         return QString::localeAwareCompare(text(a.info, "title"), text(b.info, "title")) < 0;
     });
+    indexRelated();
+}
 
-    // The reverse of `wie`, from the installed packages only.
+void Lessons::readPackage(const QString &id, Catalog::Language language) const
+{
+    QVariantMap content = m_shelf.content(id).toVariantMap();
+    if (language == Catalog::Language::English) {
+        content = Catalog::inEnglish(content).toMap();
+    }
+    // The content of another package under this name is none of ours.
+    if (text(content, "id") != id) {
+        return;
+    }
+
+    Package package;
+    int count = 0;
+    package.rows = readRows(id, content, &count);
+    const QVariantList videos = readVideos(content);
+
+    // Only an installed package is listed.
+    if (m_shelf.bundle(id).version <= 0) {
+        return;
+    }
+    package.info = {{QStringLiteral("id"), id},
+                    {QStringLiteral("title"), text(content, "titel")},
+                    {QStringLiteral("text"), text(content, "text")},
+                    {QStringLiteral("sparte"), text(content, "sparte")},
+                    {QStringLiteral("count"), count},
+                    {QStringLiteral("videos"), videos}};
+    m_packages << package;
+}
+
+// The sections and their techniques as rows; each technique is entered in m_entries and counted.
+QVariantList Lessons::readRows(const QString &id, const QVariantMap &content, int *count) const
+{
+    const QString title = text(content, "titel");
+    // Ids from the content must lie in the package's own namespace: no technique replaces another.
+    const QString prefix = QString::fromLatin1(kPrefix) + id + QLatin1Char('/');
+
+    QVariantList rows;
+    for (const QVariant &s : content.value(QStringLiteral("abschnitte")).toList()) {
+        const QVariantMap section = s.toMap();
+        rows << QVariantMap{{QStringLiteral("kind"), QStringLiteral("group")},
+                            {QStringLiteral("title"), text(section, "titel")},
+                            {QStringLiteral("jp"), QString()},
+                            {QStringLiteral("text"), text(section, "text")}};
+        for (const QVariant &v : section.value(QStringLiteral("techniken")).toList()) {
+            const QVariantMap row = rowOf(v.toMap(), id, title, text(section, "titel"));
+            const QString techniqueId = text(row, "id");
+            if (!techniqueId.startsWith(prefix) || m_entries.contains(techniqueId)) {
+                continue;
+            }
+            m_entries.insert(techniqueId, row);
+            rows << row;
+            ++*count;
+        }
+    }
+    return rows;
+}
+
+// {video, title} per video; their picture areas go to m_crops.
+QVariantList Lessons::readVideos(const QVariantMap &content) const
+{
+    QVariantList videos;
+    for (const QVariant &v : content.value(QStringLiteral("videos")).toList()) {
+        const QVariantMap video = v.toMap();
+        videos << QVariantMap{{QStringLiteral("video"), text(video, "id")}, {QStringLiteral("title"), text(video, "titel")}};
+        const QVariantMap crop = video.value(QStringLiteral("beschnitt")).toMap();
+        if (!crop.isEmpty()) {
+            m_crops.insert(text(video, "id"), crop);
+        }
+    }
+    return videos;
+}
+
+// The reverse of `wie`, from the installed packages only.
+void Lessons::indexRelated() const
+{
     for (const Package &package : std::as_const(m_packages)) {
         for (const QVariant &v : package.rows) {
             const QVariantMap row = v.toMap();

@@ -36,6 +36,59 @@ QSet<QString> nameSet(const QStringList &names)
     return QSet<QString>(names.cbegin(), names.cend());
 }
 
+// The archive's media files that the rows name and this device lacks.
+QStringList lacking(const BackupArchive &archive, const MediaStore &media, const QSet<QString> &named)
+{
+    QStringList names;
+    for (const QString &name : archive.media()) {
+        if (named.contains(name) && !media.has(name)) {
+            names << name;
+        }
+    }
+    return names;
+}
+
+// The numbers inspect() shows, for merge() and replace(); only counts, changes nothing.
+QVariantMap previewOf(const BackupArchive &archive, const UserData::Merged &merged, const MediaStore &media)
+{
+    const auto &[fromLog, fromBook] = merged;
+
+    // For merge(): the files that would come, and those it would delete here.
+    const int added = lacking(archive, media, nameSet(merged.media())).size();
+    int mediaRemoved = 0;
+    for (const QString &name : merged.orphans()) {
+        mediaRemoved += media.has(name) ? 1 : 0;
+    }
+
+    // For replace(): the media the backup's rows name and it holds, and those that would go here.
+    const QSet<QString> theirs = nameSet(fromLog.theirMedia + fromBook.theirMedia);
+    int mediaHolds = 0;
+    for (const QString &name : archive.media()) {
+        mediaHolds += theirs.contains(name) ? 1 : 0;
+    }
+    int mediaLost = 0;
+    for (const QString &name : fromLog.mine + fromBook.mine) {
+        mediaLost += !theirs.contains(name) && media.has(name) ? 1 : 0;
+    }
+
+    const BackupArchive::Manifest m = archive.manifest();
+    return {{QStringLiteral("created"), m.created},
+            {QStringLiteral("device"), m.device},
+            {QStringLiteral("thisDevice"), m.device == deviceId()},
+            {QStringLiteral("ratings"), counts(fromLog, QStringLiteral("ratings"))},
+            {QStringLiteral("notes"), counts(fromLog, QStringLiteral("notes"))},
+            {QStringLiteral("rounds"), counts(fromLog, QStringLiteral("exam_rounds"))},
+            {QStringLiteral("notebooks"), counts(fromBook, QStringLiteral("courses"))},
+            {QStringLiteral("entries"), counts(fromBook, QStringLiteral("entries"))},
+            {QStringLiteral("grades"), counts(fromBook, QStringLiteral("grades"))},
+            {QStringLiteral("starts"), counts(fromBook, QStringLiteral("starts"))},
+            {QStringLiteral("links"), counts(fromBook, QStringLiteral("entry_tags"))},
+            {QStringLiteral("media"), added},
+            {QStringLiteral("mediaRemoved"), mediaRemoved},
+            {QStringLiteral("mediaHolds"), mediaHolds},
+            {QStringLiteral("mediaLost"), mediaLost}};
+}
+
 } // namespace
 
 Backup::Backup(QObject *parent)
@@ -54,9 +107,13 @@ Backup::Backup(const QString &practice, const QString &courses, const QString &m
 {
 }
 
+// Only what this object read: the work folder is shared with a second Mitori, whose inspected
+// backup stays. (save() and a failed inspect() tidy up themselves.)
 Backup::~Backup()
 {
-    discard();
+    if (m_inspected) {
+        discard();
+    }
 }
 
 bool Backup::setError(const QString &error)
@@ -134,8 +191,7 @@ bool Backup::restore()
     if (!m_inspected) {
         return false;
     }
-    QVariantMap summary;
-    const bool ok = merge(Step::Apply, &summary);
+    const bool ok = merge(Step::Apply);
     discard();
     if (ok) {
         emit restored();
@@ -152,6 +208,7 @@ bool Backup::replace()
     discard();
     if (ok) {
         emit restored();
+        emit replaced();
     }
     return ok;
 }
@@ -186,6 +243,24 @@ bool Backup::unpacked(QFile *file, BackupArchive *archive)
     return true;
 }
 
+QStringList Backup::takeMedia(BackupArchive *archive, const QStringList &names, QString *why)
+{
+    QStringList taken;
+    for (const QString &name : names) {
+        QByteArray data;
+        if (!archive->readMedia(name, &data)) {
+            *why = archive->errorString();
+            break;
+        }
+        if (!m_media.adopt(name, data)) {
+            *why = tr("%1 could not be saved").arg(name);
+            break;
+        }
+        taken << name;
+    }
+    return taken;
+}
+
 // All or nothing, in the order that allows it:
 //   1  the media files the backup's rows name and this device lacks (a damaged or unwritable one
 //      stops here; what came so far goes again)
@@ -212,23 +287,8 @@ bool Backup::swapIn()
     const auto &[fromLog, fromBook] = merged;
     const QSet<QString> named = nameSet(fromLog.theirMedia + fromBook.theirMedia);
 
-    QStringList adopted;
     QString why;
-    for (const QString &name : archive.media()) {
-        if (!named.contains(name) || m_media.has(name)) {
-            continue;
-        }
-        QByteArray data;
-        if (!archive.readMedia(name, &data)) {
-            why = archive.errorString();
-            break;
-        }
-        if (!m_media.adopt(name, data)) {
-            why = tr("%1 could not be saved").arg(name);
-            break;
-        }
-        adopted << name;
-    }
+    const QStringList adopted = takeMedia(&archive, lacking(archive, m_media, named), &why);
 
     const bool ok = why.isEmpty()
                     && TableMerge::replace({{m_practice, practice, PracticeLog::tables()},
@@ -263,67 +323,20 @@ bool Backup::merge(Step step, QVariantMap *summary)
     if (!own.merge({copyPath(BackupArchive::kPractice), copyPath(BackupArchive::kCourses)}, mode, &merged)) {
         return setError(tr("The backup could not be restored: %1").arg(own.errorString()));
     }
-    const auto &[fromLog, fromBook] = merged;
-
-    // The media files the merged rows name and this device lacks; after the rows on Apply (a
-    // failed file leaves its note with the hint "not on this device").
-    const QStringList named = merged.media();
-    const QSet<QString> wanted(named.cbegin(), named.cend());
-    int media = 0;
-    for (const QString &name : archive.media()) {
-        if (!wanted.contains(name) || m_media.has(name)) {
-            continue;
-        }
-        ++media;
-        if (step == Step::Preview) {
-            continue;
-        }
-        QByteArray data;
-        if (!archive.readMedia(name, &data)) {
-            return setError(tr("The backup could not be restored: %1").arg(archive.errorString()));
-        }
-        if (!m_media.adopt(name, data)) {
-            return setError(tr("The backup could not be restored: %1").arg(tr("%1 could not be saved").arg(name)));
-        }
-    }
-    if (step == Step::Apply) {
-        for (const QString &name : merged.orphans()) {
-            m_media.remove(name);
-        }
+    if (step == Step::Preview) {
+        *summary = previewOf(archive, merged, m_media);
+        return setError({});
     }
 
-    // The files a merge deletes here (Preview; Apply has removed them above).
-    int mediaRemoved = 0;
+    // The media files the merged rows name and this device lacks; after the rows (a failed file
+    // leaves its note with the hint "not on this device"), so those taken stay.
+    QString why;
+    takeMedia(&archive, lacking(archive, m_media, nameSet(merged.media())), &why);
+    if (!why.isEmpty()) {
+        return setError(tr("The backup could not be restored: %1").arg(why));
+    }
     for (const QString &name : merged.orphans()) {
-        mediaRemoved += m_media.has(name) ? 1 : 0;
+        m_media.remove(name);
     }
-
-    // For replace(): the media the backup's rows name and it holds, and those that would go here.
-    const QSet<QString> theirs = nameSet(fromLog.theirMedia + fromBook.theirMedia);
-    int mediaHolds = 0;
-    for (const QString &name : archive.media()) {
-        mediaHolds += theirs.contains(name) ? 1 : 0;
-    }
-    int mediaLost = 0;
-    for (const QString &name : fromLog.mine + fromBook.mine) {
-        mediaLost += !theirs.contains(name) && m_media.has(name) ? 1 : 0;
-    }
-
-    const BackupArchive::Manifest m = archive.manifest();
-    *summary = {{QStringLiteral("created"), m.created},
-                {QStringLiteral("device"), m.device},
-                {QStringLiteral("thisDevice"), m.device == deviceId()},
-                {QStringLiteral("ratings"), counts(fromLog, QStringLiteral("ratings"))},
-                {QStringLiteral("notes"), counts(fromLog, QStringLiteral("notes"))},
-                {QStringLiteral("rounds"), counts(fromLog, QStringLiteral("exam_rounds"))},
-                {QStringLiteral("notebooks"), counts(fromBook, QStringLiteral("courses"))},
-                {QStringLiteral("entries"), counts(fromBook, QStringLiteral("entries"))},
-                {QStringLiteral("grades"), counts(fromBook, QStringLiteral("grades"))},
-                {QStringLiteral("starts"), counts(fromBook, QStringLiteral("starts"))},
-                {QStringLiteral("links"), counts(fromBook, QStringLiteral("entry_tags"))},
-                {QStringLiteral("media"), media},
-                {QStringLiteral("mediaRemoved"), mediaRemoved},
-                {QStringLiteral("mediaHolds"), mediaHolds},
-                {QStringLiteral("mediaLost"), mediaLost}};
     return setError({});
 }

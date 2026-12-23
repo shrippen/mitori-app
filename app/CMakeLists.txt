@@ -157,6 +157,7 @@ qt_add_qml_module(mitori_app
         qml/MediaView.qml
         qml/MediaVoice.qml
         qml/MediaCompose.qml
+        qml/NoteCompose.qml
         qml/CameraPage.qml
         qml/ScanPage.qml
         qml/ConflictsPage.qml
@@ -262,6 +263,8 @@ qt_add_qml_module(mitori_app
         store/device.h
         services/courses.h
         services/courses.cpp
+        services/coursedata.h
+        services/coursedata.cpp
         services/mygrades.h
         services/mygrades.cpp
         services/updates.h
@@ -565,9 +568,9 @@ if(MITORI_BUILD_TESTS AND NOT ANDROID)
         add_test(NAME ${name} COMMAND tst_${name})
         set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     endfunction()
-    foreach(name allnotes appearance backup bundlecrypto bundles catalog codescanner courses entries exam export
+    foreach(name allnotes appearance backup backupmedia bundlecrypto bundles catalog codescanner courses entries exam export
                  filedialog glossary ics keyedlistmodel lessons levels localtime media practice programme
-                 schedule startboard storage sync syncfolder updates userdb webvtt)
+                 restore schedule startboard storage sync syncfolder updates userdb webvtt)
         mitori_test(${name})
     endforeach()
     if(MITORI_SHINKI)
@@ -625,6 +628,12 @@ if(MITORI_BUILD_TESTS AND NOT ANDROID)
     add_test(NAME look_cpu_shinki COMMAND tst_ui -input ${CMAKE_CURRENT_SOURCE_DIR}/tests/qml-look/tst_look.qml Look::test_style_switch_cpu)
     set_tests_properties(look_cpu_shinki PROPERTIES ENVIRONMENT
         "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Material;MITORI_TEST_STYLE=shinki;${NO_KEY_STORE}")
+    # A technique no longer in the programme, in both languages (tst_gone.qml).
+    add_test(NAME look_gone COMMAND tst_ui -input ${CMAKE_CURRENT_SOURCE_DIR}/tests/qml-look/tst_gone.qml)
+    set_tests_properties(look_gone PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Material;${NO_KEY_STORE}")
+    add_test(NAME look_gone_shinki COMMAND tst_ui -input ${CMAKE_CURRENT_SOURCE_DIR}/tests/qml-look/tst_gone.qml)
+    set_tests_properties(look_gone_shinki PROPERTIES ENVIRONMENT
+        "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Material;MITORI_TEST_STYLE=shinki;${NO_KEY_STORE}")
     # The pages' times with five years of use (budgets catch what became slow).
     qt_add_executable(tst_perf tests/tst_perf.cpp)
     target_link_libraries(tst_perf PRIVATE mitori_app mitori_appplugin Qt6::QuickTest Qt6::Sql)
@@ -635,7 +644,8 @@ if(MITORI_BUILD_TESTS AND NOT ANDROID)
     add_test(NAME perf COMMAND tst_perf)
     set_tests_properties(perf PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Material;${NO_KEY_STORE}")
     # Both runs share the test data (ui-data): never at the same time.
-    set_tests_properties(ui ui_shinki look look_shinki look_cpu look_cpu_shinki PROPERTIES RESOURCE_LOCK ui_data)
+    set_tests_properties(ui ui_shinki look look_shinki look_cpu look_cpu_shinki look_gone look_gone_shinki
+        PROPERTIES RESOURCE_LOCK ui_data)
 endif()
 
 install(TARGETS mitori

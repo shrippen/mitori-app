@@ -55,6 +55,8 @@ public:
     static bool knowsContent(const QJsonObject &entry);
     // Clears up what a crash while loading or installing left behind.
     static void repair(const BundleShelf &shelf, const QString &id);
+    // Whether a load runs for any of the shelf's bundles (the videos may not move then).
+    static bool loading(const BundleShelf &shelf);
 
 signals:
     void progressed();

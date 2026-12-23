@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QList>
 #include <QObject>
 #include <QString>
 #include <QVariant>
@@ -75,6 +76,16 @@ public:
         After after = After::PreviousGrade;
     };
     WaitingTime waitingTime(const QString &discipline, const QString &grade) const;
+    // The grades one can take, in programme order, with names and waiting times.
+    struct Step {
+        QString id;
+        QString name;
+        WaitingTime wait;
+    };
+    QList<Step> steps(const QString &discipline) const;
+    // A step's name ("4. Kyu") and title ("Aikido 4. Kyu"), "" for a grade without an exam.
+    QString stepName(const QString &discipline, const QString &grade) const;
+    QString examTitle(const QString &discipline, const QString &grade) const;
     // The Ô-dachi numbers a Shinki Toho grade adds (Chûden: 12 to 22); `to` 0: none.
     struct FormRange {
         int from = 0;

@@ -22,9 +22,10 @@ class QFile;
 //   save(url)       ──► mitori-sicherung-2026-11-02.zip
 //   inspect(url)    ──► {created, device, ratings: {added, changed, edited, removed, holds, lost}, …, starts,
 //                        media, mediaRemoved, mediaHolds, mediaLost}
-//   restore()       merges what inspect() read, then restored() (Practice and Courses reload)
-//   replace()       puts what inspect() read in place of the device's data, then restored()
-//                   (the sync would bring back what other devices hold: Sync::dataReplaced)
+//   restore()       merges what inspect() read, then restored()
+//   replace()       puts what inspect() read in place of the device's data, then restored() and
+//                   replaced()
+// Sync::connectData says what follows them.
 class Backup : public QObject
 {
     Q_OBJECT
@@ -58,11 +59,16 @@ public:
 signals:
     void errorChanged();
     void restored();
+    void replaced();
 
 private:
     enum class Step { Preview, Apply };
-    bool merge(Step step, QVariantMap *summary);
+    // Preview fills `summary` and changes nothing; Apply needs none.
+    bool merge(Step step, QVariantMap *summary = nullptr);
     bool swapIn();
+    // Puts these files of the archive into m_media and returns those taken; stops at the first
+    // failure, then `why` says which.
+    QStringList takeMedia(BackupArchive *archive, const QStringList &names, QString *why);
     bool unpacked(QFile *file, BackupArchive *archive);
     QString copyPath(const QString &name) const;
     bool setError(const QString &error);

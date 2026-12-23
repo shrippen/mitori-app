@@ -34,11 +34,25 @@ Ergänzt `app-konzept.html` (Stand 2). Stand 01.11.2026.
   (getrennt vom App-Update-Check).
 - Neukodieren und Remastern macht der Owner von Hand (`bundle.py build --fertig`, Owner, 06.11.2026).
 - Zustimmung des Verbands holt der Nutzer selbst ein.
+- **Inhalt des QR-Codes**: genau der Code in der gruppierten Form, wie ihn `tools/bundle.py codes` in die erste Spalte
+  der CSV schreibt (23 Zeichen, ASCII), sonst nichts: keine URL, kein Präfix. Beim Druck der Einleger diesen Text
+  codieren. Tippen bleibt der Hauptweg; ein Scan läuft wie getippt. Ein QR-Code ohne gültigen Code (Länge, Zeichen,
+  Prüfzeichen) bekommt einen Satz, die Kamera läuft weiter. Der Code wird nie geloggt.
+- **Lernpakete** (Owner, 10.11.2026): Video-Bundles mit eigenen Techniken, ohne Prüfungsbezug, ein Code je Paket.
+  Format in mitori-daten `tools/lernpakete.md`; die Pakete liegen nicht im öffentlichen Repo.
 
 ## Sicherung
 
 Alle drei Wege: **Export/Import** als Datei, **Android Auto Backup**, **WebDAV/Nextcloud**.
 Syncthing entfällt als eigener Weg (geht über den Export-Ordner).
+
+- Einlesen führt zusammen; **Ersetzen** geht auch, nach einer zweiten Rückfrage mit Zahlen (Besitzer, 06.11.2026).
+- Ersetzen läuft in einer Transaktion über beide Datenbanken, die Medien davor. Unter WAL gilt das je Datei: ein
+  Absturz im Commit kann nur eine ersetzen, erneut ersetzen behebt es (Besitzer, 09.11.2026).
+- Ersetzen schaltet den Abgleich aus: sein Zusammenführen holt zurück, was andere Geräte haben, auch ihre neueren
+  Änderungen und Löschungen. Das Ersetzen wird nicht an sie weitergegeben; Einschätzungen und Prüfungsrunden haben
+  keine Löschmarken.
+- DVD-Codes und Inhaltsschlüssel sind nicht in der Sicherung.
 
 ## Programm (Clickdummy-Runde 1)
 
@@ -61,8 +75,11 @@ Syncthing entfällt als eigener Weg (geht über den Export-Ordner).
   Wechsel zwischen klein und groß behalten das Tempo.
 - Gesten aufs Video: Doppeltipp links/rechts = 2 s zurück/vor; Wischen hoch/runter in der linken Hälfte =
   Helligkeit des Geräts, in der rechten = Lautstärke.
-- Querformat: Entwurf B, schmale Spalte rechts (Hochformat, Einzelbild, Pause, Tempo, Schleife), Bild bleibt frei,
-  Zeitleiste unten im Bild, Technikname dauerhaft oben links. Keine vorige/nächste Technik im Querformat.
+- Querformat (mit Video): Design „Kino“ (Wahl B des Eigentümers; gebaut 12.11.2026, e006aba), löst die schmale
+  Spalte rechts ab. Das Bild füllt die dunkle Seite; darüber liegen dauerhaft Zurück und Technikname oben links,
+  „Notizen“ oben rechts, die vier Einschätzungen am rechten Rand und unten eine Leiste (Zeitleiste, Tempo,
+  Einzelbild, Pause, Schleife, Untertitel, Ton, Bildschirm an, Vollbild, nächste Technik; auf breiten Bildschirmen
+  auch 2 s zurück/vor). Keine Taste für die vorige Technik.
 - Zurück aus dem Player zeigt die Programmliste an der vorherigen Stelle; die zuletzt angesehene Technik wird
   kurz markiert (auch wenn im Player weitergeschaltet wurde).
 - **Videos werden für die Auslieferung beschnitten**: Schwarz oben und unten mit den eingebrannten Titeln fällt
@@ -98,9 +115,7 @@ Syncthing entfällt als eigener Weg (geht über den Export-Ordner).
 - **Liste und Seite** (Eigentümer, 06.11.2026: „Tablet nach Vorlage“): Lehrgänge und Einstellungen zeigen quer neben der
   Liste die gewählte Seite. Beim Lehrgang steht zuerst ein Notizbuch, ohne Notizbuch ein Hinweis. Hochkant öffnet eine Zeile
   ihre Seite; beim Drehen bleibt die Seite dieselbe (Felder, Dialoge, Kamera, Scan, Aufnahme laufen weiter), hochkant füllt die gewählte oder benutzte Seite das Fenster, Zurück führt zur Liste. Ein begonnener Eintrag wird beim Wechsel der Zeile gespeichert; eine laufende Aufnahme wird dabei beendet und als Eintrag behalten.
-- **Player groß**: bleibt über und unter dem Video genug Platz (ab 120 px, z. B. Tablet 16:10 mit
-  Aikido/Daitoryu), stehen Titel oben und Steuerung unten im freien Raum; sonst die Spalte rechts
-  (Telefon quer, Shinki Toho 16:9 auf dem Tablet).
+- **Player groß**: mit Video dasselbe Layout „Kino“ wie beim Telefon quer (12.11.2026, e006aba).
 - Kein eigener Mattenmodus.
 - Kommentar als Lesespalte.
 

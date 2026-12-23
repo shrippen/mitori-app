@@ -117,8 +117,8 @@ public:
     QVariantList intervals() const;
     void setIntervals(const QVariantList &intervals);
 
-    // Reads the log anew (a backup was merged into it).
-    Q_INVOKABLE void refresh();
+    // Reads the log anew (a backup or a sync brought rows: Sync::connectData).
+    void refresh();
 
     static QString defaultPath();
     // This device's id for the log (made once, kept in the settings).

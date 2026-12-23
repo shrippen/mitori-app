@@ -112,13 +112,13 @@ void AllNotes::rebuild()
     show();
 }
 
-// "Aikido 5. Kyu · 3 · Shiho-nage · Katate-dori"; a note whose technique left the programme
-// says so.
-QString AllNotes::techniqueTitle(const QVariantMap &e) const
+// "Aikido 5. Kyu · 3 · Shiho-nage · Katate-dori"; a note whose technique cannot be named says
+// why (goneTitle).
+QString AllNotes::techniqueTitle(const QString &id, const QVariantMap &e) const
 {
     const QString title = e.value(QStringLiteral("title")).toString();
     if (title.isEmpty()) {
-        return tr("Technique no longer in the programme");
+        return Programme::goneTitle(id);
     }
     // A Lernpaket's technique has no grade: its package stands there.
     QString gradeName = m_programme ? m_programme->catalog().gradeTitle(e.value(QStringLiteral("discipline")).toString(),
@@ -139,7 +139,7 @@ const AllNotes::Technique &AllNotes::technique(const QString &entry)
     auto it = m_techniques.find(entry);
     if (it == m_techniques.end()) {
         const QVariantMap e = m_programme->entry(entry);
-        it = m_techniques.insert(entry, {techniqueTitle(e), e.value(QStringLiteral("discipline")).toString()});
+        it = m_techniques.insert(entry, {techniqueTitle(entry, e), e.value(QStringLiteral("discipline")).toString()});
     }
     return *it;
 }

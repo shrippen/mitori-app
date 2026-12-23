@@ -16,6 +16,11 @@ import "technique.js" as Technique
 // okurigana do not matter; several words must all match. A technique opens its sheet, a note its
 // notes page, a comment hit the comment, an entry its notebook (scrolled to the entry).
 //
+// Each kind of hit is one description (`kinds`); everything below walks them, so a new kind is a new
+// description there.
+//
+//   kinds ── browse / find ──► found.hits ── heading, hint ──► rows ── text, subtitle, open … ──► the list
+//
 // Wide window (a tablet sideways): letter rail | list | detail of the word tapped. A phone: the list
 // with a slim rail at its right edge; dragging over it jumps, a bubble shows the letter.
 //
@@ -48,59 +53,132 @@ Kirigami.Page {
     // The query searched (follows the field after a short pause while typing).
     property string query: ""
     readonly property bool searching: query.trim() !== ""
-    // At most `limit` techniques are listed; one more found says there are more.
+    // At most `limit` hits of a kind are listed (the glossary: all); one more found says there are more.
     readonly property int limit: 50
+    // The kinds of hit, in the list's order:
+    //   kind               its rows' kind; rowName: their objectName
+    //   heading(data, searching)  the heading a hit stands under
+    //   browse()           the hits without a query (only the glossary has some)
+    //   find(query, max)   the hits of a query, `max` one more than the list shows
+    //   hintName, hint(limit)     the hint when there are more; without them every hit is listed
+    //   text, subtitle, leading, meta (data)   what a row says; leading and meta where it has them
+    //   open(data)         what a tap does
+    // The texts are functions: `rows` then follows a new language at once, not once for each of them.
+    readonly property var kinds: [
+        {
+            kind: "word",
+            rowName: "glossaryRow",
+            // A–Z headings in the whole glossary.
+            heading: (word, searching) => searching ? qsTr("Glossary") : word.letter,
+            browse: () => Glossary.words,
+            find: query => Glossary.search(query),
+            text: word => word.word,
+            subtitle: word => word.meaning || qsTr("No translation in the lexicon"),
+            // Wide: shown in the detail; else said.
+            open: word => {
+                if (page.wide) {
+                    page.chosen = word
+                    return
+                }
+                Glossary.say(word.speech)
+            }
+        },
+        {
+            kind: "technique",
+            rowName: "techniqueResult",
+            heading: () => qsTr("Techniques"),
+            find: (query, max) => Programme.search(query, max),
+            hintName: "moreHint",
+            hint: limit => qsTr("More than %1 techniques found. Add a word to narrow the search.").arg(limit),
+            // As in the programme: the technique's and the attack's addition tell rows apart.
+            text: found => Technique.name(found) + (found.jp ? "  " + found.jp : ""),
+            subtitle: found => [found.disciplineName + " " + found.gradeName, found.groupName,
+                                Technique.attack(found), Technique.addition(found)].filter(x => x).join(" · "),
+            leading: found => found.nr ? String(found.nr) : "",
+            open: found => sheet.show(found)
+        },
+        {
+            kind: "note",
+            rowName: "noteResult",
+            heading: () => qsTr("Notes"),
+            // The revision is read so that the hits follow a note written meanwhile.
+            find: (query, max) => Practice.notesRevision < 0 ? [] : Practice.searchNotes(query, max),
+            hintName: "notesMoreHint",
+            hint: limit => qsTr("More than %1 notes found. Add a word to narrow the search.").arg(limit),
+            // The part around the word.
+            text: note => note.excerpt,
+            subtitle: note => {
+                // Appearance.language is read so that the binding follows a new language, which
+                // entryOrGone() alone would not; it changes once every catalog is in place.
+                const technique = Appearance.language >= 0 ? Programme.entryOrGone(note.entry) : ({})
+                return [Technique.name(technique), Technique.attack(technique), Technique.addition(technique),
+                        note.created.toLocaleDateString(Qt.locale(), Locale.ShortFormat)].filter(x => x).join(" · ")
+            },
+            // Its technique's notes.
+            open: note => page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: Programme.entryOrGone(note.entry) })
+        },
+        {
+            kind: "comment",
+            rowName: "commentResult",
+            heading: () => qsTr("In comments"),
+            find: (query, max) => Programme.searchComments(query, max),
+            hintName: "commentsMoreHint",
+            hint: limit => qsTr("More than %1 comments found. Add a word to narrow the search.").arg(limit),
+            text: found => Technique.name(found),
+            subtitle: found => [Technique.addition(found), found.excerpt].filter(x => x).join(" · "),
+            meta: found => found.gradeName,
+            open: found => page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: found })
+        },
+        {
+            kind: "courseEntry",
+            rowName: "courseEntryResult",
+            heading: () => qsTr("In course notes"),
+            find: (query, max) => Courses.revision < 0 ? [] : Courses.searchEntries(query, max),
+            hintName: "courseEntriesMoreHint",
+            hint: limit => qsTr("More than %1 course notes found. Add a word to narrow the search.").arg(limit),
+            text: entry => entry.excerpt,
+            subtitle: entry => [entry.title, CourseDays.range(entry.first, entry.last)].filter(x => x).join(" · "),
+            // Its notebook, scrolled to the entry.
+            open: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("CoursePage.qml"), { uid: entry.course, entryUid: entry.uid })
+        }
+    ]
     // What the query finds, all at once: the rows below follow once for a new query, not once for
-    // each part found (four new lists for the list view, each made anew).
+    // each kind found (a new list for the list view each time, made anew).
     readonly property var found: {
         const query = page.query
-        if (query.trim() === "") {
-            return { searching: false, techniques: [], notes: [], comments: [], entries: [], glossary: Glossary.words }
+        const searching = query.trim() !== ""
+        const hits = {}
+        for (const kind of page.kinds) {
+            if (!searching) {
+                hits[kind.kind] = kind.browse ? kind.browse() : []
+                continue
+            }
+            // One more than the list shows says there are more.
+            hits[kind.kind] = kind.find(query, page.limit + 1)
         }
-        return { searching: true, techniques: Programme.search(query, page.limit + 1),
-                 notes: Practice.notesRevision < 0 ? [] : Practice.searchNotes(query, page.limit + 1),
-                 comments: Programme.searchComments(query, page.limit + 1),
-                 entries: Courses.revision < 0 ? [] : Courses.searchEntries(query, page.limit + 1),
-                 glossary: Glossary.search(query) }
+        return { searching: searching, hits: hits }
     }
-    readonly property var techniques: found.techniques
-    readonly property bool more: techniques.length > limit
-    readonly property var shown: more ? techniques.slice(0, limit) : techniques
-    readonly property var notes: found.notes
-    readonly property bool notesMore: notes.length > limit
-    readonly property var notesShown: notesMore ? notes.slice(0, limit) : notes
-    readonly property var comments: found.comments
-    readonly property var courseEntries: found.entries
     // The glossary rows: every word, or the words found.
-    readonly property var glossary: found.glossary
+    readonly property var glossary: found.hits.word
     readonly property bool canSpeak: Glossary.speech === Glossary.Ready
-    // The list's rows: {kind: "word", "technique", "note" or "hint", section, data}. The words come
-    // first, row i is glossary[i]. One virtual list: only the rows on screen are made, not every
-    // technique and note found (100 rows, 0.1 s on the first letter).
+    // The list's rows: {kind: a kind's or "hint", section, data}. The words come first, row i is
+    // glossary[i]. One virtual list: only the rows on screen are made, not every technique and note
+    // found (100 rows, 0.1 s on the first letter).
     readonly property var rows: {
         const found = page.found
-        const words = found.glossary.map(w => ({ kind: "word", section: found.searching ? qsTr("Glossary") : w.letter, data: w }))
-        const techniques = found.techniques.slice(0, page.limit).map(t => ({ kind: "technique", section: qsTr("Techniques"), data: t }))
-        if (found.techniques.length > page.limit) {
-            techniques.push({ kind: "hint", section: qsTr("Techniques"), data: { name: "moreHint",
-                             text: qsTr("More than %1 techniques found. Add a word to narrow the search.").arg(page.limit) } })
+        const rows = []
+        for (const kind of page.kinds) {
+            const hits = found.hits[kind.kind]
+            const cut = !!kind.hintName && hits.length > page.limit
+            for (const data of cut ? hits.slice(0, page.limit) : hits) {
+                rows.push({ kind: kind.kind, section: kind.heading(data, found.searching), data: data })
+            }
+            if (cut) {
+                rows.push({ kind: "hint", section: kind.heading(hits[0], found.searching),
+                            data: { name: kind.hintName, text: kind.hint(page.limit) } })
+            }
         }
-        const notes = found.notes.slice(0, page.limit).map(n => ({ kind: "note", section: qsTr("Notes"), data: n }))
-        if (found.notes.length > page.limit) {
-            notes.push({ kind: "hint", section: qsTr("Notes"), data: { name: "notesMoreHint",
-                        text: qsTr("More than %1 notes found. Add a word to narrow the search.").arg(page.limit) } })
-        }
-        const comments = found.comments.slice(0, page.limit).map(c => ({ kind: "comment", section: qsTr("In comments"), data: c }))
-        if (found.comments.length > page.limit) {
-            comments.push({ kind: "hint", section: qsTr("In comments"), data: { name: "commentsMoreHint",
-                           text: qsTr("More than %1 comments found. Add a word to narrow the search.").arg(page.limit) } })
-        }
-        const entries = found.entries.slice(0, page.limit).map(e => ({ kind: "courseEntry", section: qsTr("In course notes"), data: e }))
-        if (found.entries.length > page.limit) {
-            entries.push({ kind: "hint", section: qsTr("In course notes"), data: { name: "courseEntriesMoreHint",
-                          text: qsTr("More than %1 course notes found. Add a word to narrow the search.").arg(page.limit) } })
-        }
-        return words.concat(techniques, notes, comments, entries)
+        return rows
     }
 
     title: qsTr("Glossary & search")
@@ -211,8 +289,7 @@ Kirigami.Page {
         }
         currentIndex: -1
         activeFocusOnTab: true
-        // A–Z headings in the whole glossary; words found stand under "Glossary", then "Techniques",
-        // "Notes", "In comments" and "In course notes".
+        // A–Z headings in the whole glossary; with a query each kind stands under its own.
         section.property: "section"
         // The heading stays at the top while its section scrolls, on the page's ground.
         section.labelPositioning: ViewSection.InlineLabels | ViewSection.CurrentLabelAtStart
@@ -286,8 +363,7 @@ Kirigami.Page {
                 Layout.fillWidth: true
                 Layout.leftMargin: Kirigami.Units.largeSpacing
                 Layout.rightMargin: Kirigami.Units.largeSpacing
-                visible: page.searching && page.techniques.length === 0 && page.notes.length === 0 && page.comments.length === 0
-                         && page.courseEntries.length === 0 && page.glossary.length === 0
+                visible: page.searching && page.rows.length === 0
                 text: qsTr("Nothing found for “%1”.").arg(page.query.trim())
                 color: Look.mutedTextColor
                 wrapMode: Text.Wrap
@@ -318,8 +394,7 @@ Kirigami.Page {
                     readonly property var found: rowLoader.modelData.data
                     readonly property string kind: rowLoader.modelData.kind
 
-                    objectName: kind === "word" ? "glossaryRow" : kind === "technique" ? "techniqueResult"
-                                : kind === "comment" ? "commentResult" : kind === "courseEntry" ? "courseEntryResult" : "noteResult"
+                    objectName: page.kindOf(rowLoader.modelData.kind)?.rowName || ""
                     // The list is one Tab stop; Up and Down move in it.
                     activeFocusOnTab: false
                     focusOnClick: false
@@ -329,13 +404,12 @@ Kirigami.Page {
                     selected: (rowLoader.ListView.isCurrentItem && list.activeFocus)
                               || (page.wide && rowLoader.modelData.kind === "word" && !!page.detailWord
                                   && rowLoader.modelData.data.word === page.detailWord.word)
-                    leadingText: rowLoader.modelData.kind === "technique" && rowLoader.modelData.data.nr
-                                 ? String(rowLoader.modelData.data.nr) : ""
-                    meta: rowLoader.modelData.kind === "comment" ? rowLoader.modelData.data.gradeName : ""
+                    leadingText: page.partOf(rowLoader.modelData, "leading")
+                    meta: page.partOf(rowLoader.modelData, "meta")
                     text: page.rowText(rowLoader.modelData)
                     subtitle: page.rowSubtitle(rowLoader.modelData)
                     // A tap, or Return and Space on the current row (the list's keys), says the word
-                    // or opens the technique or note.
+                    // or opens what was found.
                     onClicked: {
                         list.currentIndex = rowLoader.index
                         page.openRow(rowLoader.modelData)
@@ -461,73 +535,29 @@ Kirigami.Page {
         }
     }
 
-    // What a row says. As in the programme: the technique's and the attack's addition tell rows
-    // apart; of a note the part around the word, as of a comment.
+    function kindOf(name) {
+        return page.kinds.find(k => k.kind === name)
+    }
+
+    // What a row says as `part`; "" where its kind says nothing there, and for a hint.
+    function partOf(row, part) {
+        const kind = page.kindOf(row.kind)
+        return kind && kind[part] ? kind[part](row.data) : ""
+    }
+
     function rowText(row) {
-        const found = row.data
-        if (row.kind === "word") {
-            return found.word
-        }
-        if (row.kind === "technique") {
-            return Technique.name(found) + (found.jp ? "  " + found.jp : "")
-        }
-        if (row.kind === "comment") {
-            return Technique.name(found)
-        }
-        if (row.kind === "courseEntry") {
-            return found.excerpt
-        }
-        return row.kind === "note" ? found.excerpt : ""
+        return page.partOf(row, "text")
     }
 
     function rowSubtitle(row) {
-        const found = row.data
-        if (row.kind === "word") {
-            return found.meaning || qsTr("No translation in the lexicon")
-        }
-        if (row.kind === "technique") {
-            return [found.disciplineName + " " + found.gradeName, found.groupName,
-                    Technique.attack(found), Technique.addition(found)].filter(x => x).join(" · ")
-        }
-        if (row.kind === "comment") {
-            return [Technique.addition(found), found.excerpt].filter(x => x).join(" · ")
-        }
-        if (row.kind === "courseEntry") {
-            return [found.title, CourseDays.range(found.first, found.last)].filter(x => x).join(" · ")
-        }
-        if (row.kind !== "note") {
-            return ""
-        }
-        const technique = page.noteEntry(found.entry)
-        return [Technique.name(technique), Technique.attack(technique), Technique.addition(technique),
-                found.created.toLocaleDateString(Qt.locale(), Locale.ShortFormat)].filter(x => x).join(" · ")
+        return page.partOf(row, "subtitle")
     }
 
-    // A note's technique; one no longer in the programme (a newer catalogue) keeps its notes.
-    function noteEntry(id) {
-        const found = Programme.entry(id)
-        return found.id ? found : { id: id, title: qsTr("Technique no longer in the programme") }
-    }
-
-    // A word is said, a technique opens its sheet, a note its technique's notes, a comment hit the
-    // comment, a course note its notebook at that entry.
     function openRow(row) {
         if (!row) {
             return
         }
-        if (row.kind === "word" && page.wide) {
-            page.chosen = row.data
-        } else if (row.kind === "word") {
-            Glossary.say(row.data.speech)
-        } else if (row.kind === "technique") {
-            sheet.show(row.data)
-        } else if (row.kind === "comment") {
-            page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: row.data })
-        } else if (row.kind === "courseEntry") {
-            page.Kirigami.PageStack.push(Qt.resolvedUrl("CoursePage.qml"), { uid: row.data.course, entryUid: row.data.uid })
-        } else if (row.kind === "note") {
-            page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: page.noteEntry(row.data.entry) })
-        }
+        page.kindOf(row.kind)?.open(row.data)
     }
 
     TechniqueSheet {

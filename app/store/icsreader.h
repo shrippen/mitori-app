@@ -6,7 +6,7 @@
 #include <QString>
 
 // The events of an iCalendar file (RFC 5545) as the course calendar needs them: the public
-// calendar of the association's courses (ROADMAP.md, "Lehrgänge").
+// calendar of the association's courses (app-entscheidungen.md, "Lehrgänge").
 //
 //   BEGIN:VEVENT                         lines folded (CRLF + space) are joined first;
 //   UID:df0bce34-…                       \n \, \; \\ in values are resolved;

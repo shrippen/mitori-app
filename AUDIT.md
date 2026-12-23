@@ -1,158 +1,119 @@
-# Code-Audit mitori-app, 22.12.2026, Stand 0673efa
+# Code-Audit mitori-app, 23.12.2026, Stand f08422e
 
 ## Urteil
-Mitori ist gut wartbar und steht besser da als beim letzten Audit: Acht der zehn Funde sind behoben, zwei zum Teil, und die Bestandsliste ist von 58 auf 53 Einträge geschrumpft, obwohl 31 Quelldateien dazugekommen sind. Die Schichten halten: Die Speicherschicht ruft keinen Dienst auf, und die Seiten greifen nicht selbst auf Netz oder Einstellungen zu. Teurer als nötig bleibt die nächste Änderung dort, wo Seiten dasselbe Verhalten einzeln verdrahten und wo Dienste Dateien und Programmdaten von Hand behandeln. Nichts davon muss vor dem Release 0.4.2 geschehen.
+
+Das Repo ist gut wartbar, und es ist besser geworden: Alle zehn Funde des letzten Audits sind im Kern behoben, die Bestandsliste ist von 53 auf 44 Einträge gesunken, und der Videospieler hat statt 1713 noch 465 Zeilen. Die Schichten halten bis auf zwei bekannte Abweichungen: Sechs Dienste gehen selbst an Dateien, und einige Feldnamen des Katalogs werden außerhalb gelesen. Die meisten Regeln stehen an einer Stelle. Was bleibt, sind kleinere Regeln, die noch in mehreren Seiten stehen, und zwei Stellen, an denen eine Erweiterung teuer wird: die Suche und die eigenen Grade.
+
+Kein Fund sollte das Release 0.4.2 aufhalten. Sichtbar für Nutzer ist nur eine Kleinigkeit in Fund 1: Ein Hinweis kann veraltet stehen bleiben. Das Audit hat den Code gelesen und die Strukturprüfung laufen lassen (448 Dateien, kein Verstoß); die Tests liefen dabei nicht.
 
 ## Kennzahlen
+
 | | letztes Audit | jetzt |
 |---|---|---|
-| Quelldateien | 366 | 397 |
-| Einträge in der Bestandsliste | 58 | 53 |
-| größte Datei (Zeilen) | 9560 (der Oberflächentest); ohne Tests 1715 (der Videospieler) | 9563 (der Oberflächentest); ohne Tests 1713 (der Videospieler) |
-| längste Funktion (Zeilen) | 254 (ein Testfall); ohne Tests 149 | 253 (ein Testfall); ohne Tests 149 (das Laden der Videopakete) |
+| Quelldateien | 397 | 448 |
+| Einträge in der Bestandsliste | 53 | 44 |
+| größte Datei (Zeilen) | 9563 (Oberflächentest); ohne Tests 1713 (Videospieler) | 9563 (Oberflächentest); ohne Tests 950 (Raster-Diagramm im Stil Shinki) |
+| längste Funktion (Zeilen) | 253 (ein Testfall); ohne Tests 149 | 253 (derselbe Testfall); ohne Tests 91 (Einlesen der Lernpakete) |
+
+Die Zahl der Dateien ist gestiegen, weil große Dateien aufgeteilt wurden und neue Tests eigene Dateien bekommen haben.
 
 ## Funde
 
-### 1. Fünf Seiten verdrahten das Blatt einer Technik jede für sich.
-Behoben: #193
+### 1. Ob das Video einer Technik auf dem Gerät liegt, entscheiden fünf Stellen der Oberfläche und eine im Dienst selbst.
 
-Tippt man auf eine Technik, öffnet sich ein Blatt mit Bewertung, Notizen, Kommentar und Video. Programm, Landkarte, Suche, Lernpaket und „Heute“ schreiben jeweils selbst auf, wohin dessen Knöpfe führen. Programm und Landkarte tun das für ihren Bereich neben der Liste noch einmal. Auch die Frage „Ist das Video auf dem Gerät?“ steht in jeder dieser Seiten und zweimal im Blatt selbst. Die Fassungen weichen schon ab: Programm und Lernpaket achten auf einen geänderten Videoordner, die anderen nicht. Ein neuer Knopf im Blatt muss deshalb an mindestens fünf Stellen angeschlossen werden.
+Behoben: #208
 
-Vorschlag: Das Blatt prüft selbst, ob das Video da ist, und öffnet Notizen, Kommentar, Videos und Spieler selbst; eine Seite übergibt nur noch die Technik.
+Wer diese Regel ändert, muss alle sechs Stellen finden. Eine ist schon abgewichen: Die Seite „Heute“ beobachtet als einzige Seite nicht, ob Videos dazukommen oder wegfallen. Ihr Hinweis, wie viele Techniken ohne Video sind, kann deshalb veraltet stehen bleiben, solange die Seite offen ist und sich sonst nichts ändert. Auch die Liste der Videos, die nacheinander laufen, wird zweimal nach derselben Regel gebaut, einmal für das Programm und einmal für Lernpakete.
 
-Aufwand klein. Risiko gering, der Oberflächentest öffnet das Blatt in vielen Fällen.
+Vorschlag: Der Dienst für Videos beantwortet die Frage für eine ganze Zeile, und alle Stellen fragen ihn. Aufwand klein. Risiko gering, der Oberflächentest prüft Listen und Technikblatt; für das Nachziehen auf der Seite „Heute“ gehört ein Testfall dazu.
 
-Beleg: `app/qml/ProgrammePage.qml:583`, `app/qml/ProgrammePage.qml:573`, `app/qml/ProgrammePage.qml:947`, `app/qml/TechniqueMapPage.qml:468`, `app/qml/TechniqueMapPage.qml:344`, `app/qml/TechniqueMapPage.qml:381`, `app/qml/SearchPage.qml:523`, `app/qml/SearchPage.qml:534`, `app/qml/LessonPackagePage.qml:38`, `app/qml/LessonPackagePage.qml:177`, `app/qml/TodayPage.qml:67`, `app/qml/TodayPage.qml:329`, `app/qml/TechniqueSheet.qml:98`, `app/qml/TechniqueSheet.qml:103`.
+Beleg: `app/qml/TodayPage.qml:39`, `app/qml/LessonPackagePage.qml:39`, `app/qml/ProgrammePage.qml:658`, `app/qml/TechniqueBody.qml:31`, `app/qml/playlists.js:13`, `app/services/library.cpp:45`
 
-### 2. Die Stufen der Übungstage und die Adresse des DVD-Verkaufs stehen in mehreren Seiten fest eingetragen.
-Behoben: #194
+### 2. Das Verschieben der Videos kennt den Namen des Zwischenordners, den das Laden anlegt.
 
-Die Farbe eines Übungstags folgt einer Skala: 1–2, 3–5, 6–9, ab 10 Techniken. Diese Grenzen stehen viermal im Code, die Legende dazu dreimal. Wer die Skala ändert und eine Stelle übersieht, zeigt denselben Tag auf zwei Seiten in verschiedenen Farben, oder die Legende passt nicht mehr. Die Internetadresse des DVD-Verkaufs steht ebenso in drei Seiten.
+Behoben: #210
 
-Vorschlag: Eine kleine gemeinsame Hilfsdatei liefert Grenzen, Stufe und Legende, eine zweite Stelle die Adresse.
+Solange ein Paket lädt, darf niemand die Videos verschieben. Das Verschieben erkennt ein laufendes Laden an der Endung eines Ordners, und diese Endung steht getrennt in beiden Dateien. Wer sie beim Laden ändert, schaltet die Sperre ab. Der Test der Sperre legt den Ordner mit fest eingetragener Endung an und bliebe grün; nur zwei Tests des Ladens schlügen fehl, und sie sagen nichts über die Sperre.
 
-Aufwand klein. Risiko gering, der Oberflächentest prüft Kalender und Legende der Seite „Heute“; für die übrigen Seiten einen kurzen Fall ergänzen.
+Vorschlag: Der Teil, der das Laden besorgt, beantwortet auch die Frage, ob gerade etwas lädt. Das Verschieben und sein Test benutzen diese Antwort. Aufwand klein. Risiko gering, Tests für Laden und Verschieben sind vorhanden.
 
-Beleg: `app/qml/StartDays.qml:18`, `app/qml/StatsPage.qml:54`, `app/qml/StatsPage.qml:162`, `app/qml/TodayPage.qml:205`, `app/qml/TodayPage.qml:230`, `app/qml/YearsPage.qml:45`, `app/qml/YearsPage.qml:79`, `app/qml/ProgrammePage.qml:373`, `app/qml/TechniqueBody.qml:274`, `app/qml/VideosPage.qml:202`.
+Beleg: `app/services/storage.cpp:191-200`, `app/store/bundleload.cpp:24`, `app/tests/tst_storage.cpp:137`
 
-### 3. Notizen zu einer Technik und Einträge im Lehrgangsheft sind zwei Bauten für dasselbe.
-Behoben: #200
+### 3. Was nach einer Wiederherstellung geschehen muss, wissen die Seiten, und die Liste der Datenarten steht dort doppelt.
 
-Beide Seiten ordnen Notizen nach Tagen und fragen beim Verlassen mit angefangenem Text nach, jede mit eigenem, fast gleichem Code. Auch die Regel, wie eine Notiz ohne Text heißt („Foto“ oder „Sprachnotiz“), steht fünfmal in der Oberfläche. Käme eine weitere Art von Anhang dazu, etwa ein kurzes Video, müsste man alle fünf Stellen finden. Jede übersehene zeigte eine leere Zeile.
+Behoben: #211
 
-Vorschlag: Zuerst eine gemeinsame Funktion für den Namen einer Notiz ohne Text, danach ein gemeinsamer Baustein für die nach Tagen geordnete Liste.
+Nach dem Ersetzen aller Daten durch eine Sicherung muss dem Abgleich zwischen Geräten gesagt werden, dass die Daten neu sind. Diesen Schritt macht die Seite für Sicherungen. Eine zweite Stelle, die Daten ersetzt, könnte ihn vergessen, und er schützt die Daten des Nutzers. Auch das Neuladen von Übungen und Lehrgängen ist zweimal verdrahtet, einmal nach dem Abgleich und einmal nach der Wiederherstellung.
 
-Aufwand klein für den ersten Schritt, mittel für den zweiten. Risiko gering, der Oberflächentest prüft Notizen mit Foto und Sprachnotiz.
+Kommt eine neue Art von Daten dazu, muss sie außerdem in zwei gleichen Listen derselben Seite und in der Zusammenfassung des Dienstes ergänzt werden. Fehlt sie in einer Liste, nennt die Vorschau sie nicht.
 
-Beleg: `app/qml/NotesPage.qml:331`, `app/qml/CoursePage.qml:568`, `app/qml/AllNotesPage.qml:218`, `app/qml/NoteRow.qml:64`, `app/qml/TechniqueBody.qml:243`, `app/qml/NotesPage.qml:36`, `app/qml/CoursePage.qml:86`, `app/qml/NotesPage.qml:92`, `app/qml/CoursePage.qml:150`.
+Vorschlag: Die Liste steht einmal, und Folgeschritte wie das Neuladen werden an einer gemeinsamen Stelle unterhalb der Seiten verbunden. Aufwand klein bis mittel. Risiko mittel, weil es um Nutzerdaten geht; Tests für Sicherung und Abgleich sind vorhanden.
 
-### 4. Der Rahmen des Technik-Blatts ist für das Blatt zum Exportieren abgeschrieben.
-Behoben: #201
+Beleg: `app/qml/BackupPage.qml:346-359`, `app/qml/BackupPage.qml:376-378`, `app/qml/BackupPage.qml:408-410`, `app/qml/BackupPage.qml:570-576`, `app/qml/Main.qml:267-273`, `app/services/backup.cpp:316-323`
 
-Beide Blätter kommen im Stil Shinki von unten und stehen sonst in der Mitte. Größe, Lage, Hintergrund, Kopf mit Schließknopf und das Blättern mit der Tastatur stehen in beiden Dateien fast gleich. Darin stecken auch Umwege um Eigenheiten der benutzten Oberflächenbibliothek. Ändert sich diese, muss jede Korrektur zweimal gemacht werden, und ein drittes Blatt wäre die nächste Kopie.
+### 4. Notizen zu Techniken und zu Lehrgängen teilen sich noch nicht alles.
 
-Vorschlag: Ein gemeinsamer Baustein „Blatt“ mit Rahmen, Kopf und Tasten; beide Blätter liefern nur ihren Inhalt.
+Behoben: #207, #213
 
-Aufwand klein. Risiko gering, beide Blätter haben Fälle im Oberflächentest.
+Zwei Reste sind vom letzten Aufräumen geblieben. Die Eingabezeile mit Textfeld, Foto und Hinzufügen steht auf beiden Seiten fast gleich. Eine Verbesserung am Eingeben muss also zweimal gemacht werden.
 
-Beleg: `app/qml/TechniqueSheet.qml:24-83`, `app/qml/TechniqueBody.qml:56`, `app/qml/TechniqueBody.qml:75`, `app/qml/ExportSheet.qml:28-80`, `app/qml/ExportSheet.qml:89`.
+Der zweite Rest betrifft Techniken, die es im Programm nicht mehr gibt. Diesen Fall behandeln sechs Dateien jeweils selbst, mit demselben Satz und verschieden gebautem Ersatzeintrag. Eine neue Seite, die Techniken zeigt, muss den Fall kennen und wieder nachbauen.
 
-### 5. Das Schreiben in eine vom Nutzer gewählte Datei ist zweimal gebaut.
-Behoben: #195
+Vorschlag: Eine gemeinsame Eingabezeile, und das Programm liefert für eine unbekannte Technik selbst den Ersatz. Aufwand klein, am besten zwei PRs. Risiko gering, Tests für Notizen und Lehrgänge sind vorhanden.
 
-Sicherung und Export eines Lehrgangshefts tun dasselbe: die gewählte Datei öffnen, schreiben, eine volle Platte erkennen und eine halbfertige Datei wieder löschen. Gerade der Umgang mit Fehlern ist heikel, und eine Korrektur an einer Stelle erreicht die andere nicht. Der Bauplan des Repos gibt den Umgang mit Dateien außerdem der Speicherschicht, hier liegt er in den Diensten.
+Beleg: `app/qml/CoursePage.qml:428-461`, `app/qml/NotesPage.qml:219-252`, `app/qml/AllNotesPage.qml:271`, `app/qml/SearchPage.qml:509`, `app/qml/CoursePage.qml:404-408`, `app/qml/TechniquePickerPage.qml:112`, `app/services/courses.cpp:422`, `app/services/allnotes.cpp:121`
 
-Vorschlag: Ein Baustein „Zieldatei“ in der Speicherschicht, dem beide Dienste nur sagen, was hineingeschrieben wird.
+### 5. In der Suche ist jede Art von Treffer an vielen Stellen einzeln ausgeschrieben.
 
-Aufwand klein. Risiko gering, `tst_backup` und `tst_export` prüfen beide Wege.
+Behoben: #224
 
-Beleg: `app/services/backup.cpp:87-114`, `app/services/courses.cpp:649-671`.
+Die Suche findet Wörter, Techniken, Notizen, Kommentare und Einträge aus Lehrgängen. Jede Art kommt beim Sammeln, beim Bauen der Liste, bei der Meldung „nichts gefunden“, bei Text und Untertitel und beim Öffnen eigens vor. Vier Blöcke beim Bauen der Liste sind fast gleich. Wer eine sechste Art hinzufügt, etwa Lernpakete, muss die ganze Seite lesen und an all diesen Stellen ergänzen.
 
-### 6. Die beiden Datenbanken haben dasselbe Grundgerüst in zwei Kopien, und die Auswahl bei Konflikten behandelt sie weiter einzeln.
-Behoben: #196, #197
+Vorschlag: Je Art eine Beschreibung mit Überschrift, Text, Untertitel und dem, was beim Antippen geschieht; die Seite geht nur noch diese Beschreibungen durch. Aufwand mittel. Risiko gering, der Oberflächentest und ein eigener Test für die Trefferzeilen sind vorhanden.
 
-Übungsprotokoll und Lehrgangshefte öffnen, prüfen und kopieren ihre Datei mit fast wortgleichem Code. Eine Abweichung gibt es schon: Die Lehrgangshefte legen ihre ersten Tabellen in einem Schritt an, der ganz oder gar nicht gilt, das Übungsprotokoll nicht. Seit dem letzten Audit laufen Kopieren und Zusammenführen über einen gemeinsamen Baustein. Nur die Seite „Konflikte“ geht daran vorbei und hat für jede Datenbank einen eigenen Zweig. Eine dritte Datenbank wäre die dritte Kopie.
+Beleg: `app/qml/SearchPage.qml:55`, `app/qml/SearchPage.qml:80-104`, `app/qml/SearchPage.qml:289-290`, `app/qml/SearchPage.qml:321`, `app/qml/SearchPage.qml:466`, `app/qml/SearchPage.qml:483`, `app/qml/SearchPage.qml:514`
 
-Vorschlag: Ein gemeinsames Grundgerüst für Öffnen, Versionsprüfung und Kopie, und die Auswahl bei Konflikten wandert in den vorhandenen Baustein „Nutzerdaten“.
+### 6. Die eigenen Grade haben eine eigene Datei, hängen aber weiter am Inneren der Lehrgänge.
 
-Aufwand klein bis mittel, zwei PRs. Risiko gering bis mittel, weil es um Nutzerdaten geht; `tst_practice`, `tst_courses`, `tst_backup` und `tst_sync` gibt es.
+Behoben: #209
 
-Beleg: `app/store/practicelog.cpp:46`, `app/store/practicelog.cpp:64-94`, `app/store/practicelog.cpp:524`, `app/store/coursebook.cpp:87`, `app/store/coursebook.cpp:116-148`, `app/store/coursebook.cpp:658`, `app/store/userdata.h`, `app/services/sync.cpp:329-336`, `app/services/sync.cpp:361-375`.
+Beim letzten Aufräumen kamen die eigenen Grade aus der Datei der Lehrgänge heraus. Sie greifen aber durch eine Ausnahme direkt auf deren private Daten zu. Wer die Lehrgänge umbaut, muss deshalb weiter beide Dateien lesen. Die Liste der Grade mit Name und Wartezeit bauen zudem die Lehrgänge zusammen, obwohl alles darin aus dem Katalog kommt und sie dort fast nur für die eigenen Grade gebraucht wird.
 
-### 7. Der Rest des alten Fundes 8: Dienste und Seiten lesen Programmdaten noch mit Feldnamen, und sieben Dienste warten einzeln auf einen Sprachwechsel.
-Behoben: #202
+Vorschlag: Die Liste der Grade mit Name und Wartezeit wandert in den Katalog, und beide Dienste bekommen dieselbe geöffnete Datenbank, statt dass einer in den anderen greift. Aufwand mittel. Risiko gering bis mittel, der Test für Lehrgänge deckt auch die Wartezeiten der Grade ab.
 
-Disziplin und Grad fragen die Dienste inzwischen beim Katalog ab, also bei dem Teil, der die Programmdaten einliest. Felder wie Kurzname, Wartezeit, Gruppen und Techniken lesen sie weiter direkt unter dem Namen aus der Datendatei. Sechs Seiten tun das mit dem Kurznamen ebenso. Wird ein Feld umbenannt, meldet das beim Bauen niemand; die App zeigt dann Lücken. Das Programm durchläuft zudem alle Disziplinen und Grade an zwei Stellen mit eigenem Code. Einen Sprachwechsel muss jeder neue Dienst mit Texten aus dem Katalog selbst bemerken.
+Beleg: `app/services/courses.h:141`, `app/services/courses.h:148-156`, `app/services/courses.cpp:429-454`, `app/services/mygrades.cpp:39`, `app/services/mygrades.cpp:56`, `app/services/mygrades.cpp:101`
 
-Vorschlag: Der Katalog beantwortet auch diese Fragen und meldet den Sprachwechsel selbst; im Programm bleibt ein einziger Durchlauf.
+### 7. In der Bestandsliste haben zwei Funktionen eine natürliche Trennstelle; der Rest ist überwiegend in Ordnung.
 
-Aufwand mittel, zwei bis drei PRs. Risiko gering, für Katalog, Programm, Lehrgänge, Startseite, Glossar, Pakete und Notizübersicht gibt es Tests.
+Behoben: #206
 
-Beleg: `app/services/courses.cpp:441`, `app/services/programme.cpp:264-317`, `app/services/programme.cpp:369`, `app/services/programme.cpp:724`, `app/services/programme.cpp:787`, `app/services/startboard.cpp:492`, `app/qml/ChoiceBar.qml:10`, `app/qml/AllNotesPage.qml:69`, `app/qml/CoursesPage.qml:46`, `app/qml/GradesPage.qml:78`, `app/qml/StartPage.qml:697`, `app/qml/YearsPage.qml:71`, `app/services/glossary.cpp:50`, `app/services/courses.cpp:93`, `app/services/library.cpp:28`, `app/services/practice.cpp:45`, `app/services/bundles.cpp:199`, `app/services/allnotes.cpp:55`, `app/services/programme.cpp:155`.
+Das Einlesen der Lernpakete ist mit 91 Zeilen die längste Funktion außerhalb der Tests. Sie liest jedes Paket und baut zugleich das Verzeichnis, wo eine Technik vorkommt; das sind zwei Schritte. Das Zusammenführen einer Sicherung mischt das eigentliche Zusammenführen, das Übernehmen der Fotos und die Zahlen für die Vorschau. Das Übernehmen der Fotos steht ähnlich auch beim Ersetzen der Daten.
 
-### 8. Das Laden der Videopakete steckt in einer einzigen langen Funktion im Dienst.
-Behoben: #198
+In Ordnung sind die Leser für Kalender und Netzlaufwerk, das Zusammenführen einzelner Tabellen und die Zeichenbehandlung der Suche: Sie sind lang, weil ihre Aufgabe viele Fälle hat. Der große Oberflächentest ist nicht gewachsen, neue Fälle kommen in eigene Dateien. Das ist der richtige Weg.
 
-Diese Funktion setzt ein fertiges Paket ein, prüft und fordert die nächste Datei an und wertet die Antwort aus. Sie ist mit 149 Zeilen die längste außerhalb der Tests und hat dreimal so viele Verzweigungen, wie die Strukturprüfung erlaubt. Die Schritte nach einer geladenen Datei stehen darin dreimal, je einmal für Inhalt, Untertitel und Video. Wer eine neue Dateiart oder das Fortsetzen eines abgebrochenen Downloads einbaut, muss das Ganze verstehen. Netz und Dateien gehören nach dem Bauplan in die Speicherschicht. Die Suche nach dem nächsten vorhandenen Ordner für den freien Platz ist außerdem doppelt gebaut.
+Vorschlag: Beide Funktionen teilen, wenn ohnehin daran gearbeitet wird; ein eigener Anlass ist nicht nötig. Aufwand je klein. Risiko gering, Tests für Lernpakete und Sicherung sind vorhanden.
 
-Vorschlag: Zuerst die Funktion in ihre drei Schritte teilen, danach Laden und Einsetzen als eigenen Baustein in die Speicherschicht legen.
+Offen für den Eigentümer, wie beim letzten Mal: Drei Diagramme von Shinki sind aus Kante kopiert und seither teils angepasst. Der Grundsatz in `shinki/README.md`, dass Kante und Shinki getrennt bleiben, spricht für eigene Fassungen, und dieselbe Datei führt die drei Diagramme als eigene Bausteine von Shinki. Offen ist höchstens, ob die Kopien so bleiben sollen; #206 lässt sie, wie sie sind.
 
-Aufwand mittel, zwei PRs. Risiko gering bis mittel, `tst_bundles` und `tst_storage` gibt es, aber ein Fehler träfe geladene Videos.
+Beleg: `structure.baseline`, `app/catalog/lessons.cpp:82`, `app/services/backup.cpp:196-250`, `app/services/backup.cpp:253-329`, `shinki/qml/Shinki/ShinkiHeatGrid.qml`, `shinki/qml/Shinki/ShinkiBarChart.qml`, `shinki/qml/Shinki/ShinkiCalendarHeatmap.qml`
 
-Beleg: `app/services/bundles.cpp:500-648`, `app/services/bundles.cpp:623`, `app/services/bundles.cpp:632`, `app/services/bundles.cpp:643`, `app/services/bundles.cpp:722`, `app/services/storage.cpp:21`.
+## Sicherheit
 
-### 9. Bestandsliste: vier große Dateien haben eine klare Trennstelle, der Rest kann bleiben.
-Behoben: #202, #203
-
-Die Bestandsliste nennt, was heute über einer Grenze der Strukturprüfung liegt. In großen Dateien mit mehreren Aufgaben dauert jede Änderung länger, weil man mehr lesen und mehr mitprüfen muss.
-
-An einer Naht trennen sich:
-- Der Videospieler (1713 Zeilen) enthält das Abspielen, elf kleine Bedienteile und drei Anordnungen: Telefon hochkant, Telefon quer und die übrige Ansicht. Eine Datei je Anordnung und eine für die Bedienteile. Aufwand mittel.
-- Der Dienst für Lehrgänge (804 Zeilen) führt auch die eigenen Grade mit Wartezeiten und Prüfungsplan. Daraus wird ein eigener Dienst. Aufwand mittel.
-- Der Dienst für das Programm (842 Zeilen): Die Vorschlagssuche und die Landkarte lassen sich je als eigene Einheit herausnehmen. Aufwand klein je Teil.
-- Die Programmseite (949 Zeilen): Die Tastenführung durch die Liste und der Bereich neben der Liste werden eigene Bausteine. Aufwand mittel.
-
-Der Oberflächentest (9563 Zeilen) wächst kaum noch, weil neue Fälle in eigene Dateien gehen. Es genügt, beim nächsten größeren Umbau einer Seite deren Fälle mit herauszuziehen.
-
-Bleiben können die Schritte, mit denen die Datenbanken von Version zu Version wachsen, die Zeichentabellen der Suche, die Leser für Kalender und Online-Ordner und die nach Themen getrennten C++-Tests.
-
-Offen für den Eigentümer, wie beim letzten Mal: Drei Diagramme von Shinki sind fast wörtliche Kopien aus Kante. Sie schrumpfen nur, wenn Kante Farben und Schriften dort einstellbar macht.
-
-Risiko gering, wo nur verschoben wird; für alle vier Dateien gibt es Tests.
-
-Beleg: `structure.baseline`, `app/qml/PlayerView.qml:391-577`, `app/qml/PlayerView.qml:856`, `app/qml/PlayerView.qml:1158`, `app/qml/PlayerView.qml:1479`, `app/services/courses.cpp:435-624`, `app/services/programme.cpp:633`, `app/services/programme.cpp:746`, `app/qml/ProgrammePage.qml:625`, `app/qml/ProgrammePage.qml:785`, `shinki/qml/Shinki/ShinkiHeatGrid.qml`.
-
-### 10. Der Bauplan führt Abweichungen auf, über die noch niemand entschieden hat.
-Behoben: #199
-
-`ARCHITECTURE.md` beschreibt, wie das Repo gebaut sein soll, und nennt am Ende, wo der Code davon abweicht. Drei Punkte stehen in keinem anderen Fund (ein vierter, Dienste mit eigenem Zugriff auf Dateien, nur zum Teil in Fund 5 und 8):
-- Die Regel, was wann wieder geübt werden soll, und die Aufbereitung der Suchtexte liegen in der Speicherschicht, obwohl sie nichts speichern.
-- Zwei Dateien der Oberfläche sprechen den Stil Kante direkt an, statt über die Zwischenschicht zu gehen.
-- Drei Dienste unterscheiden selbst zwischen Android und Linux, obwohl es dafür eine eigene Schicht gibt.
-
-Solange das offen ist, weiß niemand bei neuem Code, ob die Regel oder die Abweichung gilt.
-
-Vorschlag: Der Eigentümer entscheidet je Punkt, ob er als erlaubte Ausnahme in den Bauplan kommt oder der Code umzieht.
-
-Aufwand klein. Risiko gering: Die Ausnahmen sind nur Text, und für die Übungsregel gibt es `tst_schedule`.
-
-Beleg: `ARCHITECTURE.md:89-103`, `app/store/schedule.h`, `app/store/searchkey.h`, `app/qml/Main.qml:3`, `app/qml/LookSample.qml:4`, `app/services/saveplace.cpp:13`, `app/services/storage.cpp:96`, `app/services/appearance.cpp:140`.
+Entfällt, weil Mitori nur selbst Verbindungen aufbaut und keine von anderen Geräten annimmt.
 
 ## Seit dem letzten Audit
-Behoben, am Code geprüft:
-- Fund 1, die Dateilisten der Tests: #176. Die Tests binden jetzt die Bibliothek der App ein.
-- Fund 2, die beiden Datenbanken an sechs Stellen: #177. Sicherung und Abgleich nutzen den Baustein „Nutzerdaten“; ein kleiner Rest steht in Fund 6.
-- Fund 3, das doppelte Laden mit Ablage: #178. Lehrgangskalender, Paketliste und der Hinweis auf neue Versionen nutzen denselben Baustein.
-- Fund 4, der Name einer Technik: #180.
-- Fund 5, der kleine Spieler: #181.
-- Fund 6, der Filter von „Alle Notizen“: #182.
-- Fund 7, der Schutz bei offener Bildschirmtastatur: #183.
-- Fund 9, der fehlende Bauplan: #167.
 
-Zum Teil behoben:
-- Fund 8, die rohen Programmdaten: #184 hat die Suche nach Disziplin und Grad erledigt. Der Rest ist jetzt Fund 7.
-- Fund 10, die Bestandsliste: Der Abgleich zwischen Geräten ist aufgeteilt und steht nicht mehr in der Liste (#177). Der Rest ist jetzt Fund 8 und Fund 9.
+Alle zehn Funde vom 22.12.2026 (Stand 0673efa) sind am Code nachgeprüft. Im Kern sind alle behoben, bei sechs bleibt ein Rest:
 
-Vom Eigentümer abgelehnt: keiner, soweit das Repo es zeigt. Offen ist seine Entscheidung zu den Diagrammen von Shinki (Fund 9).
+1. Das Technikblatt öffnet seine Seiten selbst: behoben (#193). Rest: die Frage nach dem Video, siehe Fund 1.
+2. Die Stufen eines Übungstags und der Verweis auf die DVD stehen an einer Stelle: behoben (#194).
+3. Die Notizlisten bestehen aus gemeinsamen Teilen: behoben (#200). Rest: die Eingabezeile, siehe Fund 4.
+4. Beide Blätter haben einen gemeinsamen Rahmen: behoben (#201).
+5. Das Schreiben in eine gewählte Datei steht an einer Stelle: behoben (#195).
+6. Die beiden Datenbanken teilen sich Öffnen, Umbau und Kopie, und der Abgleich greift nicht mehr selbst hinein: behoben (#196, #197).
+7. Der Katalog beantwortet die wichtigen Fragen selbst: behoben (#202). Rest: Einige Feldnamen werden noch außerhalb gelesen, das steht als bekannte Abweichung in `ARCHITECTURE.md`. Vier Dienste prüfen den Sprachwechsel außerdem noch mit demselben Block (`app/services/programme.cpp:63`, `app/services/courses.cpp:75`, `app/services/glossary.cpp:41`, `app/services/bundles.cpp:82`).
+8. Das Laden eines Pakets ist eigenständig und in kleine Schritte geteilt: behoben (#198). Rest: der Name des Zwischenordners, siehe Fund 2.
+9. Videospieler, Programmseite, Lehrgänge und Programm sind aufgeteilt: behoben (#202, #203). Rest: die eigenen Grade, siehe Fund 6, und die offene Entscheidung zu den Diagrammen, siehe Fund 7.
+10. Die drei einzeln genannten Abweichungen vom beschriebenen Aufbau sind beseitigt, und keine Seite spricht den Stil Kante mehr direkt an: behoben (#199). Rest: Sechs Dienste (`backup`, `courses`, `media`, `practice`, `storage`, `syncjob`) schreiben, verschieben oder löschen Dateien weiter selbst, statt die Speicherschicht zu fragen. Das steht als bekannte Abweichung in `ARCHITECTURE.md`; ob es so bleibt, ist noch nicht entschieden.
 
-Für dieses Audit wurde der Code gelesen und die Strukturprüfung ausgeführt; sie meldet keinen Verstoß. Die Tests liefen dabei nicht; die Angaben zum Risiko stützen sich darauf, dass es sie gibt.
+Vom Eigentümer abgelehnt: keiner, soweit das Repo es zeigt.

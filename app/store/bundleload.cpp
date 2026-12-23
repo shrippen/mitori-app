@@ -138,7 +138,7 @@ bool BundleLoad::knowsContent(const QJsonObject &entry)
     return entry.value(kContentKey).toObject().value(kFormatKey).toInt() == kContentFormat;
 }
 
-// A crash while loading leaves `<id>.part`; nothing loads yet, so it goes (Storage waits for none).
+// A crash while loading leaves `<id>.part`; nothing loads yet, so it goes (loading() sees none).
 // One during an update's swap or its undoing may leave `<id>.old`. The shelf decides which
 // folder holds the loaded version: the files it names.
 //   in <id>        .old is a leftover and goes
@@ -162,6 +162,19 @@ void BundleLoad::repair(const BundleShelf &shelf, const QString &id)
         QDir(folder).removeRecursively();
         QDir().rename(oldDir, folder);
     }
+}
+
+// A load gathers in <id>.part beside its bundle's folder. Only the shelf's ids count: a picked
+// folder may hold others.
+bool BundleLoad::loading(const BundleShelf &shelf)
+{
+    const auto bundles = shelf.bundles();
+    for (auto it = bundles.cbegin(); it != bundles.cend(); ++it) {
+        if (QFileInfo(shelf.folder(it.key()) + kPart).isDir()) {
+            return true;
+        }
+    }
+    return false;
 }
 
 qint64 BundleLoad::sizeOf(const Item &item)

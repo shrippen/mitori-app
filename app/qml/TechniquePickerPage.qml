@@ -107,10 +107,8 @@ Kirigami.ScrollablePage {
         }
         Repeater {
             // A technique no longer in the programme (a newer catalogue) can still be unlinked.
-            model: page.linked.map(id => {
-                const known = Programme.entry(id)
-                return known.id ? known : { id: id, title: qsTr("Technique no longer in the programme"), disciplineName: "", gradeName: "" }
-            })
+            // Appearance.language: follow a new language.
+            model: Appearance.language >= 0 ? page.linked.map(id => Programme.entryOrGone(id)) : []
 
             TechniqueRow {}
         }

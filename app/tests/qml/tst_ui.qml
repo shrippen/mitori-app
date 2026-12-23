@@ -7,6 +7,7 @@ import Kante
 import Mitori
 import PhoneCamera
 import "edges.js" as Edges
+import "qrc:/qt/qml/Mitori/qml/playlists.js" as Playlists
 
 // The pages as the user meets them: start menu, programme, technique sheet, comment, player.
 // Screenshots go to uiShotsDir (for a look, not compared).
@@ -2565,8 +2566,8 @@ TestCase {
     function test_9_search_sheet_code() {
         const page = push("SearchPage")
         findChild(page, "searchField").text = "ikkyo shomen"
-        tryVerify(() => page.techniques.length > 0, 2000)
-        const result = page.techniques.find(r => !!r.video && !Videos.available(r.video.video))
+        tryVerify(() => page.found.hits.technique.length > 0, 2000)
+        const result = page.found.hits.technique.find(r => !!r.video && !Videos.available(r.video.video))
         if (!result) {
             skip("every Ikkyo video is on this device")
         }
@@ -2780,17 +2781,17 @@ TestCase {
         const page = push("SearchPage")
         const field = findChild(page, "searchField")
         field.text = "ikkyo shomen"
-        tryVerify(() => page.techniques.length > 0, 2000)
-        verify(page.techniques.every(r => r.discipline !== undefined))
-        compare(page.notes.length, 0)
+        tryVerify(() => page.found.hits.technique.length > 0, 2000)
+        verify(page.found.hits.technique.every(r => r.discipline !== undefined))
+        compare(page.found.hits.note.length, 0)
         field.text = "kreis grosser"                    // größer without umlaut and ß
         tryVerify(() => page.query === "kreis grosser", 2000)
-        compare(page.notes.length, 1)
+        compare(page.found.hits.note.length, 1)
         // More than the list shows: a hint to narrow the search.
         field.text = "nage"
         tryVerify(() => page.query === "nage", 2000)
-        verify(page.more, "more than the list shows")
-        compare(page.shown.length, page.limit)
+        verify(page.found.hits.technique.length > page.limit, "more than the list shows")
+        compare(page.rows.filter(r => r.kind === "technique").length, page.limit)
         // The list is virtual: the hint below the rows is made when it comes into view.
         findChild(page, "glossaryList").positionViewAtEnd()
         tryVerify(() => findChild(page, "moreHint") !== null && findChild(page, "moreHint").visible)
@@ -2799,15 +2800,15 @@ TestCase {
             Practice.addNote("many-notes", "Wiederholung " + i)
         field.text = "wiederholung"
         tryVerify(() => page.query === "wiederholung", 2000)
-        verify(page.notesMore)
-        compare(page.notesShown.length, page.limit)
+        verify(page.found.hits.note.length > page.limit)
+        compare(page.rows.filter(r => r.kind === "note").length, page.limit)
         findChild(page, "glossaryList").positionViewAtEnd()
         tryVerify(() => findChild(page, "notesMoreHint") !== null && findChild(page, "notesMoreHint").visible)
         // A note on a technique that is no longer in the programme still opens its notes.
         Practice.addNote("gone-technique", "Kreis kleiner")
         field.text = "kreis kleiner"
         tryVerify(() => page.query === "kreis kleiner", 2000)
-        compare(page.notes.length, 1)
+        compare(page.found.hits.note.length, 1)
         const orphan = findChild(page, "noteResult")
         mouseClick(orphan, orphan.width / 3, orphan.height / 2)
         tryVerify(() => window.pageStack.currentItem !== page, 2000)
@@ -2816,7 +2817,7 @@ TestCase {
         popPage()
         field.text = "ikkyo"
         tryVerify(() => page.query === "ikkyo", 2000)
-        verify(!page.more)
+        verify(page.found.hits.technique.length <= page.limit)
         shot("9-search")
         const result = findChild(page, "techniqueResult")
         mouseClick(result, result.width / 3, result.height / 2)
@@ -2837,8 +2838,8 @@ TestCase {
         const field = findChild(page, "searchField")
 
         field.text = "hochst angespannte"                // höchst without umlaut
-        tryVerify(() => page.comments.length > 0, 2000)
-        compare(page.courseEntries.length, 0)
+        tryVerify(() => page.found.hits.comment.length > 0, 2000)
+        compare(page.found.hits.courseEntry.length, 0)
         const hit = findChild(page, "commentResult")
         tryVerify(() => hit !== null && hit.visible)
         verify(hit.subtitle.indexOf("höchst") >= 0, hit.subtitle)
@@ -2849,8 +2850,8 @@ TestCase {
         popPage()
 
         field.text = "schwebende hüftdrehung"
-        tryVerify(() => page.courseEntries.length === 1, 2000)
-        compare(page.comments.length, 0)
+        tryVerify(() => page.found.hits.courseEntry.length === 1, 2000)
+        compare(page.found.hits.comment.length, 0)
         const entry = findChild(page, "courseEntryResult")
         tryVerify(() => entry !== null && entry.visible)
         compare(entry.text, "Schwebende Hüftdrehung geübt")
@@ -3350,8 +3351,7 @@ TestCase {
         const without = findChildren(page, "lessonRow").find(r => r.entry.id === "lern/" + lessonId + "/ohne")
         verify(!findChild(without, "rowPlay").enabled)
         // The player from elsewhere (search, notes): the package's list for a lesson's id.
-        const around = Library.around("lern/" + lessonId + "/tenkan")
-        compare(around.index, 1)
+        compare(Playlists.around(Programme, Videos, Library, {id: "lern/" + lessonId + "/tenkan"}).index, 1)
         popPage()
         popPage()
     }
@@ -3365,7 +3365,7 @@ TestCase {
         const lesson = "lern/" + lessonId + "/irimi"
         const visibleOf = (root, name) => findChildren(root, name).find(i => i.visible)
         const lessonPlayer = () => {
-            const around = Library.around(lesson)
+            const around = Playlists.around(Programme, Videos, Library, {id: lesson})
             return push("PlayerPage", { playlist: around.playlist, index: around.index })
         }
 
@@ -3470,7 +3470,7 @@ TestCase {
         // Several tracks: a menu, Off and each language by its own name; the app's language by default.
         Videos.showSubtitles()
         verify(uiCatalog.installLessonTracks(lessonId, same))
-        const video = Library.around(lesson).playlist[0].video.video
+        const video = Playlists.around(Programme, Videos, Library, {id: lesson}).playlist[0].video.video
         compare(Videos.subtitleLanguage(video), uiCatalog.appLanguage(), "the app's language")
         const several = lessonPlayer()
         tryVerify(() => !!visibleOf(several, "subtitleButton"))
@@ -4579,7 +4579,7 @@ TestCase {
             field.text = q
             tryVerify(() => page.query === q, 2000)
             verify(page.glossary.some(w => w.word === "Kiri-otoshi"), q)
-            verify(page.techniques.length > 0, q)
+            verify(page.found.hits.technique.length > 0, q)
         }
         compare(page.rows[0].section, qsTr("Glossary"))
         verify(!findChild(page, "glossaryIntro").visible)
@@ -4590,7 +4590,7 @@ TestCase {
         // One list: the words first, then the techniques and notes found.
         tryCompare(list, "count", page.rows.length)
         compare(page.rows[page.glossary.length - 1].kind, "word")
-        compare(page.rows.length, page.glossary.length + page.shown.length + page.notesShown.length)
+        compare(page.rows.length, page.glossary.length + Math.min(page.found.hits.technique.length, page.limit) + page.found.hits.note.length)
         tryVerify(() => findChild(page, "glossarySource") !== null && findChild(page, "glossarySource").visible)
         verify(findChild(page, "glossarySource").text.includes("shinkiryu.de"))
         shot("9b-glossary-search")
@@ -7787,7 +7787,7 @@ TestCase {
         tryCompare(Library.packages, "length", 1)
         window.width = 420
         window.height = 800
-        const around = Library.around(lesson)
+        const around = Playlists.around(Programme, Videos, Library, {id: lesson})
         const page = push("PlayerPage", { playlist: around.playlist, index: around.index })
         tryVerify(() => page.hasVideo)
         slidIn()

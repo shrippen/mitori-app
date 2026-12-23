@@ -34,9 +34,9 @@ Kirigami.ScrollablePage {
         }
     }
     // A running recording: another row waits for it (ListAndPage), and it becomes an entry.
-    readonly property bool busy: media.recording
+    readonly property bool busy: compose.recording
     function finishBusy() {
-        media.finish()
+        compose.finishRecording()
     }
     // Out of the stack, also from the middle; the top page stays the one shown.
     function leave() {
@@ -120,11 +120,7 @@ Kirigami.ScrollablePage {
     }
 
     function add() {
-        if (Courses.addEntry(page.uid, compose.text)) {
-            compose.clear()
-            return true
-        }
-        return false
+        return compose.add()
     }
 
     // On a phone an entry typed and not added asks before it goes (Back, the window's close);
@@ -397,17 +393,14 @@ Kirigami.ScrollablePage {
 
                         LookChip {
                             required property var modelData
-                            readonly property string label: Programme.techniqueLabel(modelData)
 
                             objectName: "entryTechnique"
                             width: Math.min(implicitWidth, techniqueFlow.width)
-                            text: "↗ " + (label || qsTr("Technique no longer in the programme"))
-                            onClicked: {
-                                const known = Programme.entry(modelData)
-                                page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), {
-                                    entry: known.id ? known : { id: modelData, title: qsTr("Technique no longer in the programme") }
-                                })
-                            }
+                            // Appearance.language: follow a new language.
+                            text: Appearance.language >= 0 ? "↗ " + Programme.labelOrGone(modelData) : ""
+                            onClicked: page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), {
+                                entry: Programme.entryOrGone(modelData)
+                            })
                         }
                     }
                     LookButton {
@@ -426,40 +419,16 @@ Kirigami.ScrollablePage {
     }
 
     footer: LookToolBar {
-        RowLayout {
+        NoteCompose {
+            id: compose
+
             anchors.fill: parent
-
-            LookTextField {
-                id: compose
-
-                objectName: "courseCompose"
-                Layout.fillWidth: true
-                placeholderText: qsTr("What was shown?")
-                Accessible.name: qsTr("New entry")
-                onAccepted: page.add()
-            }
-            // A photo or voice note becomes an entry at once, with the text typed so far.
-            MediaCompose {
-                id: media
-
-                objectName: "courseMedia"
-                stackPage: page
-                onAttached: name => {
-                    if (Courses.addEntry(page.uid, compose.text, name)) {
-                        compose.clear()
-                    } else {
-                        Media.discard(name)
-                    }
-                }
-            }
-            LookButton {
-                role: LookButton.Role.Primary
-                enabled: compose.text.trim() !== ""
-                icon.name: "list-add"
-                text: qsTr("Add")
-                display: page.width < Kirigami.Units.gridUnit * 26 ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon
-                onClicked: page.add()
-            }
+            stackPage: page
+            save: (text, media) => Courses.addEntry(page.uid, text, media)
+            placeholder: qsTr("What was shown?")
+            fieldLabel: qsTr("New entry")
+            fieldName: "courseCompose"
+            mediaName: "courseMedia"
         }
     }
 

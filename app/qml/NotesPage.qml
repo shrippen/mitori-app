@@ -12,7 +12,7 @@ import "technique.js" as Technique
 // Notes on a technique (clickdummy "Notizen"): by day, newest day first; a field at the foot
 // adds a note for today. Press and hold a note (or right-click) to change or delete it.
 // Below them the course notes linked to it (⌗ in the notebook); a tap opens one in its notebook.
-// Photos and voice notes come with the platform layer (ROADMAP.md).
+// A note may carry photos and voice notes (app-entscheidungen.md, "Runde 5").
 Kirigami.ScrollablePage {
     id: page
 
@@ -61,17 +61,13 @@ Kirigami.ScrollablePage {
     }
 
     function add() {
-        if (Practice.addNote(page.entry.id, compose.text)) {
-            compose.clear()
-            return true
-        }
-        return false
+        return compose.add()
     }
 
     // A running recording: Back and the window's close finish it first, and it becomes a note.
-    readonly property bool busy: media.recording
+    readonly property bool busy: compose.recording
     function finishBusy() {
-        media.finish()
+        compose.finishRecording()
     }
 
     // A note typed and not added: leaving asks (Back, "All notes", the window's close).
@@ -217,40 +213,16 @@ Kirigami.ScrollablePage {
     }
 
     footer: LookToolBar {
-        RowLayout {
+        NoteCompose {
+            id: compose
+
             anchors.fill: parent
-
-            LookTextField {
-                id: compose
-
-                objectName: "compose"
-                Layout.fillWidth: true
-                placeholderText: qsTr("Note for today …")
-                Accessible.name: qsTr("New note")
-                onAccepted: page.add()
-            }
-            // A photo or voice note becomes a note at once, with the text typed so far.
-            MediaCompose {
-                id: media
-
-                objectName: "noteMedia"
-                stackPage: page
-                onAttached: name => {
-                    if (Practice.addNote(page.entry.id, compose.text, name)) {
-                        compose.clear()
-                    } else {
-                        Media.discard(name)
-                    }
-                }
-            }
-            LookButton {
-                role: LookButton.Role.Primary
-                enabled: compose.text.trim() !== ""
-                icon.name: "list-add"
-                text: qsTr("Add")
-                display: page.width < Kirigami.Units.gridUnit * 26 ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon
-                onClicked: page.add()
-            }
+            stackPage: page
+            save: (text, media) => Practice.addNote(page.entry.id, text, media)
+            placeholder: qsTr("Note for today …")
+            fieldLabel: qsTr("New note")
+            fieldName: "compose"
+            mediaName: "noteMedia"
         }
     }
 

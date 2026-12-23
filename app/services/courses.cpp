@@ -52,7 +52,7 @@ QVariantMap Courses::courseMap(const CourseBook::Course &c, int entries) const
             {QStringLiteral("entries"), entries},
             {QStringLiteral("examDiscipline"), c.examDiscipline},
             {QStringLiteral("examGrade"), c.examGrade},
-            {QStringLiteral("examName"), examName(c.examDiscipline, c.examGrade)}};
+            {QStringLiteral("examName"), m_catalog.examTitle(c.examDiscipline, c.examGrade)}};
 }
 
 // MITORI_COURSES_CALENDAR: another source (tests: a local file).
@@ -67,25 +67,25 @@ Courses::Courses(const QString &path, const QUrl &calendar, const QString &cache
     : QObject(parent)
     , m_catalog(catalog)
     , m_language(Catalog::language())
-    , m_book(std::make_unique<CourseBook>())
+    , m_data(std::make_unique<CourseData>())
     , m_calendar(calendar, cache, kFreshSeconds, [this](const QByteArray &data) { return takeCalendar(data); })
 {
+    // The book's changes and errors are this service's; a saved one may change a calendar row.
+    connect(m_data.get(), &CourseData::changed, this, &Courses::changed);
+    connect(m_data.get(), &CourseData::written, this, &Courses::calendarChanged);      // the rows show their notebook
+    connect(m_data.get(), &CourseData::errorChanged, this, &Courses::errorChanged);
+
     // The grades' names follow the data's language: a change of it is a change here.
     connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, [this] {
         if (m_language == Catalog::language()) {
             return;
         }
         m_language = Catalog::language();
-        ++m_revision;
-        emit changed();
+        m_data->touch();
     });
 
     QDir().mkpath(QFileInfo(path).absolutePath());
-    m_open = m_book->open(path);
-    if (!m_open) {
-        m_error = tr("The course notebooks could not be opened: %1").arg(m_book->errorString());
-        qWarning("Courses: %s", qPrintable(m_error));
-    }
+    m_data->open(path, tr("The course notebooks could not be opened: %1"));
     connect(&m_calendar, &StoredDownload::changed, this, &Courses::calendarChanged);
     m_calendar.readFile();
 }
@@ -112,8 +112,7 @@ void Courses::reload(Reload when)
 void Courses::refresh()
 {
     dropGoneCopies();
-    ++m_revision;
-    emit changed();
+    m_data->touch();
     emit calendarChanged();
 }
 
@@ -133,10 +132,10 @@ QVariantList Courses::upcoming() const
 {
     // Notebooks by their event, so a row shows its notes.
     QHash<QString, QString> notebookOf;
-    const QHash<QString, int> counts = m_open ? m_book->entryCounts() : QHash<QString, int>();
+    const QHash<QString, int> counts = m_data->isOpen() ? m_data->book().entryCounts() : QHash<QString, int>();
     QHash<QString, int> entriesOf;
-    if (m_open) {
-        for (const CourseBook::Course &c : m_book->courses()) {
+    if (m_data->isOpen()) {
+        for (const CourseBook::Course &c : m_data->book().courses()) {
             if (!c.calendarUid.isEmpty()) {
                 notebookOf.insert(c.calendarUid, c.uid);
                 entriesOf.insert(c.calendarUid, counts.value(c.uid));
@@ -172,11 +171,11 @@ QVariantList Courses::upcoming() const
 QVariantList Courses::notebooks() const
 {
     QVariantList result;
-    if (!m_open) {
+    if (!m_data->isOpen()) {
         return result;
     }
-    const QHash<QString, int> counts = m_book->entryCounts();
-    for (const CourseBook::Course &c : m_book->courses()) {
+    const QHash<QString, int> counts = m_data->book().entryCounts();
+    for (const CourseBook::Course &c : m_data->book().courses()) {
         result << courseMap(c, counts.value(c.uid));
     }
     return result;
@@ -184,12 +183,12 @@ QVariantList Courses::notebooks() const
 
 QVariantMap Courses::notebook(const QString &uid) const
 {
-    if (!m_open) {
+    if (!m_data->isOpen()) {
         return {};
     }
-    for (const CourseBook::Course &c : m_book->courses()) {
+    for (const CourseBook::Course &c : m_data->book().courses()) {
         if (c.uid == uid) {
-            return courseMap(c, m_book->entryCounts().value(uid));
+            return courseMap(c, m_data->book().entryCounts().value(uid));
         }
     }
     return {};
@@ -197,10 +196,10 @@ QVariantMap Courses::notebook(const QString &uid) const
 
 QString Courses::notebookFor(const QString &eventUid)
 {
-    if (!m_open) {
+    if (!m_data->isOpen()) {
         return {};
     }
-    const CourseBook::Course known = m_book->courseForEvent(eventUid);
+    const CourseBook::Course known = m_data->book().courseForEvent(eventUid);
     if (!known.uid.isEmpty()) {
         return known.uid;
     }
@@ -218,15 +217,15 @@ QString Courses::notebookFor(const QString &eventUid)
     c.teacher = teacherOf(it->description);
     c.info = it->description;
     c.announcement = it->announcement;
-    const CourseBook::Course made = m_book->addCourse(c, QDateTime::currentDateTimeUtc(), deviceId());
-    saved(!made.uid.isEmpty(), tr("The notebook could not be made: %1"));
+    const CourseBook::Course made = m_data->book().addCourse(c, QDateTime::currentDateTimeUtc(), deviceId());
+    m_data->saved(!made.uid.isEmpty(), tr("The notebook could not be made: %1"));
     return made.uid;
 }
 
 QString Courses::create(const QString &title, const QString &first, const QString &last, const QString &place,
                         const QString &teacher)
 {
-    if (!m_open) {
+    if (!m_data->isOpen()) {
         return {};
     }
     CourseBook::Course c;
@@ -235,18 +234,19 @@ QString Courses::create(const QString &title, const QString &first, const QStrin
     c.last = QDate::fromString(last, Qt::ISODate);
     c.place = place.trimmed();
     c.teacher = teacher.trimmed();
-    const CourseBook::Course made = m_book->addCourse(c, QDateTime::currentDateTimeUtc(), deviceId());
-    saved(!made.uid.isEmpty(), tr("The notebook could not be made: %1"));
+    const CourseBook::Course made = m_data->book().addCourse(c, QDateTime::currentDateTimeUtc(), deviceId());
+    m_data->saved(!made.uid.isEmpty(), tr("The notebook could not be made: %1"));
     return made.uid;
 }
 
 bool Courses::remove(const QString &uid)
 {
-    if (!m_open) {
+    if (!m_data->isOpen()) {
         return false;
     }
-    const QStringList media = m_book->courseMedia(uid);
-    if (!saved(m_book->deleteCourse(uid, QDateTime::currentDateTimeUtc()), tr("The notebook could not be deleted: %1"))) {
+    const QStringList media = m_data->book().courseMedia(uid);
+    const bool deleted = m_data->book().deleteCourse(uid, QDateTime::currentDateTimeUtc());
+    if (!m_data->saved(deleted, tr("The notebook could not be deleted: %1"))) {
         return false;
     }
     for (const QString &name : media) {
@@ -260,11 +260,11 @@ bool Courses::remove(const QString &uid)
 QVariantList Courses::entries(const QString &course) const
 {
     QVariantList result;
-    if (!m_open) {
+    if (!m_data->isOpen()) {
         return result;
     }
-    const QHash<QString, QStringList> tags = m_book->courseTags(course);
-    for (const CourseBook::Entry &e : m_book->entries(course)) {
+    const QHash<QString, QStringList> tags = m_data->book().courseTags(course);
+    for (const CourseBook::Entry &e : m_data->book().entries(course)) {
         result << QVariantMap{{QStringLiteral("uid"), e.uid},
                               {QStringLiteral("text"), e.text},
                               {QStringLiteral("created"), e.created.toLocalTime()},
@@ -279,11 +279,11 @@ QVariantList Courses::searchEntries(const QString &query, int limit) const
 {
     QVariantList result;
     const QStringList words = searchWords(query);
-    if (!m_open || words.isEmpty()) {
+    if (!m_data->isOpen() || words.isEmpty()) {
         return result;
     }
     QHash<QString, CourseBook::Course> courses;
-    for (const CourseBook::Course &c : m_book->courses()) {
+    for (const CourseBook::Course &c : m_data->book().courses()) {
         courses.insert(c.uid, c);
     }
     for (const EntryText &e : entryTexts()) {
@@ -308,36 +308,36 @@ QVariantList Courses::searchEntries(const QString &query, int limit) const
 
 const QList<Courses::EntryText> &Courses::entryTexts() const
 {
-    if (m_entryTextsRevision != m_revision) {
+    if (m_entryTextsRevision != m_data->revision()) {
         m_entryTexts.clear();
-        for (const CourseBook::Entry &e : m_book->allEntries()) {
+        for (const CourseBook::Entry &e : m_data->book().allEntries()) {
             m_entryTexts.append({e, SearchText(e.text)});
         }
-        m_entryTextsRevision = m_revision;
+        m_entryTextsRevision = m_data->revision();
     }
     return m_entryTexts;
 }
 
 QList<CourseBook::Entry> Courses::allEntries() const
 {
-    return m_open ? m_book->allEntries() : QList<CourseBook::Entry>();
+    return m_data->isOpen() ? m_data->book().allEntries() : QList<CourseBook::Entry>();
 }
 
 int Courses::entryCount() const
 {
-    return m_open ? m_book->entryCount() : 0;
+    return m_data->isOpen() ? m_data->book().entryCount() : 0;
 }
 
 std::optional<CourseBook::Entry> Courses::newestEntry() const
 {
-    return m_open ? m_book->newestEntry() : std::nullopt;
+    return m_data->isOpen() ? m_data->book().newestEntry() : std::nullopt;
 }
 
 QHash<QString, QString> Courses::courseTitles() const
 {
     QHash<QString, QString> titles;
-    if (m_open) {
-        for (const CourseBook::Course &c : m_book->courses()) {
+    if (m_data->isOpen()) {
+        for (const CourseBook::Course &c : m_data->book().courses()) {
             titles.insert(c.uid, c.title);
         }
     }
@@ -346,56 +346,62 @@ QHash<QString, QString> Courses::courseTitles() const
 
 bool Courses::addEntry(const QString &course, const QString &text, const QString &media)
 {
-    if (!m_open || (text.trimmed().isEmpty() && media.isEmpty())) {
+    if (!m_data->isOpen() || (text.trimmed().isEmpty() && media.isEmpty())) {
         return false;
     }
     // A page of a notebook deleted a moment ago: the entry would hang on nothing.
     if (notebook(course).isEmpty()) {
-        m_error = tr("The entry could not be saved: %1").arg(tr("the notebook is gone"));
-        emit errorChanged();
+        m_data->fail(tr("The entry could not be saved: %1").arg(tr("the notebook is gone")));
         return false;
     }
-    const CourseBook::Entry e = m_book->addEntry(course, text, QDateTime::currentDateTimeUtc(), deviceId(), media);
-    return saved(!e.uid.isEmpty(), tr("The entry could not be saved: %1"));
+    const CourseBook::Entry e = m_data->book().addEntry(course, text, QDateTime::currentDateTimeUtc(), deviceId(), media);
+    return m_data->saved(!e.uid.isEmpty(), tr("The entry could not be saved: %1"));
 }
 
 bool Courses::changeEntry(const QString &uid, const QString &text)
 {
-    if (!m_open || (text.trimmed().isEmpty() && m_book->entryMedia(uid).isEmpty())) {
+    if (!m_data->isOpen() || (text.trimmed().isEmpty() && m_data->book().entryMedia(uid).isEmpty())) {
         return false;
     }
-    return saved(m_book->changeEntry(uid, text, QDateTime::currentDateTimeUtc()), tr("The entry could not be saved: %1"));
+    return m_data->saved(m_data->book().changeEntry(uid, text, QDateTime::currentDateTimeUtc()),
+                         tr("The entry could not be saved: %1"));
 }
 
 // The entry stays as a mark (sync), its photo or voice note goes.
 bool Courses::deleteEntry(const QString &uid)
 {
-    if (!m_open || !saved(m_book->deleteEntry(uid, QDateTime::currentDateTimeUtc()), tr("The entry could not be deleted: %1"))) {
+    if (!m_data->isOpen()) {
         return false;
     }
-    MediaStore::shared().remove(m_book->entryMedia(uid));
+    const bool deleted = m_data->book().deleteEntry(uid, QDateTime::currentDateTimeUtc());
+    if (!m_data->saved(deleted, tr("The entry could not be deleted: %1"))) {
+        return false;
+    }
+    MediaStore::shared().remove(m_data->book().entryMedia(uid));
     return true;
 }
 
 bool Courses::linkTechnique(const QString &entry, const QString &technique)
 {
-    return m_open && saved(m_book->addTag(entry, technique, QDateTime::currentDateTimeUtc(), deviceId()),
-                           tr("The technique could not be linked: %1"));
+    return m_data->isOpen()
+        && m_data->saved(m_data->book().addTag(entry, technique, QDateTime::currentDateTimeUtc(), deviceId()),
+                         tr("The technique could not be linked: %1"));
 }
 
 bool Courses::unlinkTechnique(const QString &entry, const QString &technique)
 {
-    return m_open && saved(m_book->removeTag(entry, technique, QDateTime::currentDateTimeUtc()),
-                           tr("The link could not be removed: %1"));
+    return m_data->isOpen()
+        && m_data->saved(m_data->book().removeTag(entry, technique, QDateTime::currentDateTimeUtc()),
+                         tr("The link could not be removed: %1"));
 }
 
 QVariantList Courses::linkedEntries(const QString &technique) const
 {
     QVariantList result;
-    if (!m_open) {
+    if (!m_data->isOpen()) {
         return result;
     }
-    for (const CourseBook::Linked &l : m_book->linkedEntries(technique)) {
+    for (const CourseBook::Linked &l : m_data->book().linkedEntries(technique)) {
         result << QVariantMap{{QStringLiteral("uid"), l.entry.uid},
                               {QStringLiteral("text"), l.entry.text},
                               {QStringLiteral("media"), l.entry.media},
@@ -410,53 +416,23 @@ QVariantList Courses::linkedEntries(const QString &technique) const
 
 QList<CourseBook::Entry> Courses::namedEntries(const QString &course) const
 {
-    QList<CourseBook::Entry> entries = m_book->entries(course);
-    const QHash<QString, QStringList> tags = m_book->courseTags(course);
+    QList<CourseBook::Entry> entries = m_data->book().entries(course);
+    const QHash<QString, QStringList> tags = m_data->book().courseTags(course);
     if (tags.isEmpty()) {
         return entries;
     }
     const Programme programme(m_catalog);
     for (CourseBook::Entry &e : entries) {
         for (const QString &id : tags.value(e.uid)) {
-            const QString label = programme.techniqueLabel(id);
-            e.techniques << (label.isEmpty() ? tr("Technique no longer in the programme") : label);
+            e.techniques << programme.labelOrGone(id);
         }
     }
     return entries;
 }
 
-// The grades one can take, with their waiting times.
-QList<Courses::Step> Courses::steps(const QString &discipline) const
-{
-    QList<Step> list;
-    for (const QVariant &gv : m_catalog.grades(discipline, Catalog::Grades::Examinable)) {
-        const QVariantMap g = gv.toMap();
-        const QString id = g.value(QStringLiteral("id")).toString();
-        const Catalog::WaitingTime wait = m_catalog.waitingTime(discipline, id);
-        list << Step{id, g.value(QStringLiteral("name")).toString(), wait.years, wait.after == Catalog::After::TrainingStart};
-    }
-    return list;
-}
-
-QString Courses::gradeName(const QString &discipline, const QString &grade) const
-{
-    for (const Step &s : steps(discipline)) {
-        if (s.id == grade) {
-            return s.name;
-        }
-    }
-    return {};
-}
-
-// "Aikido 4. Kyu", or "" without an exam.
-QString Courses::examName(const QString &discipline, const QString &grade) const
-{
-    return gradeName(discipline, grade).isEmpty() ? QString() : m_catalog.gradeTitle(discipline, grade);
-}
-
 QString Courses::exportName(const QString &uid) const
 {
-    for (const CourseBook::Course &c : m_open ? m_book->courses() : QList<CourseBook::Course>()) {
+    for (const CourseBook::Course &c : m_data->isOpen() ? m_data->book().courses() : QList<CourseBook::Course>()) {
         if (c.uid == uid) {
             return NotebookExport::fileName(c);
         }
@@ -466,10 +442,10 @@ QString Courses::exportName(const QString &uid) const
 
 int Courses::exportNotebook(const QString &uid, const QUrl &target)
 {
-    if (!m_open) {
+    if (!m_data->isOpen()) {
         return -1;
     }
-    const QList<CourseBook::Course> list = m_book->courses();
+    const QList<CourseBook::Course> list = m_data->book().courses();
     const auto it = std::find_if(list.cbegin(), list.cend(), [&](const auto &c) { return c.uid == uid; });
     if (it == list.cend()) {
         return -1;
@@ -479,23 +455,19 @@ int Courses::exportNotebook(const QString &uid, const QUrl &target)
         return NotebookExport::write(out, *it, namedEntries(uid), MediaStore::shared(), &missing);
     });
     if (!why.isEmpty()) {
-        m_error = tr("The notebook could not be exported: %1").arg(why);
-        emit errorChanged();
+        m_data->fail(tr("The notebook could not be exported: %1").arg(why));
         return -1;
     }
-    if (!m_error.isEmpty()) {
-        m_error.clear();
-        emit errorChanged();
-    }
+    m_data->clearError();
     return missing;
 }
 
 QVariantMap Courses::exportPreview(const QString &uid) const
 {
-    if (!m_open) {
+    if (!m_data->isOpen()) {
         return {};
     }
-    const QList<CourseBook::Course> list = m_book->courses();
+    const QList<CourseBook::Course> list = m_data->book().courses();
     const auto it = std::find_if(list.cbegin(), list.cend(), [&](const auto &c) { return c.uid == uid; });
     if (it == list.cend()) {
         return {};
@@ -527,12 +499,12 @@ void Courses::dropGoneCopies()
 {
     const QDir folder(ShareFile::folder());
     const QStringList copies = folder.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
-    if (!m_open || copies.isEmpty()) {
+    if (!m_data->isOpen() || copies.isEmpty()) {
         return;
     }
 
     QSet<QString> kept;
-    for (const CourseBook::Course &c : m_book->courses()) {
+    for (const CourseBook::Course &c : m_data->book().courses()) {
         kept.insert(QFileInfo(copyFolder(c.uid)).fileName());
     }
     for (const QString &copy : copies) {
@@ -571,8 +543,7 @@ int Courses::shareNotebook(const QString &uid)
         return -1;
     }
     if (!ShareFile::send(path, QFileInfo(path).completeBaseName())) {
-        m_error = tr("The share dialog could not be opened.");
-        emit errorChanged();
+        m_data->fail(tr("The share dialog could not be opened."));
         return -1;
     }
     return missing;
@@ -596,23 +567,4 @@ DeviceCalendar::Event Courses::deviceEvent(const QString &uid) const
                                 QDate::fromString(c.value(QStringLiteral("first")).toString(), Qt::ISODate),
                                 QDate::fromString(c.value(QStringLiteral("last")).toString(), Qt::ISODate),
                                 c.value(QStringLiteral("place")).toString(), c.value(QStringLiteral("info")).toString()};
-}
-
-// After a change: the new revision, or the error with what went wrong ("%1" the store's text).
-bool Courses::saved(bool ok, const QString &what)
-{
-    if (!ok) {
-        m_error = what.arg(m_book->errorString());
-        qWarning("Courses: %s", qPrintable(m_error));
-        emit errorChanged();
-        return false;
-    }
-    ++m_revision;
-    emit changed();
-    emit calendarChanged();      // the rows of the calendar show their notebook
-    if (!m_error.isEmpty()) {
-        m_error.clear();
-        emit errorChanged();
-    }
-    return true;
 }
