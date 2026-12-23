@@ -68,7 +68,8 @@ Videos::Videos(const Catalog &catalog, QObject *parent)
     , m_folder(defaultFolder())
 {
     QSettings().remove(QLatin1String(kOldFolderKey));
-    // Videos of a bundle came or went: bindings that ask available() follow (they read folder).
+    // Videos of a bundle came or went: bindings that ask available() or playable() follow (they
+    // read folder).
     connect(&BundleShelf::notifier(), &BundleShelfNotifier::changed, this, &Videos::folderChanged);
     connect(&Decoders::shared(), &Decoders::ready, this, &Videos::decodersReadyChanged);
 }
@@ -136,6 +137,14 @@ bool Videos::available(const QString &video) const
 {
     const QString p = path(video);
     return !p.isEmpty() && QFileInfo::exists(p);
+}
+
+bool Videos::playable(const QVariantMap &row) const
+{
+    if (row.value(QStringLiteral("kind")) == QLatin1String("group")) {
+        return false;
+    }
+    return available(row.value(QStringLiteral("video")).toMap().value(QStringLiteral("video")).toString());
 }
 
 QUrl Videos::source(const QString &video) const

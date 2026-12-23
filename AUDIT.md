@@ -21,6 +21,8 @@ Die Zahl der Dateien ist gestiegen, weil große Dateien aufgeteilt wurden und ne
 
 ### 1. Ob das Video einer Technik auf dem Gerät liegt, entscheiden fünf Stellen der Oberfläche und eine im Dienst selbst.
 
+Behoben: #208
+
 Wer diese Regel ändert, muss alle sechs Stellen finden. Eine ist schon abgewichen: Die Seite „Heute“ beobachtet als einzige Seite nicht, ob Videos dazukommen oder wegfallen. Ihr Hinweis, wie viele Techniken ohne Video sind, kann deshalb veraltet stehen bleiben, solange die Seite offen ist und sich sonst nichts ändert. Auch die Liste der Videos, die nacheinander laufen, wird zweimal nach derselben Regel gebaut, einmal für das Programm und einmal für Lernpakete.
 
 Vorschlag: Der Dienst für Videos beantwortet die Frage für eine ganze Zeile, und alle Stellen fragen ihn. Aufwand klein. Risiko gering, der Oberflächentest prüft Listen und Technikblatt; für das Nachziehen auf der Seite „Heute“ gehört ein Testfall dazu.

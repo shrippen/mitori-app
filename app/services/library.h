@@ -5,11 +5,10 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
-class BundleShelf;
 class Lessons;
 
-// The Lernpakete for QML: the installed packages and their techniques (Lessons), and the player's
-// list around one of them. A package's technique ids are "lern/<package>/<id>".
+// The Lernpakete for QML: the installed packages and their techniques (Lessons). A package's
+// technique ids are "lern/<package>/<id>".
 class Library : public QObject
 {
     Q_OBJECT
@@ -21,8 +20,8 @@ class Library : public QObject
 
 public:
     explicit Library(QObject *parent = nullptr);
-    // For tests: another shelf and lessons.
-    Library(const Lessons &lessons, const BundleShelf &shelf, QObject *parent = nullptr);
+    // For tests: other lessons.
+    explicit Library(const Lessons &lessons, QObject *parent = nullptr);
 
     QVariantList packages() const;
 
@@ -30,15 +29,13 @@ public:
     Q_INVOKABLE QVariantList rows(const QString &package) const;
     // The installed packages' entries that name this exam-programme technique (Lessons::related()).
     Q_INVOKABLE QVariantList related(const QString &programmeId) const;
-    // The player's list around a technique: {playlist, index}, the package's entries whose video is on
-    // the device, so that previous and next work. A technique without a video on the device is a
-    // list of its own; an unknown id gives an empty list and index -1.
-    Q_INVOKABLE QVariantMap around(const QString &id) const;
+    // The rows the player's list around a technique is taken from (playlists.js): its package's, or
+    // the technique alone if its package is not installed; empty for an unknown id.
+    Q_INVOKABLE QVariantList rowsAround(const QString &id) const;
 
 signals:
     void changed();
 
 private:
     const Lessons &m_lessons;
-    const BundleShelf &m_shelf;
 };
