@@ -14,7 +14,6 @@ app/services/bundles.cpp	Bundles::bundles	ccn=19
 app/services/programme.cpp	-	lines=842
 app/services/programme.cpp	Programme::entry	nesting=5
 app/services/startboard.cpp	programmeTile	ccn=17
-app/services/sync.cpp	Sync::resolve	ccn=19
 app/store/icsreader.cpp	IcsReader::read	ccn=24 nesting=7
 app/store/searchkey.h	NamedIn::endsClause	ccn=20
 app/store/searchkey.h	searchExcerpt	ccn=22
