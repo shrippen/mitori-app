@@ -61,7 +61,6 @@ private:
     void load();
 
     Catalog m_catalog;
-    Catalog::Language m_language;
     QVariantList m_words;
     QList<SearchText> m_texts;      // per word, what search() compares
     QString m_source;

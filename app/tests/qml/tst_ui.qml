@@ -5067,7 +5067,7 @@ TestCase {
         // The text readable on the dialog's ground (it hangs on the overlay, outside the page's
         // scope; a dark platform scheme gave white on white), Cancel before the main button on
         // every platform.
-        const question = findChild(asked.contentItem, "discardText")
+        const question = findChild(asked.contentItem, "leaveText")
         const ratio = contrast(question.color, asked.background.color)
         verify(ratio >= 4.5, question.color + " on " + asked.background.color + ": " + ratio.toFixed(1) + ":1")
         const cancel = asked.standardButton(QQC2.Dialog.Cancel)
