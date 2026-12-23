@@ -1,5 +1,6 @@
 #include "storage.h"
 
+#include "bundleload.h"
 #include "bundleshelf.h"
 #include "diskspace.h"
 #include "storageplaces.h"
@@ -186,17 +187,9 @@ void Storage::fail(const QString &why)
     emit changed();
 }
 
-// A download writes into <id>.part beside its bundle's folder (only the shelf's ids: a picked
-// folder may hold others).
 bool Storage::downloading() const
 {
-    const auto bundles = m_shelf.bundles();
-    for (auto it = bundles.cbegin(); it != bundles.cend(); ++it) {
-        if (QFileInfo(m_shelf.folder(it.key()) + QStringLiteral(".part")).isDir()) {
-            return true;
-        }
-    }
-    return false;
+    return BundleLoad::loading(m_shelf);
 }
 
 // The place is gone for good (a lost card): the new one starts empty. The bundles count as
