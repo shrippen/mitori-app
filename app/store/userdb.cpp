@@ -32,7 +32,8 @@ UserDb::Opened UserDb::open(const QString &path, const QList<Step> &steps)
 
     QSqlQuery q(db);
     q.exec(QStringLiteral("PRAGMA user_version"));
-    m_version = q.next() ? q.value(0).toInt() : 0;
+    // Below 0 only in a damaged file: like none.
+    m_version = q.next() ? qMax(0, q.value(0).toInt()) : 0;
     q.finish();
     if (m_version > steps.size()) {
         return Opened::Newer;
