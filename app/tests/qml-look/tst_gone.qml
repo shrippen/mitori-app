@@ -97,4 +97,22 @@ TestCase {
         popPage()
         popPage()
     }
+
+    // A conflict's heading names its technique, one no longer there by the same words.
+    function test_conflict_gone_technique() {
+        const known = Programme.entries("aikido", "k5").find(r => r.kind === "entry").id
+        verify(uiCatalog.setNoteConflicts([gone, known]))
+        const page = push("ConflictsPage")
+        const titles = () => allNamed(page, "conflictTitle").map(t => t.text)
+
+        tryCompare(allNamed(page, "conflictTitle"), "length", 2)
+        compare(titles(), ["Note · " + english, "Note · " + Programme.techniqueLabel(known)])
+        Appearance.setLanguage(Appearance.Language.German)
+        tryCompare(allNamed(page, "conflictTitle")[0], "text", "Notiz · " + german)
+        compare(titles()[1], "Notiz · " + Programme.techniqueLabel(known))
+
+        Appearance.setLanguage(Appearance.Language.English)
+        popPage()
+        verify(uiCatalog.setNoteConflicts([]))
+    }
 }
