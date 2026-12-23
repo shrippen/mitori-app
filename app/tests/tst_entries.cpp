@@ -1,9 +1,15 @@
+#include <QDir>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QStandardPaths>
 #include <QTest>
 
+#include "bundleshelf.h"
 #include "catalog.h"
 #include "programme.h"
 
-// Programme::entry() against the lists (tst_programme.cpp is at its size limit).
+// Programme::entry() against the lists and its stand-in (tst_programme.cpp is at its size limit).
 class TstEntries : public QObject
 {
     Q_OBJECT
@@ -42,7 +48,57 @@ private slots:
         QVERIFY(kinds.contains(QStringLiteral("text")));
         QVERIFY(kinds.contains(QStringLiteral("info")));
     }
+
+    // A known technique is itself; an unknown one (a newer catalogue) gets a stand-in that says so.
+    void standsInForGone()
+    {
+        const Programme programme;
+        const QString known = QStringLiteral("shinkitoho/odachi/5");
+        QCOMPARE(programme.entryOrGone(known), programme.entry(known));
+        QCOMPARE(programme.labelOrGone(known), programme.techniqueLabel(known));
+
+        const QString unknown = QStringLiteral("gibt/es/nicht");
+        const QString gone = QStringLiteral("Technique no longer in the programme");
+        const QVariantMap standIn{{QStringLiteral("id"), unknown},
+                                  {QStringLiteral("title"), gone},
+                                  {QStringLiteral("disciplineName"), QString()},
+                                  {QStringLiteral("gradeName"), QString()}};
+        QCOMPARE(programme.entryOrGone(unknown), standIn);
+        QCOMPARE(programme.labelOrGone(unknown), gone);
+        QCOMPARE(Programme::goneTitle(), gone);
+    }
+
+    // A Lernpaket's technique counts as known once installed, as unknown before.
+    void standsInForLesson()
+    {
+        const Programme programme;
+        const QString irimi = QStringLiteral("lern/test-lesson/irimi");
+        QCOMPARE(programme.entryOrGone(irimi).value(QStringLiteral("title")).toString(), Programme::goneTitle());
+        QCOMPARE(programme.labelOrGone(irimi), Programme::goneTitle());
+
+        QFile file(QStringLiteral(TEST_BUNDLE_DIR "/inhalt.json"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QJsonObject content = QJsonDocument::fromJson(file.readAll()).object();
+        QVERIFY(BundleShelf::shared().installed(QStringLiteral("test-lesson"), 1, {}, {}, {}, content));
+        QCOMPARE(programme.entryOrGone(irimi), programme.entry(irimi));
+        QCOMPARE(programme.labelOrGone(irimi), programme.techniqueLabel(irimi));
+        QVERIFY(BundleShelf::shared().remove(QStringLiteral("test-lesson")));
+    }
+
+    void cleanupTestCase()
+    {
+        QDir(BundleShelf::defaultRoot()).removeRecursively();
+    }
 };
 
-QTEST_GUILESS_MAIN(TstEntries)
+int main(int argc, char *argv[])
+{
+    QCoreApplication app(argc, argv);
+    // The Lernpakete's shelf in a folder of the tests' own.
+    QStandardPaths::setTestModeEnabled(true);
+    QCoreApplication::setApplicationName(QStringLiteral("mitori-test-entries"));
+    QDir(BundleShelf::defaultRoot()).removeRecursively();
+    TstEntries test;
+    return QTest::qExec(&test, argc, argv);
+}
 #include "tst_entries.moc"

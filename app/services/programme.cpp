@@ -468,6 +468,29 @@ QString Programme::techniqueLabel(const QString &id) const
     return parts.join(QStringLiteral(" · "));
 }
 
+QString Programme::labelOrGone(const QString &id) const
+{
+    const QString label = techniqueLabel(id);
+    return label.isEmpty() ? goneTitle() : label;
+}
+
+QVariantMap Programme::entryOrGone(const QString &id) const
+{
+    const QVariantMap found = entry(id);
+    if (!found.isEmpty()) {
+        return found;
+    }
+    return {{QStringLiteral("id"), id},
+            {QStringLiteral("title"), goneTitle()},
+            {QStringLiteral("disciplineName"), QString()},
+            {QStringLiteral("gradeName"), QString()}};
+}
+
+QString Programme::goneTitle()
+{
+    return tr("Technique no longer in the programme");
+}
+
 QVariantMap Programme::entry(const QString &id) const
 {
     if (id.startsWith(QLatin1String(Lessons::kPrefix))) {

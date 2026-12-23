@@ -266,9 +266,8 @@ Kirigami.Page {
             return
         }
         // The notes page's "All notes" comes back here instead of opening another list.
-        const e = Programme.entry(note.entry)
         page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), {
-            entry: e.title ? e : { id: note.entry, title: qsTr("Technique no longer in the programme") },
+            entry: Programme.entryOrGone(note.entry),
             fromAllNotes: true
         })
     }

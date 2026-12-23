@@ -118,7 +118,7 @@ QString AllNotes::techniqueTitle(const QVariantMap &e) const
 {
     const QString title = e.value(QStringLiteral("title")).toString();
     if (title.isEmpty()) {
-        return tr("Technique no longer in the programme");
+        return Programme::goneTitle();
     }
     // A Lernpaket's technique has no grade: its package stands there.
     QString gradeName = m_programme ? m_programme->catalog().gradeTitle(e.value(QStringLiteral("discipline")).toString(),

@@ -393,17 +393,14 @@ Kirigami.ScrollablePage {
 
                         LookChip {
                             required property var modelData
-                            readonly property string label: Programme.techniqueLabel(modelData)
 
                             objectName: "entryTechnique"
                             width: Math.min(implicitWidth, techniqueFlow.width)
-                            text: "↗ " + (label || qsTr("Technique no longer in the programme"))
-                            onClicked: {
-                                const known = Programme.entry(modelData)
-                                page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), {
-                                    entry: known.id ? known : { id: modelData, title: qsTr("Technique no longer in the programme") }
-                                })
-                            }
+                            // Appearance.language: follow a new language.
+                            text: Appearance.language >= 0 ? "↗ " + Programme.labelOrGone(modelData) : ""
+                            onClicked: page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), {
+                                entry: Programme.entryOrGone(modelData)
+                            })
                         }
                     }
                     LookButton {
