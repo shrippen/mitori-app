@@ -71,6 +71,8 @@ qt_add_qml_module(mitori_app
         qml/Main.qml
         qml/StartPage.qml
         qml/ProgrammePage.qml
+        qml/BottomSheet.qml
+        qml/SheetHead.qml
         qml/TechniqueSheet.qml
         qml/TechniqueBody.qml
         qml/StepList.qml
@@ -122,6 +124,7 @@ qt_add_qml_module(mitori_app
         qml/technique.js
         qml/notes.js
         qml/comment.js
+        qml/scrollkeys.js
         qml/practicedays.js
         qml/links.js
         qml/PracticeLegend.qml
