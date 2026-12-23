@@ -7,11 +7,12 @@
 #include <QList>
 #include <QString>
 
-// Everything the user wrote: the practice log and the course book, always copied and merged
-// together (the backup and the sync).
+// Everything the user wrote: the practice log and the course book, always copied, merged and
+// replaced together (the backup and the sync).
 //
 //   snapshot(to)        a consistent copy of both files
 //   merge(other, …)     the other pair's rows into this one (TableMerge)
+//   replace(other)      the other pair's rows instead of this one's, all or nothing
 //
 // Both databases open for one call only: the app holds its own connections.
 class UserData
@@ -30,6 +31,9 @@ public:
         // The media files the rows name after it, and those they named before and no more.
         QStringList media() const { return log.media + book.media; }
         QStringList orphans() const { return log.orphans + book.orphans; }
+        // For replace(): the media the other's rows name, and those the rows here name.
+        QStringList theirMedia() const { return log.theirMedia + book.theirMedia; }
+        QStringList mine() const { return log.mine + book.mine; }
         QList<TableMerge::Conflict> conflicts() const { return log.conflicts + book.conflicts; }
         // Rows added or changed here.
         int received() const;
@@ -45,6 +49,8 @@ public:
 
     bool snapshot(const Files &to);
     bool merge(const Files &other, TableMerge::Mode mode, Merged *merged, const TableMerge::Watch &watch = {});
+    // TableMerge::replace of both files; `other` of this app's schema, this pair migrated (merge()).
+    bool replace(const Files &other);
     // Each note's and entry's `changed` (TableMerge::Watch::base); empty with an error.
     QHash<QString, QDateTime> versions();
 
