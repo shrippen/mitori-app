@@ -143,6 +143,7 @@ qt_add_qml_module(mitori_app
         qml/comment.js
         qml/scrollkeys.js
         qml/practicedays.js
+        qml/rounds.js
         qml/links.js
         qml/PracticeLegend.qml
         qml/VideoPicture.qml

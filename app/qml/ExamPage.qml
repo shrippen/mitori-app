@@ -5,6 +5,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
+import "rounds.js" as Rounds
 import "grades.js" as Grades
 
 // Exam mode, settings (clickdummy "Prüfungsmodus"): discipline and grade (the practice grade),
@@ -39,7 +40,7 @@ Kirigami.ScrollablePage {
     rightPadding: leftPadding
 
     function averageText(value) {
-        return Number(value).toLocaleString(Qt.locale(), "f", 1)
+        return Rounds.averageText(value)
     }
 
     function start() {
