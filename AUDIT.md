@@ -2,7 +2,7 @@
 
 ## Urteil
 
-Das Repo ist gut wartbar, und es ist besser geworden: Alle zehn Funde des letzten Audits sind im Kern behoben, die Bestandsliste ist von 53 auf 44 Einträge gesunken, und der Videospieler hat statt 1713 noch 465 Zeilen. Die Schichten halten bis auf eine bekannte Abweichung: Sechs Dienste gehen selbst an Dateien. Die meisten Regeln stehen an einer Stelle. Was bleibt, sind kleinere Regeln, die noch in mehreren Seiten stehen, und zwei Stellen, an denen eine Erweiterung teuer wird: die Suche und die eigenen Grade.
+Das Repo ist gut wartbar, und es ist besser geworden: Alle zehn Funde des letzten Audits sind im Kern behoben, die Bestandsliste ist von 53 auf 44 Einträge gesunken, und der Videospieler hat statt 1713 noch 465 Zeilen. Die Schichten halten bis auf zwei bekannte Abweichungen: Sechs Dienste gehen selbst an Dateien, und einige Feldnamen des Katalogs werden außerhalb gelesen. Die meisten Regeln stehen an einer Stelle. Was bleibt, sind kleinere Regeln, die noch in mehreren Seiten stehen, und zwei Stellen, an denen eine Erweiterung teuer wird: die Suche und die eigenen Grade.
 
 Kein Fund sollte das Release 0.4.2 aufhalten. Sichtbar für Nutzer ist nur eine Kleinigkeit in Fund 1: Ein Hinweis kann veraltet stehen bleiben. Das Audit hat den Code gelesen und die Strukturprüfung laufen lassen (448 Dateien, kein Verstoß); die Tests liefen dabei nicht.
 
@@ -79,7 +79,7 @@ In Ordnung sind die Leser für Kalender und Netzlaufwerk, das Zusammenführen ei
 
 Vorschlag: Beide Funktionen teilen, wenn ohnehin daran gearbeitet wird; ein eigener Anlass ist nicht nötig. Aufwand je klein. Risiko gering, Tests für Lernpakete und Sicherung sind vorhanden.
 
-Offen für den Eigentümer, wie beim letzten Mal: Drei Diagramme von Shinki sind aus Kante kopiert und seither teils angepasst. Der Grundsatz in `shinki/README.md`, dass Kante und Shinki getrennt bleiben, spricht für eigene Fassungen; die Diagramme nennt er nicht.
+Offen für den Eigentümer, wie beim letzten Mal: Drei Diagramme von Shinki sind aus Kante kopiert und seither teils angepasst. Der Grundsatz in `shinki/README.md`, dass Kante und Shinki getrennt bleiben, spricht für eigene Fassungen, und dieselbe Datei führt die drei Diagramme als eigene Bausteine von Shinki. Offen ist höchstens, ob die Kopien so bleiben sollen.
 
 Beleg: `structure.baseline`, `app/catalog/lessons.cpp:82`, `app/services/backup.cpp:196-250`, `app/services/backup.cpp:253-329`, `shinki/qml/Shinki/ShinkiHeatGrid.qml`, `shinki/qml/Shinki/ShinkiBarChart.qml`, `shinki/qml/Shinki/ShinkiCalendarHeatmap.qml`
 

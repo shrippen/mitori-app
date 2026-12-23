@@ -94,4 +94,4 @@ uses too.
   sections, the glossary's words.
 - Six services write, move or delete files and folders themselves: `backup`,
   `courses`, `media`, `practice`, `storage`, `syncjob`; `bundles`, `videos`,
-  `saveplace` and `appearance` check or read files (not in `AUDIT.md`).
+  `saveplace` and `appearance` check or read files.
