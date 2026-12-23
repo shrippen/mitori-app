@@ -95,6 +95,10 @@ Offen für den Eigentümer, wie beim letzten Mal: Drei Diagramme von Shinki sind
 
 Beleg: `structure.baseline`, `app/catalog/lessons.cpp:82`, `app/services/backup.cpp:196-250`, `app/services/backup.cpp:253-329`, `shinki/qml/Shinki/ShinkiHeatGrid.qml`, `shinki/qml/Shinki/ShinkiBarChart.qml`, `shinki/qml/Shinki/ShinkiCalendarHeatmap.qml`
 
+## Sicherheit
+
+Entfällt, weil Mitori nur selbst Verbindungen aufbaut und keine von anderen Geräten annimmt.
+
 ## Seit dem letzten Audit
 
 Alle zehn Funde vom 22.12.2026 (Stand 0673efa) sind am Code nachgeprüft. Im Kern sind alle behoben, bei sechs bleibt ein Rest:
