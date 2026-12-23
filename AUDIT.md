@@ -2,7 +2,7 @@
 
 ## Urteil
 
-Das Repo ist gut wartbar, und es ist besser geworden: Alle zehn Funde des letzten Audits sind im Kern behoben, die Bestandsliste ist von 53 auf 44 Einträge gesunken, und der Videospieler hat statt 1713 noch 465 Zeilen. Die Schichten halten, und die meisten Regeln stehen an einer Stelle. Was bleibt, sind kleinere Regeln, die noch in mehreren Seiten stehen, und zwei Stellen, an denen eine Erweiterung teuer wird: die Suche und die eigenen Grade.
+Das Repo ist gut wartbar, und es ist besser geworden: Alle zehn Funde des letzten Audits sind im Kern behoben, die Bestandsliste ist von 53 auf 44 Einträge gesunken, und der Videospieler hat statt 1713 noch 465 Zeilen. Die Schichten halten bis auf eine bekannte Abweichung: Sechs Dienste gehen selbst an Dateien. Die meisten Regeln stehen an einer Stelle. Was bleibt, sind kleinere Regeln, die noch in mehreren Seiten stehen, und zwei Stellen, an denen eine Erweiterung teuer wird: die Suche und die eigenen Grade.
 
 Kein Fund sollte das Release 0.4.2 aufhalten. Sichtbar für Nutzer ist nur eine Kleinigkeit in Fund 1: Ein Hinweis kann veraltet stehen bleiben. Das Audit hat den Code gelesen und die Strukturprüfung laufen lassen (448 Dateien, kein Verstoß); die Tests liefen dabei nicht.
 
@@ -29,7 +29,7 @@ Beleg: `app/qml/TodayPage.qml:39`, `app/qml/LessonPackagePage.qml:39`, `app/qml/
 
 ### 2. Das Verschieben der Videos kennt den Namen des Zwischenordners, den das Laden anlegt.
 
-Solange ein Paket lädt, darf niemand die Videos verschieben. Das Verschieben erkennt ein laufendes Laden an der Endung eines Ordners, und diese Endung steht getrennt in beiden Dateien. Wer sie beim Laden ändert, schaltet die Sperre ab, ohne dass etwas davor warnt. Auch der Test legt den Ordner mit fest eingetragener Endung an und bliebe grün.
+Solange ein Paket lädt, darf niemand die Videos verschieben. Das Verschieben erkennt ein laufendes Laden an der Endung eines Ordners, und diese Endung steht getrennt in beiden Dateien. Wer sie beim Laden ändert, schaltet die Sperre ab. Der Test der Sperre legt den Ordner mit fest eingetragener Endung an und bliebe grün; nur zwei Tests des Ladens schlügen fehl, und sie sagen nichts über die Sperre.
 
 Vorschlag: Der Teil, der das Laden besorgt, beantwortet auch die Frage, ob gerade etwas lädt. Das Verschieben und sein Test benutzen diese Antwort. Aufwand klein. Risiko gering, Tests für Laden und Verschieben sind vorhanden.
 
@@ -65,9 +65,9 @@ Beleg: `app/qml/SearchPage.qml:55`, `app/qml/SearchPage.qml:80-104`, `app/qml/Se
 
 ### 6. Die eigenen Grade haben eine eigene Datei, hängen aber weiter am Inneren der Lehrgänge.
 
-Beim letzten Aufräumen kamen die eigenen Grade aus der Datei der Lehrgänge heraus. Sie greifen aber durch eine Ausnahme direkt auf deren private Daten zu. Wer die Lehrgänge umbaut, muss deshalb weiter beide Dateien lesen. Die Reihenfolge der Grade steht zudem bei den Lehrgängen, obwohl sie eine Frage an den Katalog ist und dort fast nur für die eigenen Grade gebraucht wird.
+Beim letzten Aufräumen kamen die eigenen Grade aus der Datei der Lehrgänge heraus. Sie greifen aber durch eine Ausnahme direkt auf deren private Daten zu. Wer die Lehrgänge umbaut, muss deshalb weiter beide Dateien lesen. Die Liste der Grade mit Name und Wartezeit bauen zudem die Lehrgänge zusammen, obwohl alles darin aus dem Katalog kommt und sie dort fast nur für die eigenen Grade gebraucht wird.
 
-Vorschlag: Die Reihenfolge der Grade wandert in den Katalog, und beide Dienste bekommen dieselbe geöffnete Datenbank, statt dass einer in den anderen greift. Aufwand mittel. Risiko gering bis mittel, der Test für Lehrgänge deckt auch die Wartezeiten der Grade ab.
+Vorschlag: Die Liste der Grade mit Name und Wartezeit wandert in den Katalog, und beide Dienste bekommen dieselbe geöffnete Datenbank, statt dass einer in den anderen greift. Aufwand mittel. Risiko gering bis mittel, der Test für Lehrgänge deckt auch die Wartezeiten der Grade ab.
 
 Beleg: `app/services/courses.h:141`, `app/services/courses.h:148-156`, `app/services/courses.cpp:429-454`, `app/services/mygrades.cpp:39`, `app/services/mygrades.cpp:56`, `app/services/mygrades.cpp:101`
 
@@ -79,13 +79,13 @@ In Ordnung sind die Leser für Kalender und Netzlaufwerk, das Zusammenführen ei
 
 Vorschlag: Beide Funktionen teilen, wenn ohnehin daran gearbeitet wird; ein eigener Anlass ist nicht nötig. Aufwand je klein. Risiko gering, Tests für Lernpakete und Sicherung sind vorhanden.
 
-Offen für den Eigentümer, wie beim letzten Mal: Drei Diagramme von Shinki sind aus Kante kopiert und seither teils angepasst. Eine Entscheidung dazu steht nicht im Repo.
+Offen für den Eigentümer, wie beim letzten Mal: Drei Diagramme von Shinki sind aus Kante kopiert und seither teils angepasst. Der Grundsatz in `shinki/README.md`, dass Kante und Shinki getrennt bleiben, spricht für eigene Fassungen; die Diagramme nennt er nicht.
 
 Beleg: `structure.baseline`, `app/catalog/lessons.cpp:82`, `app/services/backup.cpp:196-250`, `app/services/backup.cpp:253-329`, `shinki/qml/Shinki/ShinkiHeatGrid.qml`, `shinki/qml/Shinki/ShinkiBarChart.qml`, `shinki/qml/Shinki/ShinkiCalendarHeatmap.qml`
 
 ## Seit dem letzten Audit
 
-Alle zehn Funde vom 22.12.2026 (Stand 0673efa) sind am Code nachgeprüft. Im Kern sind alle behoben, bei fünf bleibt ein Rest:
+Alle zehn Funde vom 22.12.2026 (Stand 0673efa) sind am Code nachgeprüft. Im Kern sind alle behoben, bei sechs bleibt ein Rest:
 
 1. Das Technikblatt öffnet seine Seiten selbst: behoben (#193). Rest: die Frage nach dem Video, siehe Fund 1.
 2. Die Stufen eines Übungstags und der Verweis auf die DVD stehen an einer Stelle: behoben (#194).
@@ -96,6 +96,6 @@ Alle zehn Funde vom 22.12.2026 (Stand 0673efa) sind am Code nachgeprüft. Im Ker
 7. Der Katalog beantwortet die wichtigen Fragen selbst: behoben (#202). Rest: Einige Feldnamen werden noch außerhalb gelesen, das steht als bekannte Abweichung in `ARCHITECTURE.md`. Vier Dienste prüfen den Sprachwechsel außerdem noch mit demselben Block (`app/services/programme.cpp:63`, `app/services/courses.cpp:75`, `app/services/glossary.cpp:41`, `app/services/bundles.cpp:82`).
 8. Das Laden eines Pakets ist eigenständig und in kleine Schritte geteilt: behoben (#198). Rest: der Name des Zwischenordners, siehe Fund 2.
 9. Videospieler, Programmseite, Lehrgänge und Programm sind aufgeteilt: behoben (#202, #203). Rest: die eigenen Grade, siehe Fund 6, und die offene Entscheidung zu den Diagrammen, siehe Fund 7.
-10. Die Abweichungen vom beschriebenen Aufbau sind beseitigt, und keine Seite spricht den Stil Kante mehr direkt an: behoben (#199).
+10. Die drei einzeln genannten Abweichungen vom beschriebenen Aufbau sind beseitigt, und keine Seite spricht den Stil Kante mehr direkt an: behoben (#199). Rest: Sechs Dienste (`backup`, `courses`, `media`, `practice`, `storage`, `syncjob`) schreiben, verschieben oder löschen Dateien weiter selbst, statt die Speicherschicht zu fragen. Das steht als bekannte Abweichung in `ARCHITECTURE.md`; ob es so bleibt, ist noch nicht entschieden.
 
 Vom Eigentümer abgelehnt: keiner, soweit das Repo es zeigt.
