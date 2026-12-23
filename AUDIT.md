@@ -65,6 +65,8 @@ Aufwand klein. Risiko gering, `tst_backup` und `tst_export` prüfen beide Wege.
 Beleg: `app/services/backup.cpp:87-114`, `app/services/courses.cpp:649-671`.
 
 ### 6. Die beiden Datenbanken haben dasselbe Grundgerüst in zwei Kopien, und die Auswahl bei Konflikten behandelt sie weiter einzeln.
+Behoben: #196
+
 Übungsprotokoll und Lehrgangshefte öffnen, prüfen und kopieren ihre Datei mit fast wortgleichem Code. Eine Abweichung gibt es schon: Die Lehrgangshefte legen ihre ersten Tabellen in einem Schritt an, der ganz oder gar nicht gilt, das Übungsprotokoll nicht. Seit dem letzten Audit laufen Kopieren und Zusammenführen über einen gemeinsamen Baustein. Nur die Seite „Konflikte“ geht daran vorbei und hat für jede Datenbank einen eigenen Zweig. Eine dritte Datenbank wäre die dritte Kopie.
 
 Vorschlag: Ein gemeinsames Grundgerüst für Öffnen, Versionsprüfung und Kopie, und die Auswahl bei Konflikten wandert in den vorhandenen Baustein „Nutzerdaten“.
