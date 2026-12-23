@@ -9,10 +9,21 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
+class Backup;
+class Courses;
+class Practice;
+class QJSEngine;
+class QQmlEngine;
+
 // The sync between devices over WebDAV / Nextcloud for QML (Einstellungen → Abgleich, clickdummy
 // "Sicherung"): the account, "Sync now", the devices and the conflicts to solve. A sync runs on a
-// thread of its own (SyncJob); after one that brought something, merged() (Practice and Courses
-// read anew). It runs when the app starts, once a day, and after changes when `automatic`.
+// thread of its own (SyncJob). It runs when the app starts, once a day, and after changes when
+// `automatic`.
+//
+// What follows new data is joined here (connectData), not in the pages:
+//
+//   Sync::merged, Backup::restored  ──►  Practice::refresh, Courses::refresh
+//   Backup::replaced                ──►  Sync::dataReplaced
 //
 //   conflict   {index, kind: "note"|"entry", parent, mine, theirs, mineChanged, theirsChanged, device}
 //   device     {id, name, synced, archive}      `archive` not Fine: it could not be read, so this
@@ -56,11 +67,16 @@ public:
     enum class PasswordNote { NoNote, MovingToStore, RefusedByStore, NotRemovedFromFile, NotRecorded, NotSaved, Unreadable };
     Q_ENUM(PasswordNote)
 
-    explicit Sync(QObject *parent = nullptr);
+    // QML's singleton, joined with the engine's services. No default parent: QML would take the
+    // constructor over create().
+    static Sync *create(QQmlEngine *engine, QJSEngine *);
+    explicit Sync(QObject *parent);
     // For tests: files, folders and key store of their own, no timers.
     Sync(const QString &practice, const QString &courses, const QString &media, const QString &folder,
          std::shared_ptr<SecretStore> store, QObject *parent = nullptr);
     ~Sync() override;
+    // create() does this; tests with services of their own.
+    void connectData(Backup *backup, Practice *practice, Courses *courses);
 
     bool enabled() const { return m_account.enabled(); }
     void setEnabled(bool on);
@@ -101,7 +117,7 @@ public:
     // the next run merges what the other devices' archives hold: rows the backup lacks come back
     // (ratings and exam rounds have no deletion marks), and a newer change or deletion there takes
     // what the backup restored. Open conflicts go: they name rows that are gone.
-    Q_INVOKABLE void dataReplaced();
+    void dataReplaced();
 
     // Waits for a running sync (tests).
     void wait();
