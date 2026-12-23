@@ -1,11 +1,10 @@
 #include "sync.h"
 
-#include "coursebook.h"
 #include "courses.h"
 #include "device.h"
 #include "mediastore.h"
 #include "practice.h"
-#include "practicelog.h"
+#include "userdata.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -16,21 +15,6 @@
 #include <utility>
 
 namespace {
-const QString kNotes = QStringLiteral("notes");
-
-// The row's text now: changed again after the sync, that change is "mine" (not the older text).
-template<typename Rows>
-QString currentText(const Rows &rows, const TableMerge::Conflict &c)
-{
-    for (const auto &row : rows) {
-        if (row.uid == c.uid) {
-            return row.text;
-        }
-    }
-    return c.mine;
-}
-
-const QString kEntries = QStringLiteral("entries");
 const QString kLocalHost = QStringLiteral("localhost");
 }
 
@@ -325,18 +309,12 @@ QVariantList Sync::conflicts() const
         return {};
     }
 
-    // "Mine" as the row is now: changed again after the sync, that is what a choice keeps or drops.
-    PracticeLog log;
-    CourseBook book;
-    const bool readable = log.open(m_practice) && book.open(m_courses);
+    const QList<TableMerge::Conflict> current = UserData({m_practice, m_courses}).current(open);
     QVariantList list;
     int index = 0;
-    for (TableMerge::Conflict c : open) {
-        if (readable) {
-            c.mine = c.table == kNotes ? currentText(log.notes(c.parent), c) : currentText(book.entries(c.parent), c);
-        }
+    for (const TableMerge::Conflict &c : current) {
         list << QVariantMap{{QStringLiteral("index"), index++},
-                            {QStringLiteral("kind"), c.table == kNotes ? QStringLiteral("note") : QStringLiteral("entry")},
+                            {QStringLiteral("kind"), UserData::aboutNote(c) ? QStringLiteral("note") : QStringLiteral("entry")},
                             {QStringLiteral("parent"), c.parent},
                             {QStringLiteral("mine"), c.mine},
                             {QStringLiteral("theirs"), c.theirs},
@@ -347,32 +325,15 @@ QVariantList Sync::conflicts() const
     return list;
 }
 
-// The choice as a new change (now): it wins on every device at the next sync. "Both" keeps this
-// text and adds the other as a new note of the same technique or notebook.
 bool Sync::resolve(int index, Choice choice)
 {
     QList<TableMerge::Conflict> list = m_account.conflicts();
     if (m_busy || index < 0 || index >= list.size()) {
         return false;
     }
-    const TableMerge::Conflict c = list.at(index);
-    const QDateTime now = QDateTime::currentDateTimeUtc();
-    bool ok = false;
-    if (c.table == kNotes) {
-        PracticeLog log;
-        ok = log.open(m_practice);
-        const QString mine = ok ? currentText(log.notes(c.parent), c) : QString();
-        ok = ok && log.changeNote(c.uid, choice == Choice::Theirs ? c.theirs : mine, now)
-             && (choice != Choice::Both || !log.addNote(c.parent, c.theirs, now, deviceId()).uid.isEmpty());
-        m_error = ok ? QString() : log.errorString();
-    } else {
-        CourseBook book;
-        ok = book.open(m_courses);
-        const QString mine = ok ? currentText(book.entries(c.parent), c) : QString();
-        ok = ok && book.changeEntry(c.uid, choice == Choice::Theirs ? c.theirs : mine, now)
-             && (choice != Choice::Both || !book.addEntry(c.parent, c.theirs, now, deviceId()).uid.isEmpty());
-        m_error = ok ? QString() : book.errorString();
-    }
+    UserData own({m_practice, m_courses});
+    const bool ok = own.resolve(list.at(index), UserData::Keep(choice), QDateTime::currentDateTimeUtc(), deviceId());
+    m_error = own.errorString();
     if (ok) {
         list.removeAt(index);
         m_account.setConflicts(list);
