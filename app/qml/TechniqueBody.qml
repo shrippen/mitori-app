@@ -8,6 +8,7 @@ import Mitori
 import "technique.js" as Technique
 import "playlists.js" as Playlists
 import "links.js" as Links
+import "scrollkeys.js" as ScrollKeys
 
 // What the technique sheet says (clickdummy `blatt`): name, attack, kanji, how well it sits
 // (rate 1–4), the last note, the way on to the video, the notes and the comment, and the positions
@@ -77,79 +78,22 @@ ColumnLayout {
 
     // A body taller than its place: the key's step in the flickable holding it.
     function scrollIn(f, event) {
-        const line = Kirigami.Units.gridUnit * 2
-        const step = {
-            [Qt.Key_Up]: -line, [Qt.Key_Down]: line,
-            [Qt.Key_PageUp]: f ? -f.height * 0.9 : 0, [Qt.Key_PageDown]: f ? f.height * 0.9 : 0,
-            [Qt.Key_Home]: -Infinity, [Qt.Key_End]: Infinity
-        }[event.key]
-        if (!f || step === undefined) {
-            return
-        }
-        f.contentY = Math.max(0, Math.min(Math.max(0, f.contentHeight - f.height), f.contentY + step))
-        event.accepted = true
+        ScrollKeys.scroll(f, event, Kirigami.Units.gridUnit * 2)
     }
 
     spacing: Kirigami.Units.smallSpacing
     Keys.onPressed: event => body.scrollKey(event)
 
-    // The head of the sheet under Shinki (the clickdummy): the grip, the name in the book face,
-    // its Japanese below it. Beside the list the name stands here in every style.
-    Item {
+    // Under Shinki the sheet's head; beside the list the name stands here in every style.
+    SheetHead {
         objectName: "shinkiSheetHead"
-
-        Layout.fillWidth: true
-        Layout.preferredHeight: sheetHead.implicitHeight + (body.inPane ? 0 : Look.unit(16))
         visible: body.shinkiSheet || body.inPane
-
+        title: body.title
+        japanese: body.entry.jp || ""
+        inPane: body.inPane
+        onCloseRequested: body.closeRequested()
         // The keys above (Page Down, Home, End) scroll the sheet, as in Kirigami's header.
         Keys.onPressed: event => body.scrollKey(event)
-
-        // The grip: the sheet is pulled up from the bottom.
-        Rectangle {
-            visible: !body.inPane
-            anchors.top: parent.top
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Look.unit(40)
-            height: Look.unit(4)
-            color: Look.ruleColor
-        }
-
-        ColumnLayout {
-            id: sheetHead
-
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: body.inPane ? 0 : Look.unit(8)
-            spacing: 0
-
-            LookLabel {
-                objectName: "sheetTitle"
-                Layout.fillWidth: true
-                text: body.title
-                font: Look.sheetTitleFont
-                wrapMode: Text.Wrap
-            }
-            LookLabel {
-                Layout.fillWidth: true
-                visible: !!body.entry.jp
-                text: body.entry.jp || ""
-                font: Look.japaneseFont(Look.defaultFont)
-                color: Look.mutedTextColor
-            }
-        }
-
-        LookToolButton {
-            objectName: "sheetClose"
-            visible: !body.inPane
-            anchors.top: parent.top
-            anchors.right: parent.right
-            icon.name: "window-close"
-            text: qsTr("Close")
-            display: QQC2.AbstractButton.IconOnly
-            onClicked: body.closeRequested()
-        }
     }
 
     // Where it stands: attack, grade ("Shomen-uchi (Irimi) · 5. Kyu").

@@ -205,4 +205,64 @@ TestCase {
         tryVerify(() => !sheet.visible)
         tryVerify(() => window.activeFocusItem === row)
     }
+
+    function findCloseButton(item) {
+        if (!item) {
+            return null
+        }
+        if (item.icon !== undefined && item.icon.name.startsWith("window-close") && item.visible) {
+            return item
+        }
+        for (const child of item.children) {
+            const found = findCloseButton(child)
+            if (found) {
+                return found
+            }
+        }
+        return null
+    }
+
+    // A long notebook on a small phone: the keys scroll the export sheet, from the content and
+    // from Close, and Close (in the header, under Shinki in the sheet's own head) shuts it.
+    function test_export_sheet_keys() {
+        const w = window.width
+        const h = window.height
+        window.width = 360
+        window.height = 640
+        const course = Courses.create("Langes Heft", "2026-05-01", "", "", "")
+        for (let i = 0; i < 40; i++) {
+            verify(Courses.addEntry(course, "Tenkan " + i))
+        }
+        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/CoursePage.qml"), { uid: course })
+        slidIn()
+        const sheet = findChild(window.pageStack.currentItem, "exportSheet")
+        sheet.show()
+        tryVerify(() => sheet.opened)
+        wait(500)
+        const flick = sheet.flickable
+        verify(flick && flick.contentHeight > flick.height, "taller than the window")
+        compare(flick.contentY, 0)
+        keyClick(Qt.Key_Down)
+        tryVerify(() => flick.contentY > 0, 1000, "Down scrolls")
+        const down = flick.contentY
+        keyClick(Qt.Key_PageDown)
+        tryVerify(() => flick.contentY > down, 1000, "Page Down scrolls")
+        keyClick(Qt.Key_End)
+        tryVerify(() => Math.abs(flick.contentY - (flick.contentHeight - flick.height)) < 2, 1000, "End to the text's end")
+        keyClick(Qt.Key_Home)
+        tryCompare(flick, "contentY", 0)
+        const close = findCloseButton(sheet.header) || findCloseButton(sheet.contentItem)
+        verify(close, "a close button")
+        close.forceActiveFocus()
+        verify(close.activeFocus)
+        keyClick(Qt.Key_PageDown)
+        tryVerify(() => flick.contentY > 0, 1000, "Page Down scrolls from Close")
+        keyClick(Qt.Key_Home)
+        tryCompare(flick, "contentY", 0)
+        mouseClick(close)
+        tryVerify(() => !sheet.visible)
+        verify(Courses.remove(course))
+        window.width = w
+        window.height = h
+    }
 }

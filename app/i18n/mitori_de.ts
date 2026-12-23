@@ -572,6 +572,13 @@
     </message>
 </context>
 <context>
+    <name>BottomSheet</name>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+</context>
+<context>
     <name>Bundles</name>
     <message>
         <source>The code could not be saved on this device.</source>
@@ -1265,10 +1272,6 @@
 </context>
 <context>
     <name>ExportSheet</name>
-    <message>
-        <source>Close</source>
-        <translation>Schließen</translation>
-    </message>
     <message numerus="yes">
         <source>%n photo(s)</source>
         <translation>
@@ -2312,6 +2315,13 @@
     </message>
 </context>
 <context>
+    <name>SheetHead</name>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+</context>
+<context>
     <name>ShinkiSettingRow</name>
     <message>
         <source>Reset</source>
@@ -2699,10 +2709,6 @@
 <context>
     <name>TechniqueBody</name>
     <message>
-        <source>Close</source>
-        <translation>Schließen</translation>
-    </message>
-    <message>
         <source>In the programme: %1</source>
         <translation>Im Programm: %1</translation>
     </message>
@@ -2882,13 +2888,6 @@
     <message>
         <source>More than %1 techniques found. Add a word to narrow the search.</source>
         <translation>Mehr als %1 Techniken gefunden. Ein weiteres Wort grenzt die Suche ein.</translation>
-    </message>
-</context>
-<context>
-    <name>TechniqueSheet</name>
-    <message>
-        <source>Close</source>
-        <translation>Schließen</translation>
     </message>
 </context>
 <context>
