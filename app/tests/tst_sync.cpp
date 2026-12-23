@@ -13,6 +13,7 @@
 #include "practicelog.h"
 #include "sync.h"
 #include "syncbench.h"
+#include "userdata.h"
 #include "zipreader.h"
 
 // The sync: two devices through one WebDAV folder, a conflict on both, and a wrong password.
@@ -118,9 +119,8 @@ private slots:
             QVERIFY(book.open(a.courses) && book.snapshot(courses));
         }
         const auto goBack = [&] {
-            QString why;
-            QVERIFY2(TableMerge::replace({{a.practice, practice, PracticeLog::tables()},
-                                          {a.courses, courses, CourseBook::tables()}}, &why), qPrintable(why));
+            UserData own({a.practice, a.courses});
+            QVERIFY2(own.replace({practice, courses}), qPrintable(own.errorString()));
         };
         const auto addMore = [&](const QString &text) {
             PracticeLog log;
