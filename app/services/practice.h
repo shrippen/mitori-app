@@ -11,6 +11,7 @@
 #include <optional>
 
 #include "practicelog.h"
+#include "schedule.h"
 #include "searchkey.h"
 
 // How well each technique sits, for QML: rate an entry 1..4, read its latest level and when it
@@ -37,6 +38,22 @@ class Practice : public QObject
     Q_PROPERTY(QStringList levelNames READ levelNames NOTIFY levelNamesChanged)
 
 public:
+    // Why techniques are due: unsure (levels 1-2), long unpractised (3-4), new (0).
+    struct DueSplit {
+        int unsure = 0;
+        int longAgo = 0;
+        int fresh = 0;
+    };
+    // The last kRecentDays days up to today: days with practice, techniques practised on them.
+    struct Recent {
+        int days = 0;
+        int techniques = 0;
+    };
+    static constexpr int kRecentDays = 30;
+    // The rules of both, for the pages (below) and for StartBoard's worker thread (C++ only, no state).
+    static DueSplit splitDue(const QList<Schedule::Due> &due);
+    static Recent recent(const QHash<QDate, int> &perDay, const QDate &today);
+
     explicit Practice(QObject *parent = nullptr);
     // For tests: a database file of its own.
     explicit Practice(const QString &path, QObject *parent = nullptr);
@@ -73,6 +90,10 @@ public:
     // Today's practice from candidate rows (Programme.practiceEntries: id, current, …): the due
     // ones in order (Schedule::due), each row with `level` and `days` added.
     Q_INVOKABLE QVariantList due(const QVariantList &candidates) const;
+    // How the rows of due() split: {unsure, longAgo, fresh}.
+    Q_INVOKABLE QVariantMap dueSplit(const QVariantList &due) const;
+    // The last 30 days: {days, techniques}.
+    Q_INVOKABLE QVariantMap recentPractice() const;
 
     // The latest rating of every entry and the day each was rated first, as copies (C++ only: StartBoard
     // hands them to a worker thread; the hashes share their data until this one writes).

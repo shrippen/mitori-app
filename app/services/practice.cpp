@@ -310,6 +310,51 @@ QVariantList Practice::due(const QVariantList &candidates) const
     return result;
 }
 
+Practice::DueSplit Practice::splitDue(const QList<Schedule::Due> &due)
+{
+    DueSplit split;
+    for (const Schedule::Due &d : due) {
+        split.unsure += d.level == 1 || d.level == 2 ? 1 : 0;
+        split.longAgo += d.level >= 3 ? 1 : 0;
+        split.fresh += d.level == 0 ? 1 : 0;
+    }
+    return split;
+}
+
+QVariantMap Practice::dueSplit(const QVariantList &due) const
+{
+    QList<Schedule::Due> list;
+    for (const QVariant &row : due) {
+        list << Schedule::Due{{}, row.toMap().value(QStringLiteral("level")).toInt()};
+    }
+    const DueSplit split = splitDue(list);
+    return {{QStringLiteral("unsure"), split.unsure},
+            {QStringLiteral("longAgo"), split.longAgo},
+            {QStringLiteral("fresh"), split.fresh}};
+}
+
+Practice::Recent Practice::recent(const QHash<QDate, int> &perDay, const QDate &today)
+{
+    Recent result;
+    for (int back = 0; back < kRecentDays; ++back) {
+        const int n = perDay.value(today.addDays(-back));
+        result.days += n > 0 ? 1 : 0;
+        result.techniques += n;
+    }
+    return result;
+}
+
+QVariantMap Practice::recentPractice() const
+{
+    const QVariantMap practised = practisedPerDay(kRecentDays);
+    QHash<QDate, int> perDay;
+    for (auto it = practised.cbegin(); it != practised.cend(); ++it) {
+        perDay.insert(QDate::fromString(it.key(), Qt::ISODate), it.value().toInt());
+    }
+    const Recent result = recent(perDay, m_today);
+    return {{QStringLiteral("days"), result.days}, {QStringLiteral("techniques"), result.techniques}};
+}
+
 namespace {
 
 QVariantMap noteMap(const PracticeLog::Note &n)

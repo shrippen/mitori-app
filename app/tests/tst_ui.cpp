@@ -10,6 +10,8 @@
 #include <QJsonDocument>
 #include <QLibraryInfo>
 #include <QJsonObject>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QUrl>
 #include <QVideoFrame>
 #include <QVideoSink>
@@ -28,6 +30,7 @@
 #include "catalog.h"
 #include "mediastore.h"
 #include "practice.h"
+#include "practicelog.h"
 #include "qrimage.h"
 #include "syncaccount.h"
 
@@ -37,6 +40,8 @@ Q_IMPORT_QML_PLUGIN(PhoneCameraPlugin)
 // The manifest's Lernpaket copy that this version cannot read (tst_ui.qml names it too).
 const QString kUnsupportedId = QStringLiteral("test-unsupported");
 constexpr int kUnknownContentFormat = 99;
+// The device of ratings a test wrote into the past, to take them out again.
+const QString kPastDevice = QStringLiteral("test-past");
 
 class Setup : public QObject
 {
@@ -81,6 +86,40 @@ public:
             open.append({QStringLiteral("notes"), id, id, QStringLiteral("hier"), QStringLiteral("dort"), at, at, {}, {}});
         }
         return SyncAccount(SyncAccount::defaultFolder(), nullptr).setConflicts(open);
+    }
+
+    // A rating `daysAgo` days back, as a sync brings it; forgetPast() takes all of them out again.
+    Q_INVOKABLE bool ratePast(Practice *practice, const QString &entry, int level, int daysAgo)
+    {
+        PracticeLog log;
+        const bool added = log.open(Practice::defaultPath())
+                           && log.add(entry, level, QDateTime::currentDateTime().addDays(-daysAgo), kPastDevice).level == level;
+        practice->refresh();
+        return added;
+    }
+    Q_INVOKABLE bool forgetPast(Practice *practice)
+    {
+        bool removed = false;
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), kPastDevice);
+            db.setDatabaseName(Practice::defaultPath());
+            if (db.open()) {
+                QSqlQuery q(db);
+                q.prepare(QStringLiteral("DELETE FROM ratings WHERE device = ?"));
+                q.addBindValue(kPastDevice);
+                removed = q.exec();
+            }
+        }
+        QSqlDatabase::removeDatabase(kPastDevice);
+        practice->refresh();
+        return removed;
+    }
+
+    // The locale of numbers and dates alone ("" the run's own again), not the texts' language.
+    Q_INVOKABLE void setLocale(const QString &name)
+    {
+        static const QLocale own;
+        QLocale::setDefault(name.isEmpty() ? own : QLocale(name));
     }
 
     // The fake camera (services/codescanner): what stands in for the device, and a QR code or an
