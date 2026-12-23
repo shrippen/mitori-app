@@ -100,9 +100,9 @@ BundleLoad::BundleLoad(BundleShelf &shelf, const QString &id, const QJsonObject 
 
 BundleLoad::~BundleLoad()
 {
+    // Only while it loads: later the folder may belong to the next load of the same bundle.
     if (m_reply) {
-        m_reply->disconnect(this);
-        m_reply->abort();
+        cancel();
     }
 }
 
@@ -138,8 +138,8 @@ bool BundleLoad::knowsContent(const QJsonObject &entry)
     return entry.value(kContentKey).toObject().value(kFormatKey).toInt() == kContentFormat;
 }
 
-// A quit while loading leaves `<id>.part`; nothing loads yet, so it goes (Storage waits for none).
-// A crash during an update's swap or its undoing may leave `<id>.old`. The shelf decides which
+// A crash while loading leaves `<id>.part`; nothing loads yet, so it goes (Storage waits for none).
+// One during an update's swap or its undoing may leave `<id>.old`. The shelf decides which
 // folder holds the loaded version: the files it names.
 //   in <id>        .old is a leftover and goes
 //   only in .old   <id> is an unnamed new version (or half of one): .old comes back
@@ -287,7 +287,7 @@ void BundleLoad::finish()
                     && QString::fromLatin1(m_sha.result().toHex()) == item.entry.value(QStringLiteral("sha256")).toString();
     m_part->close();
     if (!ok) {
-        // Aborted: a piece did not decrypt (or nothing came for kTimeoutMs, which Qt reports alike).
+        // Aborted: a piece did not decrypt. (Nothing for kTimeoutMs is a TimeoutError in Qt 6.12.)
         if (reply->error() != QNetworkReply::NoError && reply->error() != QNetworkReply::OperationCanceledError) {
             // The server keeps only the current version.
             fail(Problem::Network, reply->errorString(), reply->error() == QNetworkReply::ContentNotFoundError);

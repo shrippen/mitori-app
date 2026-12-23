@@ -5,7 +5,6 @@
 
 #include <QCoreApplication>
 #include <QDir>
-#include <QFileInfo>
 #include <QFutureWatcher>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -24,10 +23,6 @@ constexpr auto kWifiEnv = "MITORI_WIFI";
 constexpr auto kWifiOnlyKey = "videos/wifiOnly";
 constexpr qint64 kFreshSeconds = 6 * 60 * 60;
 const QString kManifestFile = QStringLiteral("manifest.json");
-const QString kContentKey = QStringLiteral("inhalt");
-const QString kSubtitleKey = QStringLiteral("untertitel");      // in the manifest's video, and the mark of a queued track
-const QString kVideoFileKey = QStringLiteral("videoDatei");     // a queued track's video file (its name is the track's)
-const QString kContentFile = QStringLiteral("inhalt.json");     // the decrypted content, while loading
 
 // MITORI_BUNDLES_MANIFEST: another manifest (tests: a local file).
 QUrl manifestSource()
