@@ -5,7 +5,6 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
-import "playlists.js" as Playlists
 import "grades.js" as Grades
 import "technique.js" as Technique
 
@@ -63,9 +62,7 @@ Kirigami.ScrollablePage {
     function openSheet(entry) {
         sheetLoader.active = true
         const sheet = sheetLoader.item as TechniqueSheet
-        sheet.entry = entry
-        sheet.playable = !!entry.video && Videos.available(entry.video.video)
-        sheet.open()
+        sheet.show(entry)
     }
 
     // Every due technique; one without a video on the device shows as a card in the player. What
@@ -327,17 +324,8 @@ Kirigami.ScrollablePage {
         active: false
 
         sourceComponent: TechniqueSheet {
-            id: sheet
-
             objectName: "techniqueSheet"
-            onPlayRequested: entry => {
-                sheet.close()
-                const window = page.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow
-                window.pageStack.push(Qt.resolvedUrl("PlayerPage.qml"), Playlists.around(Programme, Videos, Library, entry))
-            }
-            onCommentRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: entry })
-            onNotesRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: entry })
-            onVideosRequested: page.Kirigami.PageStack.push(Qt.resolvedUrl("VideosPage.qml"))
+            host: page
         }
     }
 }

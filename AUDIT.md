@@ -14,6 +14,8 @@ Mitori ist gut wartbar und steht besser da als beim letzten Audit: Acht der zehn
 ## Funde
 
 ### 1. Fünf Seiten verdrahten das Blatt einer Technik jede für sich.
+Behoben: #193
+
 Tippt man auf eine Technik, öffnet sich ein Blatt mit Bewertung, Notizen, Kommentar und Video. Programm, Landkarte, Suche, Lernpaket und „Heute“ schreiben jeweils selbst auf, wohin dessen Knöpfe führen. Programm und Landkarte tun das für ihren Bereich neben der Liste noch einmal. Auch die Frage „Ist das Video auf dem Gerät?“ steht in jeder dieser Seiten und zweimal im Blatt selbst. Die Fassungen weichen schon ab: Programm und Lernpaket achten auf einen geänderten Videoordner, die anderen nicht. Ein neuer Knopf im Blatt muss deshalb an mindestens fünf Stellen angeschlossen werden.
 
 Vorschlag: Das Blatt prüft selbst, ob das Video da ist, und öffnet Notizen, Kommentar, Videos und Spieler selbst; eine Seite übergibt nur noch die Technik.

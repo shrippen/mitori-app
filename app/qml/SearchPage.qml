@@ -6,7 +6,6 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
 import "coursedays.js" as CourseDays
-import "playlists.js" as Playlists
 import "technique.js" as Technique
 
 // Glossary and search (clickdummy "Glossar & Suche"). Without a query: the glossary A–Z (word,
@@ -519,9 +518,7 @@ Kirigami.Page {
         } else if (row.kind === "word") {
             Glossary.say(row.data.speech)
         } else if (row.kind === "technique") {
-            sheet.entry = row.data
-            sheet.playable = !!row.data.video && Videos.available(row.data.video.video)
-            sheet.open()
+            sheet.show(row.data)
         } else if (row.kind === "comment") {
             page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: row.data })
         } else if (row.kind === "courseEntry") {
@@ -535,13 +532,6 @@ Kirigami.Page {
         id: sheet
 
         objectName: "techniqueSheet"
-        onPlayRequested: entry => {
-            sheet.close()
-            const window = page.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow
-            window.pageStack.push(Qt.resolvedUrl("PlayerPage.qml"), Playlists.around(Programme, Videos, Library, entry))
-        }
-        onCommentRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: entry })
-        onNotesRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: entry })
-        onVideosRequested: page.Kirigami.PageStack.push(Qt.resolvedUrl("VideosPage.qml"))
+        host: page
     }
 }

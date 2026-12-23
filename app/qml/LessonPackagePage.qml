@@ -40,9 +40,7 @@ Kirigami.ScrollablePage {
     }
 
     function open(entry) {
-        sheet.entry = entry
-        sheet.playable = page.playable(entry)
-        sheet.open()
+        sheet.show(entry)
     }
 
     function play(entry) {
@@ -178,9 +176,6 @@ Kirigami.ScrollablePage {
         id: sheet
 
         objectName: "techniqueSheet"
-        onPlayRequested: entry => page.play(entry)
-        onCommentRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: entry })
-        onNotesRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: entry })
-        onVideosRequested: page.Kirigami.PageStack.push(Qt.resolvedUrl("VideosPage.qml"))
+        host: page
     }
 }
