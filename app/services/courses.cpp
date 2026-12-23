@@ -66,7 +66,6 @@ Courses::Courses(QObject *parent)
 Courses::Courses(const QString &path, const QUrl &calendar, const QString &cache, const Catalog &catalog, QObject *parent)
     : QObject(parent)
     , m_catalog(catalog)
-    , m_language(Catalog::language())
     , m_data(std::make_unique<CourseData>())
     , m_calendar(calendar, cache, kFreshSeconds, [this](const QByteArray &data) { return takeCalendar(data); })
 {
@@ -76,13 +75,7 @@ Courses::Courses(const QString &path, const QUrl &calendar, const QString &cache
     connect(m_data.get(), &CourseData::errorChanged, this, &Courses::errorChanged);
 
     // The grades' names follow the data's language: a change of it is a change here.
-    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, [this] {
-        if (m_language == Catalog::language()) {
-            return;
-        }
-        m_language = Catalog::language();
-        m_data->touch();
-    });
+    connect(&Catalog::notifier(), &CatalogNotifier::dataLanguageChanged, this, [this] { m_data->touch(); });
 
     QDir().mkpath(QFileInfo(path).absolutePath());
     m_data->open(path, tr("The course notebooks could not be opened: %1"));

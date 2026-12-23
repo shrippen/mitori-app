@@ -8,23 +8,7 @@
 
 class QLocale;
 
-// Tells of a change of the app's language (QEvent::LanguageChange, sent by Appearance): the
-// catalog answers in it by then, so whoever keeps texts reads them anew. One per app.
-//
-//   Appearance: Catalog::setLanguage ──► translators ──LanguageChange──► languageChanged()
-class CatalogNotifier : public QObject
-{
-    Q_OBJECT
-
-public:
-    CatalogNotifier();
-
-signals:
-    void languageChanged();
-
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
-};
+class CatalogNotifier;
 
 // The programme data of all disciplines (mitori-daten.json, built by tools/daten.py from daten/).
 // Read by services only, never by QML (agent.md, layers).
@@ -115,4 +99,29 @@ private:
     QString m_glossarySource[2];
     QString m_dataVersion;
     QString m_error;
+};
+
+// Tells of a change of the app's language (QEvent::LanguageChange, sent by Appearance): the
+// catalog answers in it by then, so whoever keeps texts reads them anew. One per app.
+//
+//   Appearance: Catalog::setLanguage ──► translators ──LanguageChange──► languageChanged()
+//
+// One switch sends several of these events. For the data's texts, dataLanguageChanged() comes
+// once, with the first; translated texts (tr) are only complete with the later languageChanged().
+class CatalogNotifier : public QObject
+{
+    Q_OBJECT
+
+public:
+    CatalogNotifier();
+
+signals:
+    void dataLanguageChanged();
+    void languageChanged();
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
+private:
+    Catalog::Language m_dataLanguage;  // as last told
 };

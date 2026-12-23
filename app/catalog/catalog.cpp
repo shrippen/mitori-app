@@ -63,6 +63,7 @@ QVariantMap byId(const QVariantList &list, const QString &id)
 } // namespace
 
 CatalogNotifier::CatalogNotifier()
+    : m_dataLanguage(Catalog::language())
 {
     if (auto *app = QCoreApplication::instance()) {
         app->installEventFilter(this);
@@ -71,9 +72,16 @@ CatalogNotifier::CatalogNotifier()
 
 bool CatalogNotifier::eventFilter(QObject *watched, QEvent *event)
 {
-    if (event->type() == QEvent::LanguageChange && watched == QCoreApplication::instance()) {
-        emit languageChanged();
+    if (event->type() != QEvent::LanguageChange || watched != QCoreApplication::instance()) {
+        return QObject::eventFilter(watched, event);
     }
+
+    // First: what keeps the data's texts is current when the others read.
+    if (m_dataLanguage != Catalog::language()) {
+        m_dataLanguage = Catalog::language();
+        emit dataLanguageChanged();
+    }
+    emit languageChanged();
     return QObject::eventFilter(watched, event);
 }
 

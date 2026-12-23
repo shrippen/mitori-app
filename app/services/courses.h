@@ -156,7 +156,6 @@ private:
     const QList<EntryText> &entryTexts() const;
 
     Catalog m_catalog;
-    Catalog::Language m_language;
 
     std::unique_ptr<CourseData> m_data;
     QList<IcsReader::Event> m_events;

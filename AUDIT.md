@@ -79,6 +79,8 @@ Beleg: `app/qml/ExamRoundPage.qml:137`, `app/services/exam.cpp:15,139-157`, `app
 
 ### 8. Vier Dienste prüfen jeder für sich, ob sich die Sprache wirklich geändert hat.
 
+Behoben: #231
+
 Ein Sprachwechsel löst mehrere Meldungen aus. Programm, Lehrgänge, Glossar und Videopakete verwerfen Wiederholungen mit demselben Block. Ein neuer Dienst mit übersetzten Daten muss ihn abschreiben.
 
 Vorschlag: Die zentrale Meldestelle bekommt ein zweites Signal, das genau einmal je Wechsel kommt. Das vorhandene bleibt, weil die Namen der Stufen auch die spätere Meldung brauchen. Aufwand klein. Risiko gering bis mittel wegen dieser Reihenfolge, Tests vorhanden.
