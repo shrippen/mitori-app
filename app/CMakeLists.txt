@@ -263,6 +263,8 @@ qt_add_qml_module(mitori_app
         store/device.h
         services/courses.h
         services/courses.cpp
+        services/coursedata.h
+        services/coursedata.cpp
         services/mygrades.h
         services/mygrades.cpp
         services/updates.h
