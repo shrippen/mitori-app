@@ -1,11 +1,9 @@
 #include "backup.h"
 
 #include "backuparchive.h"
-#include "coursebook.h"
 #include "courses.h"
 #include "device.h"
 #include "practice.h"
-#include "practicelog.h"
 #include "targetfile.h"
 #include "userdata.h"
 
@@ -61,13 +59,13 @@ QVariantMap previewOf(const BackupArchive &archive, const UserData::Merged &merg
     }
 
     // For replace(): the media the backup's rows name and it holds, and those that would go here.
-    const QSet<QString> theirs = nameSet(fromLog.theirMedia + fromBook.theirMedia);
+    const QSet<QString> theirs = nameSet(merged.theirMedia());
     int mediaHolds = 0;
     for (const QString &name : archive.media()) {
         mediaHolds += theirs.contains(name) ? 1 : 0;
     }
     int mediaLost = 0;
-    for (const QString &name : fromLog.mine + fromBook.mine) {
+    for (const QString &name : merged.mine()) {
         mediaLost += !theirs.contains(name) && media.has(name) ? 1 : 0;
     }
 
@@ -284,23 +282,20 @@ bool Backup::swapIn()
     if (!own.merge({practice, courses}, TableMerge::Mode::Preview, &merged)) {
         return setError(tr("The backup could not be restored: %1").arg(own.errorString()));
     }
-    const auto &[fromLog, fromBook] = merged;
-    const QSet<QString> named = nameSet(fromLog.theirMedia + fromBook.theirMedia);
+    const QSet<QString> named = nameSet(merged.theirMedia());
 
     QString why;
     const QStringList adopted = takeMedia(&archive, lacking(archive, m_media, named), &why);
 
-    const bool ok = why.isEmpty()
-                    && TableMerge::replace({{m_practice, practice, PracticeLog::tables()},
-                                            {m_courses, courses, CourseBook::tables()}}, &why);
+    const bool ok = why.isEmpty() && own.replace({practice, courses});
     if (!ok) {
         for (const QString &name : std::as_const(adopted)) {
             m_media.remove(name);
         }
-        return setError(tr("The backup could not be restored: %1").arg(why));
+        return setError(tr("The backup could not be restored: %1").arg(why.isEmpty() ? own.errorString() : why));
     }
 
-    for (const QString &name : fromLog.mine + fromBook.mine) {
+    for (const QString &name : merged.mine()) {
         if (!named.contains(name)) {
             m_media.remove(name);
         }

@@ -25,6 +25,8 @@ Beleg: `app/qml/ExamRoundPage.qml:39-80`, `app/qml/ExamEndPage.qml:31-42`, `app/
 
 ### 2. Das Ersetzen aller Daten umgeht die Stelle, die beide Datenbanken zusammenhält.
 
+Behoben: #227
+
 Übungsbuch und Kursbuch sollen immer gemeinsam über einen Baustein kopiert und zusammengeführt werden. Beim Ersetzen durch eine Sicherung zählt der Sicherungsdienst die beiden Datenbanken und ihre Tabellen selbst auf. Käme eine dritte dazu und würde hier vergessen, bliebe beim Ersetzen ein Teil der alten Daten stehen.
 
 Vorschlag: Der Baustein kann neben „kopieren“ und „zusammenführen“ auch „ersetzen“. Aufwand klein. Risiko gering, Tests vorhanden.
