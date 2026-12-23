@@ -2,6 +2,7 @@
 
 #include <QFileInfo>
 
+#include "appbuild.h"
 #include "typedpath.h"
 
 namespace {
@@ -10,11 +11,7 @@ constexpr auto kSuffix = "zip";         // the dialog saves ZIP archives
 
 bool SavePlace::asksItself() const
 {
-#ifdef Q_OS_ANDROID
-    return false;
-#else
-    return !qEnvironmentVariableIsSet("FLATPAK_ID");
-#endif
+    return AppBuild::ownFileDialog();
 }
 
 QUrl SavePlace::resolve(const QUrl &picked, const QUrl &folder) const

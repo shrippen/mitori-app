@@ -78,11 +78,7 @@ bool Storage::reachable() const
 
 bool Storage::picksFolder() const
 {
-#ifdef Q_OS_ANDROID
-    return false;
-#else
-    return true;
-#endif
+    return StoragePlaces::picksFolder();
 }
 
 void Storage::moveTo(const QString &path)

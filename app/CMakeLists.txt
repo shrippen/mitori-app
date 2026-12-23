@@ -154,6 +154,7 @@ qt_add_qml_module(mitori_app
         qml/Look/LookHint.qml
         qml/Look/LookButton.qml
         qml/Look/LookScope.qml
+        qml/Look/LookTheme.qml
         qml/Look/LookWindowScope.qml
         qml/Look/LookSegmented.qml
         qml/Look/LookChip.qml
@@ -222,9 +223,9 @@ qt_add_qml_module(mitori_app
         services/exam.cpp
         store/practicelog.h
         store/practicelog.cpp
-        store/schedule.h
-        store/schedule.cpp
-        store/searchkey.h
+        services/schedule.h
+        services/schedule.cpp
+        services/searchkey.h
         store/icsreader.h
         store/icsreader.cpp
         store/coursebook.h
@@ -268,6 +269,8 @@ qt_add_qml_module(mitori_app
         services/subtitletrack.cpp
         store/videomove.h
         store/videomove.cpp
+        platform/appbuild.h
+        platform/appbuild.cpp
         platform/storageplaces.h
         platform/storageplaces.cpp
         services/storage.h
