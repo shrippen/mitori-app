@@ -259,6 +259,9 @@ qt_add_qml_module(mitori_app
         store/bundlecrypto.cpp
         store/bundleshelf.h
         store/bundleshelf.cpp
+        store/bundleload.h
+        store/bundleload.cpp
+        store/diskspace.h
         store/webvtt.h
         store/webvtt.cpp
         services/subtitletrack.h
