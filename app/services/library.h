@@ -25,6 +25,8 @@ public:
 
     QVariantList packages() const;
 
+    // Whether this is a Lernpaket's technique, also of a package that is not installed.
+    Q_INVOKABLE bool isLesson(const QString &id) const;
     // The rows of a package in order (group and entry, as Programme::entries()); see Lessons::rows().
     Q_INVOKABLE QVariantList rows(const QString &package) const;
     // The installed packages' entries that name this exam-programme technique (Lessons::related()).

@@ -92,6 +92,15 @@ private slots:
         QVERIFY(exam.hasEarlier(shinkiToho, QStringLiteral("chuden")));
     }
 
+    // A round of Shinki Toho shows the technique alone on the board.
+    void techniqueOnly()
+    {
+        const Exam exam(loaded(), 1);
+        QVERIFY(exam.techniqueOnly(shinkiToho));
+        QVERIFY(!exam.techniqueOnly(aikido));
+        QVERIFY(!exam.techniqueOnly(QString()));
+    }
+
     void countChoices()
     {
         Exam exam(loaded(), 1);
