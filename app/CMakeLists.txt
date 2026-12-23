@@ -118,6 +118,9 @@ qt_add_qml_module(mitori_app
         qml/playlists.js
         qml/technique.js
         qml/comment.js
+        qml/practicedays.js
+        qml/links.js
+        qml/PracticeLegend.qml
         qml/VideoPicture.qml
         qml/VideoPlace.qml
         qml/VideosPage.qml

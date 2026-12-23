@@ -2037,6 +2037,21 @@
     </message>
 </context>
 <context>
+    <name>PracticeLegend</name>
+    <message>
+        <source>no practice</source>
+        <translation>kein Training</translation>
+    </message>
+    <message>
+        <source>1–2 techniques</source>
+        <translation>1–2 Techniken</translation>
+    </message>
+    <message>
+        <source>10 and more</source>
+        <translation>10 und mehr</translation>
+    </message>
+</context>
+<context>
     <name>PracticeLog</name>
     <message>
         <source>it comes from a newer Mitori (schema %1); update Mitori</source>
@@ -2579,14 +2594,6 @@
         <translation>Alle Jahre …</translation>
     </message>
     <message>
-        <source>1–2 techniques</source>
-        <translation>1–2 Techniken</translation>
-    </message>
-    <message>
-        <source>10 and more</source>
-        <translation>10 und mehr</translation>
-    </message>
-    <message>
         <source>Rating by grade</source>
         <translation>Stand je Grad</translation>
     </message>
@@ -2957,18 +2964,6 @@
             <numerusform>%n Technik</numerusform>
             <numerusform>%n Techniken</numerusform>
         </translation>
-    </message>
-    <message>
-        <source>no practice</source>
-        <translation>kein Training</translation>
-    </message>
-    <message>
-        <source>1–2 techniques</source>
-        <translation>1–2 Techniken</translation>
-    </message>
-    <message>
-        <source>10 and more</source>
-        <translation>10 und mehr</translation>
     </message>
     <message>
         <source>Due</source>
@@ -3409,14 +3404,6 @@
     <message>
         <source>no practice</source>
         <translation>kein Training</translation>
-    </message>
-    <message>
-        <source>1–2 techniques</source>
-        <translation>1–2 Techniken</translation>
-    </message>
-    <message>
-        <source>10 and more</source>
-        <translation>10 und mehr</translation>
     </message>
     <message numerus="yes">
         <source>%n practice day(s)</source>

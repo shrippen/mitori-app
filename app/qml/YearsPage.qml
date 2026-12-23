@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
 import "grades.js" as Grades
+import "practicedays.js" as PracticeDays
 
 // All years (clickdummy "Übungstage, alle Jahre"): one calendar per year, the newest first, from
 // the year of the first rating; all disciplines or one. Each year names its practice days, the
@@ -41,12 +42,6 @@ Kirigami.ScrollablePage {
 
     readonly property int dayMs: 24 * 60 * 60 * 1000
 
-    // The same levels as the statistics' calendar: 1–2, 3–5, 6–9, 10 and more techniques.
-    readonly property var bounds: [1, 3, 6, 10]
-    function levelOf(count) {
-        return page.bounds.filter(b => count >= b).length
-    }
-
     title: qsTr("All years")
 
     // Not shown: its label width, spacing and first weekday size the years' heatmaps.
@@ -72,14 +67,9 @@ Kirigami.ScrollablePage {
             currentIndex: page.discipline === "" ? 0 : 1 + Programme.disciplines.findIndex(d => d.id === page.discipline)
             onActivated: index => page.discipline = index === 0 ? "" : Programme.disciplines[index - 1].id
         }
-        LookLegend {
+        PracticeLegend {
             objectName: "yearsLegend"
             Layout.fillWidth: true
-            model: [{ color: Look.levelColor(0), text: qsTr("no practice") },
-                    { color: Look.levelColor(1), text: qsTr("1–2 techniques") },
-                    { color: Look.levelColor(2), text: "3–5" },
-                    { color: Look.levelColor(3), text: "6–9" },
-                    { color: Look.levelColor(4), text: qsTr("10 and more") }]
         }
 
         Repeater {
@@ -167,7 +157,7 @@ Kirigami.ScrollablePage {
                             levels: {
                                 const l = {}
                                 for (const d of yearBlock.days) {
-                                    l[d] = page.levelOf(yearBlock.perDay[d])
+                                    l[d] = PracticeDays.level(yearBlock.perDay[d])
                                 }
                                 return l
                             }

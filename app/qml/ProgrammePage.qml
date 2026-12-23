@@ -8,6 +8,7 @@ import org.kde.kirigami as Kirigami
 import Mitori
 import "playlists.js" as Playlists
 import "technique.js" as Technique
+import "links.js" as Links
 
 // Programme (clickdummy "Programm"): discipline, grade, and the grade's own material. A row opens
 // the technique sheet first; ▶ goes straight to the player. On a tablet in landscape
@@ -370,7 +371,7 @@ Kirigami.Page {
                                 Layout.maximumWidth: Math.min(implicitWidth, list.width - 2 * (Look.rowEdge + Look.cardPadding))
                                 visible: page.hasPositions
                                 text: qsTr("Order on shinkiryu.de")
-                                onClicked: Qt.openUrlExternally("https://www.shinkiryu.de/shinkiryu/de/DVD.php")
+                                onClicked: Qt.openUrlExternally(Links.kDvdShop)
                             }
                         }
                     }
