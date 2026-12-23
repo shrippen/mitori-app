@@ -498,7 +498,9 @@ Kirigami.Page {
         if (row.kind !== "note") {
             return ""
         }
-        return [Technique.name(page.noteEntry(found.entry)), found.created.toLocaleDateString(Qt.locale(), Locale.ShortFormat)].filter(x => x).join(" · ")
+        const technique = page.noteEntry(found.entry)
+        return [Technique.name(technique), Technique.attack(technique), Technique.addition(technique),
+                found.created.toLocaleDateString(Qt.locale(), Locale.ShortFormat)].filter(x => x).join(" · ")
     }
 
     // A note's technique; one no longer in the programme (a newer catalogue) keeps its notes.

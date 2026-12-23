@@ -20,18 +20,29 @@ TestCase {
     }
 
     function test_comment() {
-        const hit = { title: "Ikkyo", extra: "Omote", excerpt: "…" }
-        compare(page.rowText({ kind: "comment", data: hit }), "Ikkyo (Omote)")
-        const third = { title: "Kiri-otoshi", extra: "Migi", nr: 3, excerpt: "…" }
-        compare(page.rowText({ kind: "comment", data: third }), "Kiri-otoshi")
-        compare(page.rowSubtitle({ kind: "comment", data: third }), "Migi · …")
+        // Only techniques with a number have comments: the addition stands before what was found.
+        const form = { title: "Ippon-me · Hitotsu-gachi", extra: "In · Seigan", nr: 1, excerpt: "…" }
+        compare(page.rowText({ kind: "comment", data: form }), "Ippon-me · Hitotsu-gachi")
+        compare(page.rowSubtitle({ kind: "comment", data: form }), "In · Seigan · …")
     }
 
+    function noteLine(technique) {
+        return page.rowSubtitle({ kind: "note", data: { entry: technique.id, created: new Date(2026, 10, 1) } })
+    }
+    function techniques(discipline) {
+        const grades = Programme.disciplines.find(d => d.id === discipline).grade
+        return grades.reduce((rows, g) => rows.concat(Programme.entries(discipline, g.id)), []).filter(r => r.kind === "entry")
+    }
+
+    // Nine techniques of 5th Kyu are an "Ikkyo": a note's hit says which one it is about.
     function test_note() {
-        const all = ["k5", "k4", "k3", "k2", "k1"].reduce((rows, g) => rows.concat(Programme.entries("aikido", g)), [])
-        const technique = all.find(r => r.kind === "entry" && r.extra && !r.nr)
-        verify(technique !== undefined, "a technique with an addition")
-        const line = page.rowSubtitle({ kind: "note", data: { entry: technique.id, created: new Date(2026, 10, 1) } })
-        verify(line.startsWith(technique.title + " (" + technique.extra + ")"), line)
+        const all = techniques("aikido")
+        const varied = all.find(r => r.extra && !r.nr && r.attackExtra)
+        verify(varied !== undefined, "a technique with an addition and an attack with one")
+        verify(noteLine(varied).startsWith(varied.title + " (" + varied.extra + ") · " + varied.attack + " (" + varied.attackExtra + ") · "), noteLine(varied))
+
+        const form = techniques("shinkitoho").find(r => r.nr && r.extra)
+        verify(form !== undefined, "a form with a number and an addition")
+        verify(noteLine(form).startsWith(form.title + " · " + form.extra + " · "), noteLine(form))
     }
 }
