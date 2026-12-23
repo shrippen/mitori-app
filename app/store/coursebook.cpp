@@ -535,8 +535,8 @@ QList<CourseBook::Entry> CourseBook::entries(const QString &courseUid) const
 {
     QList<Entry> result;
     QSqlQuery q(m_db.connection());
-    q.prepare(QStringLiteral("SELECT uid, course, text, created, changed, device, deleted, media FROM entries"
-                             " WHERE course = ? AND deleted = 0 ORDER BY created, rowid"));
+    q.prepare(QStringLiteral("SELECT %1 FROM entries e"
+                             " WHERE e.course = ? AND e.deleted = 0 ORDER BY e.created, e.rowid").arg(kEntryColumns));
     q.addBindValue(courseUid);
     q.exec();
     while (q.next()) {
@@ -549,9 +549,9 @@ QList<CourseBook::Entry> CourseBook::allEntries() const
 {
     QList<Entry> result;
     QSqlQuery q(m_db.connection());
-    q.exec(QStringLiteral("SELECT e.uid, e.course, e.text, e.created, e.changed, e.device, e.deleted, e.media FROM entries e"
+    q.exec(QStringLiteral("SELECT %1 FROM entries e"
                           " JOIN courses c ON c.uid = e.course WHERE e.deleted = 0 AND c.deleted = 0"
-                          " ORDER BY e.created DESC, e.rowid DESC"));
+                          " ORDER BY e.created DESC, e.rowid DESC").arg(kEntryColumns));
     while (q.next()) {
         result << entry(q);
     }
@@ -569,9 +569,9 @@ int CourseBook::entryCount() const
 std::optional<CourseBook::Entry> CourseBook::newestEntry() const
 {
     QSqlQuery q(m_db.connection());
-    q.exec(QStringLiteral("SELECT e.uid, e.course, e.text, e.created, e.changed, e.device, e.deleted, e.media FROM entries e"
+    q.exec(QStringLiteral("SELECT %1 FROM entries e"
                           " JOIN courses c ON c.uid = e.course WHERE e.deleted = 0 AND c.deleted = 0"
-                          " ORDER BY e.created DESC, e.rowid DESC LIMIT 1"));
+                          " ORDER BY e.created DESC, e.rowid DESC LIMIT 1").arg(kEntryColumns));
     return q.next() ? std::optional<Entry>(entry(q)) : std::nullopt;
 }
 

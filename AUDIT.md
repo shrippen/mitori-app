@@ -45,6 +45,8 @@ Beleg: `app/qml/TodayPage.qml:36-38`, `app/services/startboard.cpp:188-197`, `ap
 
 ### 4. Welche Felder eine Notiz hat, steht in mehreren Datenbankabfragen einzeln.
 
+Behoben: #228
+
 Bekommt eine Notiz oder ein Hefteintrag ein neues Feld, müssen bei Notizen vier Abfragen gleich geändert werden, bei Einträgen drei und eine gemeinsame Liste, die nur eine Abfrage benutzt.
 
 Vorschlag: Je eine Liste für Einträge und Notizen, die alle Leseabfragen verwenden, wie bei Lehrgängen und Graden. Aufwand klein. Risiko gering, Tests vorhanden.
