@@ -4,17 +4,19 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
-class Courses;
+#include "catalog.h"
+
+class CourseData;
 class QJSEngine;
 class QQmlEngine;
 
 // The user's grades (Meine Grade) and the exams planned on courses; the waiting time before the
 // next grade comes from the programme data (`wartezeit` of a grade, tools/daten.py). Kept in the
-// course book, which Courses opens: its changes and errors are this service's too.
+// course book, which Courses opens (CourseData): its changes and errors are this service's too.
 //
 // Days as "YYYY-MM-DD", as in Courses.
 //
-//   CourseBook (Courses)                   ──►  grades  [{uid, discipline, grade, name, day, place}]
+//   CourseBook (CourseData)                ──►  grades  [{uid, discipline, grade, name, day, place}]
 //   + catalog (grade order, waiting times) ──►  nextGrade, waiting, nextExam
 class MyGrades : public QObject
 {
@@ -38,9 +40,9 @@ public:
     enum class Wait { First, FromStart, Unknown, Earliest, Fits, TooEarly };
     Q_ENUM(Wait)
 
-    // The app's: the engine's Courses.
+    // The app's: the book of the engine's Courses.
     static MyGrades *create(QQmlEngine *engine, QJSEngine *);
-    explicit MyGrades(Courses *courses, QObject *parent = nullptr);
+    MyGrades(CourseData *data, const Catalog &catalog, QObject *parent = nullptr);
 
     int revision() const;
     QString errorString() const;
@@ -74,5 +76,6 @@ signals:
     void errorChanged();
 
 private:
-    Courses *m_courses;
+    CourseData *m_data;
+    Catalog m_catalog;
 };
