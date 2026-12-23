@@ -129,23 +129,30 @@ Item {
     readonly property alias rate: player.playbackRate
     readonly property alias source: player.source
 
-    // The note begun in the field of Kino: it lives here, so that a turn of the phone (the field is
-    // built anew) keeps it. It becomes a note only when added, or when the page is left.
-    property var kinoDraft: ({ entry: "", text: "" })
-    function keepKinoDraft() {
-        if (kinoDraft.text.trim() === "") {
+    // The note begun in the field (NoteRow), with the technique it was typed for. It lives only
+    // here, as the field is built anew (turn, short middle, other arrangement). It becomes a note
+    // by Add, when another technique comes, or when the player is left.
+    readonly property var noDraft: ({ entry: "", text: "" })
+    property var noteDraft: noDraft
+    function editDraft(text) {
+        noteDraft = { entry: noteDraft.entry || current.id || "", text: text }
+    }
+    // A blank or unsaved draft stays.
+    function saveDraft() {
+        if (noteDraft.text.trim() === "") {
             return
         }
-        if (Practice.addNote(kinoDraft.entry, kinoDraft.text)) {
-            kinoDraft = { entry: "", text: "" }
+        if (Practice.addNote(noteDraft.entry, noteDraft.text)) {
+            noteDraft = noDraft
         }
     }
-
-    // A note begun: saved now (the page is left, but stays).
+    // Another technique, or the player is left but stays: saved. A blank draft belongs to no
+    // technique and goes, with a field in view or without.
     function keepDraft() {
-        controlsLoader.item?.keepDraft()
-        uprightPart.keepDraft()
-        keepKinoDraft()
+        saveDraft()
+        if (noteDraft.text.trim() === "") {
+            noteDraft = noDraft
+        }
     }
 
     // The entry on screen, for the programme list to mark it when the user comes back.
@@ -154,7 +161,7 @@ Item {
     signal backRequested()
     signal trainingEnded()
     signal notesRequested(var entry)
-    // The notes of the technique with a note begun in Kino (a short middle has no field for it).
+    // The notes of the technique with a note begun in the field (a short middle has no field for it).
     signal noteDraftRequested(var entry, string text)
     signal commentRequested(var entry)
     signal bigRequested()
@@ -170,10 +177,9 @@ Item {
         if (shownEntry !== "") {
             startAt = -1
         }
-        // A begun note of Kino whose field is not built (sideways, or this technique has no video):
-        // saved on its own technique, as the field does when it is there (NoteRow.onEntryChanged).
-        if (!uprightPart?.noteRow && kinoDraft.entry !== "" && kinoDraft.entry !== current.id) {
-            keepKinoDraft()
+        // A begun note stays with its technique (training moves on after a rating).
+        if (noteDraft.entry !== "" && noteDraft.entry !== current.id) {
+            keepDraft()
         }
         shownEntry = current.id
         shown(current.id)
@@ -191,7 +197,7 @@ Item {
         shown(current.id)
     }
     Component.onDestruction: {
-        keepKinoDraft()
+        saveDraft()
         player.stop()
         Levels.restore()
     }

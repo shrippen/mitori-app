@@ -97,6 +97,8 @@ Beleg: `app/tests/qml/tst_ui.qml:47-72,136`, `app/tests/qml/tst_keyboard.qml:15-
 
 ### 10. Eine angefangene Notiz im Videospieler wird an zwei Stellen gehalten und von Hand abgeglichen.
 
+Behoben: #233
+
 Text und Technik liegen im Eingabefeld und noch einmal im Spieler, damit eine Drehung des Telefons sie nicht löscht. Eine dritte Datei gleicht beide ab. Wann gespeichert wird, entscheiden alle drei. Ein Fehler kostet hier Text des Nutzers.
 
 Vorschlag: Der Entwurf liegt nur im Spieler, mit einer Regel zum Speichern; das Feld zeigt ihn an und meldet Änderungen. Aufwand mittel. Risiko mittel, weil es um Text des Nutzers geht; gute Tests sind da.

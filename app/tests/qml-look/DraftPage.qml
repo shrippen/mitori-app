@@ -1,11 +1,12 @@
 import org.kde.kirigami as Kirigami
 import Mitori
 
-// A page with a note field, as the player has it, without a video (tst_look.qml).
+// A page with the player of a technique without a video, for its note field (tst_look.qml).
 Kirigami.Page {
     required property string entryId
 
-    NoteRow {
-        entry: ({ id: entryId })
+    PlayerView {
+        anchors.fill: parent
+        playlist: [{ id: entryId }]
     }
 }

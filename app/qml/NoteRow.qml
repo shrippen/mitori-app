@@ -5,8 +5,7 @@ import Mitori
 import "notes.js" as Notes
 
 // The last note on a technique and a field for a new one (player); "Notes" opens them all.
-// A note begun for one technique stays with it: when the player moves on before it is added
-// (training moves on after a rating), it is saved for the technique it was typed for.
+// It keeps no note: the holder (PlayerView) has the begun text and says when it is saved.
 ColumnLayout {
     id: noteRow
 
@@ -14,14 +13,10 @@ ColumnLayout {
     readonly property var last: Practice.notesRevision >= 0 && entry.id ? Practice.lastNote(entry.id) : ({})
     // Today's notes on it ("Noted today"); without one the last note stands there.
     readonly property var today: Practice.notesRevision >= 0 && Practice.today && entry.id ? Practice.notesToday(entry.id) : []
-    // The technique the field's text belongs to.
-    property string draftFor: ""
     // Only the field and Add: the upright player lists the notes and opens them itself.
     property bool fieldOnly: false
-    // The begun text; a holder outside may keep it across a rebuild (see saveOnDestroy).
-    property alias text: field.text
-    // Off where another holds the draft (the player's Kino keeps it in the view, across a turn).
-    property bool saveOnDestroy: true
+    // The begun text, as the holder has it: the field shows it.
+    property string draft: ""
     // The least height of the field and Add (a finger's size); 0: as the style has them.
     property real touchHeight: 0
 
@@ -29,30 +24,25 @@ ColumnLayout {
     // The field got the keyboard focus (the player scrolls it into view above the keyboard).
     signal fieldFocused(Item field)
 
-    // Saves a begun note for its technique; the field empties only when it was saved.
-    function keepDraft() {
-        if (draftFor === "" || field.text.trim() === "") {
-            field.clear()
-            draftFor = ""
+    // Typed text, for the holder to keep; Add or Enter.
+    signal edited(string text)
+    signal addRequested()
+
+    // A draft of "" also drops the word the keyboard is still composing.
+    onDraftChanged: {
+        if (draft === field.typed) {
             return
         }
-        if (Practice.addNote(draftFor, field.text)) {
+        // Not typing: clear() drops the preedit first, while the old text still stands.
+        field.writing = true
+        if (draft === "") {
             field.clear()
-            draftFor = ""
+        } else {
+            field.text = draft
         }
+        field.writing = false
     }
-
-    onEntryChanged: {
-        if (draftFor !== entry.id) {
-            keepDraft()
-        }
-    }
-    // Leaving the player (Back, the training's last rating) keeps the draft too.
-    Component.onDestruction: {
-        if (saveOnDestroy) {
-            keepDraft()
-        }
-    }
+    Component.onCompleted: field.text = draft
 
     spacing: Look.unit(6)
 
@@ -83,26 +73,24 @@ ColumnLayout {
             id: field
 
             objectName: "noteField"
+            // While the holder's draft is put into the field.
+            property bool writing: false
+            // With the word the keyboard has not committed yet (preedit): it belongs to the
+            // technique on screen, so the holder has it before that changes.
+            readonly property string typed: text.slice(0, cursorPosition) + preeditText + text.slice(cursorPosition)
             Layout.fillWidth: true
             Layout.minimumHeight: noteRow.touchHeight
             placeholderText: qsTr("Note for today …")
             Accessible.name: qsTr("New note")
-            onAccepted: add()
-            onTextChanged: {
-                if (text !== "" && noteRow.draftFor === "") {
-                    noteRow.draftFor = noteRow.entry.id
+            onAccepted: noteRow.addRequested()
+            onTypedChanged: {
+                if (!writing && typed !== noteRow.draft) {
+                    noteRow.edited(typed)
                 }
             }
             onActiveFocusChanged: {
                 if (activeFocus) {
                     noteRow.fieldFocused(field)
-                }
-            }
-
-            function add() {
-                if (Practice.addNote(noteRow.draftFor || noteRow.entry.id, text)) {
-                    clear()
-                    noteRow.draftFor = ""
                 }
             }
         }
@@ -111,10 +99,10 @@ ColumnLayout {
         LookButton {
             objectName: "addNote"
             Layout.minimumHeight: noteRow.touchHeight
-            enabled: field.text.trim() !== ""
+            enabled: field.typed.trim() !== ""
             role: LookButton.Role.Primary
             text: qsTr("Add")
-            onClicked: field.add()
+            onClicked: noteRow.addRequested()
         }
         LookToolButton {
             icon.name: "view-pim-notes"
