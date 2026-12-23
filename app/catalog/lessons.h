@@ -62,6 +62,11 @@ private:
     };
 
     void refresh() const;
+    // Steps of refresh(): one package's entries, videos and crops; then `wie` reversed.
+    void readPackage(const QString &id, Catalog::Language language) const;
+    QVariantList readRows(const QString &id, const QVariantMap &content, int *count) const;
+    QVariantList readVideos(const QVariantMap &content) const;
+    void indexRelated() const;
 
     const BundleShelf &m_shelf;
     quint64 m_signalled = 0;
