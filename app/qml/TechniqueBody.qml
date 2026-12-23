@@ -8,6 +8,7 @@ import Mitori
 import "technique.js" as Technique
 import "playlists.js" as Playlists
 import "links.js" as Links
+import "notes.js" as Notes
 
 // What the technique sheet says (clickdummy `blatt`): name, attack, kanji, how well it sits
 // (rate 1–4), the last note, the way on to the video, the notes and the comment, and the positions
@@ -262,9 +263,7 @@ ColumnLayout {
     LookLabel {
         objectName: "sheetLastNote"
         Layout.fillWidth: true
-        // A photo or voice note without text is named as such.
-        readonly property string shown: (body.lastNote.text || (Media.kind(body.lastNote.media || "") === Media.Kind.Photo ? qsTr("Photo")
-                           : Media.kind(body.lastNote.media || "") === Media.Kind.Voice ? qsTr("Voice note") : ""))
+        readonly property string shown: Notes.shownText(body.lastNote)
         visible: shown !== ""
         text: shown === "" ? "" : qsTr("Last note, %1: %2").arg(body.lastNote.created.toLocaleDateString(Qt.locale(), Locale.ShortFormat)).arg(shown)
         color: Look.mutedTextColor

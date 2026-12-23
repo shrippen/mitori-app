@@ -95,6 +95,9 @@ qt_add_qml_module(mitori_app
         qml/NotesPage.qml
         qml/NoteEditor.qml
         qml/LeaveDialog.qml
+        qml/LeaveBegun.qml
+        qml/DayList.qml
+        qml/DayNote.qml
         qml/NoteRow.qml
         qml/AllNotesPage.qml
         qml/SearchPage.qml
@@ -117,6 +120,7 @@ qt_add_qml_module(mitori_app
         qml/coursedays.js
         qml/playlists.js
         qml/technique.js
+        qml/notes.js
         qml/comment.js
         qml/practicedays.js
         qml/links.js
