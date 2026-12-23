@@ -75,8 +75,11 @@ Syncthing entfällt als eigener Weg (geht über den Export-Ordner).
   Wechsel zwischen klein und groß behalten das Tempo.
 - Gesten aufs Video: Doppeltipp links/rechts = 2 s zurück/vor; Wischen hoch/runter in der linken Hälfte =
   Helligkeit des Geräts, in der rechten = Lautstärke.
-- Querformat: Entwurf B, schmale Spalte rechts (Hochformat, Einzelbild, Pause, Tempo, Schleife), Bild bleibt frei,
-  Zeitleiste unten im Bild, Technikname dauerhaft oben links. Keine vorige/nächste Technik im Querformat.
+- Querformat (mit Video): Design „Kino“ (Wahl B des Eigentümers; gebaut 12.11.2026, e006aba), löst die schmale
+  Spalte rechts ab. Das Bild füllt die dunkle Seite; darüber liegen dauerhaft Zurück und Technikname oben links,
+  „Notizen“ oben rechts, die vier Einschätzungen am rechten Rand und unten eine Leiste (Zeitleiste, Tempo,
+  Einzelbild, Pause, Schleife, Untertitel, Ton, Bildschirm an, Vollbild, nächste Technik; auf breiten Bildschirmen
+  auch 2 s zurück/vor). Keine Taste für die vorige Technik.
 - Zurück aus dem Player zeigt die Programmliste an der vorherigen Stelle; die zuletzt angesehene Technik wird
   kurz markiert (auch wenn im Player weitergeschaltet wurde).
 - **Videos werden für die Auslieferung beschnitten**: Schwarz oben und unten mit den eingebrannten Titeln fällt
@@ -112,9 +115,7 @@ Syncthing entfällt als eigener Weg (geht über den Export-Ordner).
 - **Liste und Seite** (Eigentümer, 06.11.2026: „Tablet nach Vorlage“): Lehrgänge und Einstellungen zeigen quer neben der
   Liste die gewählte Seite. Beim Lehrgang steht zuerst ein Notizbuch, ohne Notizbuch ein Hinweis. Hochkant öffnet eine Zeile
   ihre Seite; beim Drehen bleibt die Seite dieselbe (Felder, Dialoge, Kamera, Scan, Aufnahme laufen weiter), hochkant füllt die gewählte oder benutzte Seite das Fenster, Zurück führt zur Liste. Ein begonnener Eintrag wird beim Wechsel der Zeile gespeichert; eine laufende Aufnahme wird dabei beendet und als Eintrag behalten.
-- **Player groß**: bleibt über und unter dem Video genug Platz (ab 120 px, z. B. Tablet 16:10 mit
-  Aikido/Daitoryu), stehen Titel oben und Steuerung unten im freien Raum; sonst die Spalte rechts
-  (Telefon quer, Shinki Toho 16:9 auf dem Tablet).
+- **Player groß**: mit Video dasselbe Layout „Kino“ wie beim Telefon quer (12.11.2026, e006aba).
 - Kein eigener Mattenmodus.
 - Kommentar als Lesespalte.
 
