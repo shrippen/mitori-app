@@ -98,7 +98,3 @@ uses too.
   `storage`, `syncjob`; `videos`, `saveplace` and `appearance` check or read
   files (`AUDIT.md`, finding 8, for `bundles` and part of `storage`; the rest
   not in `AUDIT.md`).
-- The practice schedule (what is due when) and the search key live in `store`,
-  though they keep nothing (`AUDIT.md`, finding 10).
-- `Main.qml` and `LookSample.qml` import Kante directly; services branch by
-  platform in four places (`AUDIT.md`, finding 10).

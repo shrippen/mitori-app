@@ -54,10 +54,20 @@ QList<Place> cards()
     }
     return places;
 }
+
+bool picksFolder()
+{
+    return false;
+}
 #else
 QList<Place> cards()
 {
     return {};
+}
+
+bool picksFolder()
+{
+    return true;
 }
 #endif
 
