@@ -14,6 +14,7 @@
 #include "courses.h"
 #include "devicecalendar.h"
 #include "icsreader.h"
+#include "mygrades.h"
 
 using namespace Qt::StringLiterals;
 
@@ -509,89 +510,124 @@ private slots:
     void gradesAndWaiting()
     {
         const auto c = made(u"waiting"_s);
-        const auto state = [&](const QString &d, const QString &g, const QString &day = {}) {
-            return c->waiting(d, g, day).value(u"state"_s).value<Courses::Wait>();
+        MyGrades g(c.get());
+        const auto state = [&](const QString &d, const QString &grade, const QString &day = {}) {
+            return g.waiting(d, grade, day).value(u"state"_s).value<MyGrades::Wait>();
         };
-        QCOMPARE(c->nextGrade(u"aikido"_s), u"k5"_s);
-        QCOMPARE(state(u"aikido"_s, u"k5"_s), Courses::Wait::First);
-        QCOMPARE(state(u"aikido"_s, u"k4"_s), Courses::Wait::Unknown);
-        QCOMPARE(c->waiting(u"aikido"_s, u"k4"_s).value(u"previous"_s).toString(), u"5. Kyu"_s);
-        QCOMPARE(c->waiting(u"aikido"_s, u"k4"_s).value(u"years"_s).toInt(), 1);
-        QCOMPARE(state(u"shinkitoho"_s, u"shoden"_s), Courses::Wait::FromStart);
-        QCOMPARE(c->waiting(u"shinkitoho"_s, u"shoden"_s).value(u"years"_s).toInt(), 2);
+        QCOMPARE(g.nextGrade(u"aikido"_s), u"k5"_s);
+        QCOMPARE(state(u"aikido"_s, u"k5"_s), MyGrades::Wait::First);
+        QCOMPARE(state(u"aikido"_s, u"k4"_s), MyGrades::Wait::Unknown);
+        QCOMPARE(g.waiting(u"aikido"_s, u"k4"_s).value(u"previous"_s).toString(), u"5. Kyu"_s);
+        QCOMPARE(g.waiting(u"aikido"_s, u"k4"_s).value(u"years"_s).toInt(), 1);
+        QCOMPARE(state(u"shinkitoho"_s, u"shoden"_s), MyGrades::Wait::FromStart);
+        QCOMPARE(g.waiting(u"shinkitoho"_s, u"shoden"_s).value(u"years"_s).toInt(), 2);
         // With the start of training: 2 years after it; removed, unknown again.
-        QVERIFY(c->countsFromStart(u"shinkitoho"_s));
-        QVERIFY(!c->countsFromStart(u"aikido"_s));
-        QVERIFY(!c->setTrainingStart(u"shinkitoho"_s, u"1.9.2024"_s));
-        QVERIFY(!c->setTrainingStart(u"karate"_s, u"2024-09-01"_s));
-        QVERIFY(c->setTrainingStart(u"shinkitoho"_s, u"2024-09-01"_s));
-        QCOMPARE(c->trainingStart(u"shinkitoho"_s), u"2024-09-01"_s);
-        QCOMPARE(state(u"shinkitoho"_s, u"shoden"_s), Courses::Wait::Earliest);
-        QCOMPARE(c->waiting(u"shinkitoho"_s, u"shoden"_s).value(u"earliest"_s).toString(), u"2026-09-01"_s);
-        QCOMPARE(state(u"shinkitoho"_s, u"shoden"_s, u"2026-08-31"_s), Courses::Wait::TooEarly);
-        QVERIFY(c->setTrainingStart(u"shinkitoho"_s, u"2024-10-01"_s));     // corrected
-        QCOMPARE(c->trainingStart(u"shinkitoho"_s), u"2024-10-01"_s);
-        QVERIFY(c->setTrainingStart(u"shinkitoho"_s, {}));
-        QCOMPARE(c->trainingStart(u"shinkitoho"_s), QString());
-        QCOMPARE(state(u"shinkitoho"_s, u"shoden"_s), Courses::Wait::FromStart);
-        QVERIFY(c->waiting(u"aikido"_s, u"x9"_s).isEmpty());
-        const QVariantList ladder = c->ladder(u"shinkitoho"_s);
+        QVERIFY(g.countsFromStart(u"shinkitoho"_s));
+        QVERIFY(!g.countsFromStart(u"aikido"_s));
+        QVERIFY(!g.setTrainingStart(u"shinkitoho"_s, u"1.9.2024"_s));
+        QVERIFY(!g.setTrainingStart(u"karate"_s, u"2024-09-01"_s));
+        QVERIFY(g.setTrainingStart(u"shinkitoho"_s, u"2024-09-01"_s));
+        QCOMPARE(g.trainingStart(u"shinkitoho"_s), u"2024-09-01"_s);
+        QCOMPARE(state(u"shinkitoho"_s, u"shoden"_s), MyGrades::Wait::Earliest);
+        QCOMPARE(g.waiting(u"shinkitoho"_s, u"shoden"_s).value(u"earliest"_s).toString(), u"2026-09-01"_s);
+        QCOMPARE(state(u"shinkitoho"_s, u"shoden"_s, u"2026-08-31"_s), MyGrades::Wait::TooEarly);
+        QVERIFY(g.setTrainingStart(u"shinkitoho"_s, u"2024-10-01"_s));     // corrected
+        QCOMPARE(g.trainingStart(u"shinkitoho"_s), u"2024-10-01"_s);
+        QVERIFY(g.setTrainingStart(u"shinkitoho"_s, {}));
+        QCOMPARE(g.trainingStart(u"shinkitoho"_s), QString());
+        QCOMPARE(state(u"shinkitoho"_s, u"shoden"_s), MyGrades::Wait::FromStart);
+        QVERIFY(g.waiting(u"aikido"_s, u"x9"_s).isEmpty());
+        const QVariantList ladder = g.ladder(u"shinkitoho"_s);
         QCOMPARE(ladder.size(), 6);                                 // no Hôshu
         QCOMPARE(ladder.last().toMap().value(u"id"_s).toString(), u"kaiden"_s);
 
-        QVERIFY(!c->addGrade(u"aikido"_s, u"x9"_s, u"2025-03-08"_s, {}));
-        QVERIFY(!c->addGrade(u"aikido"_s, u"k5"_s, u"8.3.2025"_s, {}));
-        QVERIFY(c->addGrade(u"aikido"_s, u"k5"_s, u"2025-03-08"_s, u"Mainz"_s));
-        QCOMPARE(c->grades().size(), 1);
-        const QVariantMap passed = c->grades().first().toMap();
+        QVERIFY(!g.addGrade(u"aikido"_s, u"x9"_s, u"2025-03-08"_s, {}));
+        QVERIFY(!g.addGrade(u"aikido"_s, u"k5"_s, u"8.3.2025"_s, {}));
+        QVERIFY(g.addGrade(u"aikido"_s, u"k5"_s, u"2025-03-08"_s, u"Mainz"_s));
+        QCOMPARE(g.grades().size(), 1);
+        const QVariantMap passed = g.grades().first().toMap();
         QCOMPARE(passed.value(u"name"_s).toString(), u"5. Kyu"_s);
         QCOMPARE(passed.value(u"day"_s).toString(), u"2025-03-08"_s);
-        QVERIFY(c->ladder(u"aikido"_s).first().toMap().value(u"passed"_s).toBool());
-        QCOMPARE(c->nextGrade(u"aikido"_s), u"k4"_s);
-        QCOMPARE(state(u"aikido"_s, u"k4"_s), Courses::Wait::Earliest);
-        QCOMPARE(c->waiting(u"aikido"_s, u"k4"_s).value(u"earliest"_s).toString(), u"2026-03-08"_s);
-        QCOMPARE(state(u"aikido"_s, u"k4"_s, u"2026-03-07"_s), Courses::Wait::TooEarly);
-        QCOMPARE(state(u"aikido"_s, u"k4"_s, u"2026-03-08"_s), Courses::Wait::Fits);
+        QVERIFY(g.ladder(u"aikido"_s).first().toMap().value(u"passed"_s).toBool());
+        QCOMPARE(g.nextGrade(u"aikido"_s), u"k4"_s);
+        QCOMPARE(state(u"aikido"_s, u"k4"_s), MyGrades::Wait::Earliest);
+        QCOMPARE(g.waiting(u"aikido"_s, u"k4"_s).value(u"earliest"_s).toString(), u"2026-03-08"_s);
+        QCOMPARE(state(u"aikido"_s, u"k4"_s, u"2026-03-07"_s), MyGrades::Wait::TooEarly);
+        QCOMPARE(state(u"aikido"_s, u"k4"_s, u"2026-03-08"_s), MyGrades::Wait::Fits);
 
         // A later grade entered without the ones before: the next one follows it.
-        QVERIFY(c->addGrade(u"aikido"_s, u"k2"_s, u"2027-03-08"_s, {}));
-        QCOMPARE(c->nextGrade(u"aikido"_s), u"k1"_s);
-        QVERIFY(c->addGrade(u"daitoryu"_s, u"ok"_s, u"2027-03-08"_s, {}));
-        QCOMPARE(c->nextGrade(u"daitoryu"_s), QString());           // the last one
-        QVERIFY(c->removeGrade(passed.value(u"uid"_s).toString()));
-        QCOMPARE(state(u"aikido"_s, u"k4"_s), Courses::Wait::Unknown);
+        QVERIFY(g.addGrade(u"aikido"_s, u"k2"_s, u"2027-03-08"_s, {}));
+        QCOMPARE(g.nextGrade(u"aikido"_s), u"k1"_s);
+        QVERIFY(g.addGrade(u"daitoryu"_s, u"ok"_s, u"2027-03-08"_s, {}));
+        QCOMPARE(g.nextGrade(u"daitoryu"_s), QString());           // the last one
+        QVERIFY(g.removeGrade(passed.value(u"uid"_s).toString()));
+        QCOMPARE(state(u"aikido"_s, u"k4"_s), MyGrades::Wait::Unknown);
     }
 
     // An exam planned on a course: the next one whose course has not ended, per discipline.
     void plannedExam()
     {
         const auto c = made(u"exam"_s);
-        QVERIFY(c->nextExam().isEmpty());
+        MyGrades g(c.get());
+        QVERIFY(g.nextExam().isEmpty());
         const QString later = c->notebookFor(u"later"_s);
-        QVERIFY(c->planExam(later, u"daitoryu"_s, u"k4"_s));
-        QVERIFY(!c->planExam(later, u"daitoryu"_s, u"x9"_s));
+        QVERIFY(g.planExam(later, u"daitoryu"_s, u"k4"_s));
+        QVERIFY(!g.planExam(later, u"daitoryu"_s, u"x9"_s));
         QCOMPARE(c->notebook(later).value(u"examGrade"_s).toString(), u"k4"_s);
         QCOMPARE(c->notebook(later).value(u"examName"_s).toString(), u"Daitoryu 4. Kyu"_s);
-        QVariantMap next = c->nextExam();
+        QVariantMap next = g.nextExam();
         QCOMPARE(next.value(u"course"_s).toString(), later);
         QCOMPARE(next.value(u"days"_s).toInt(), 30);
         QCOMPARE(next.value(u"name"_s).toString(), u"Daitoryu 4. Kyu"_s);
         QCOMPARE(next.value(u"place"_s).toString(), u"Siebeldingen"_s);
-        QVERIFY(c->nextExam(u"aikido"_s).isEmpty());
+        QVERIFY(g.nextExam(u"aikido"_s).isEmpty());
 
         // A course going on comes first; one that has ended does not count.
         const QString soon = c->notebookFor(u"soon"_s);
-        QVERIFY(c->planExam(soon, u"aikido"_s, u"k5"_s));
-        QCOMPARE(c->nextExam().value(u"course"_s).toString(), soon);
-        QCOMPARE(c->nextExam().value(u"days"_s).toInt(), 0);
+        QVERIFY(g.planExam(soon, u"aikido"_s, u"k5"_s));
+        QCOMPARE(g.nextExam().value(u"course"_s).toString(), soon);
+        QCOMPARE(g.nextExam().value(u"days"_s).toInt(), 0);
         const auto day = [](int offset) { return QDate::currentDate().addDays(offset).toString(Qt::ISODate); };
         const QString past = c->create(u"Vorbei"_s, day(-10), day(-9), {}, {});
-        QVERIFY(c->planExam(past, u"daitoryu"_s, u"k3"_s));
-        QCOMPARE(c->nextExam(u"daitoryu"_s).value(u"course"_s).toString(), later);
+        QVERIFY(g.planExam(past, u"daitoryu"_s, u"k3"_s));
+        QCOMPARE(g.nextExam(u"daitoryu"_s).value(u"course"_s).toString(), later);
 
-        QVERIFY(c->planExam(later, {}, {}));
+        QVERIFY(g.planExam(later, {}, {}));
         QVERIFY(c->notebook(later).value(u"examGrade"_s).toString().isEmpty());
-        QVERIFY(c->nextExam(u"daitoryu"_s).isEmpty());
+        QVERIFY(g.nextExam(u"daitoryu"_s).isEmpty());
+    }
+
+    // A change of the grades or the exam plan is a change of the courses (start page, backup,
+    // notebooks listen); changes of the courses and refresh() (a merge) tell the grades' readers.
+    void gradeChangesAreSeen()
+    {
+        const auto c = made(u"seen"_s);
+        MyGrades g(c.get());
+        const QString uid = c->notebookFor(u"later"_s);
+        QSignalSpy changed(c.get(), &Courses::changed);
+        QSignalSpy calendar(c.get(), &Courses::calendarChanged);
+        QSignalSpy grades(&g, &MyGrades::changed);
+        QVERIFY(g.addGrade(u"aikido"_s, u"k5"_s, u"2025-03-08"_s, {}));
+        QVERIFY(g.setTrainingStart(u"shinkitoho"_s, u"2024-09-01"_s));
+        QVERIFY(g.planExam(uid, u"aikido"_s, u"k4"_s));
+        QVERIFY(g.removeGrade(g.grades().first().toMap().value(u"uid"_s).toString()));
+        QCOMPARE(changed.size(), 4);
+        QCOMPARE(calendar.size(), 4);
+        QCOMPARE(grades.size(), 4);
+        QCOMPARE(g.revision(), c->revision());
+
+        // A notebook deleted takes its planned exam; a merge is seen as well.
+        QVERIFY(c->remove(uid));
+        c->refresh();
+        QCOMPARE(grades.size(), 6);
+        QVERIFY(g.nextExam().isEmpty());
+
+        // One error for both.
+        QSignalSpy errors(&g, &MyGrades::errorChanged);
+        QVERIFY(!g.planExam(u"none"_s, u"aikido"_s, u"k4"_s));
+        QCOMPARE(errors.size(), 1);
+        QVERIFY(!g.errorString().isEmpty());
+        QCOMPARE(g.errorString(), c->errorString());
     }
 
     // The desktop's calendar gets a whole-day event; folded, escaped, the end exclusive. It
@@ -630,9 +666,10 @@ private slots:
     void gradeNamesInLanguage()
     {
         const auto c = made(u"language"_s);
-        QVERIFY(c->addGrade(u"aikido"_s, u"k5"_s, u"2025-03-08"_s, {}));
+        MyGrades g(c.get());
+        QVERIFY(g.addGrade(u"aikido"_s, u"k5"_s, u"2025-03-08"_s, {}));
         const QString uid = c->create(u"Training"_s, QDate::currentDate().addDays(10).toString(Qt::ISODate), {}, {}, {});
-        QVERIFY(c->planExam(uid, u"aikido"_s, u"k4"_s));
+        QVERIFY(g.planExam(uid, u"aikido"_s, u"k4"_s));
         QSignalSpy spy(c.get(), &Courses::changed);
         const int revision = c->revision();
         QEvent event(QEvent::LanguageChange);
@@ -641,9 +678,9 @@ private slots:
         QCOMPARE(spy.count(), 0);
         Catalog::setLanguage(Catalog::Language::English);
         QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
-        const QString passed = c->grades().first().toMap().value(u"name"_s).toString();
-        const QString step = c->ladder(u"aikido"_s).at(1).toMap().value(u"name"_s).toString();
-        const QString exam = c->nextExam().value(u"name"_s).toString();
+        const QString passed = g.grades().first().toMap().value(u"name"_s).toString();
+        const QString step = g.ladder(u"aikido"_s).at(1).toMap().value(u"name"_s).toString();
+        const QString exam = g.nextExam().value(u"name"_s).toString();
         Catalog::setLanguage(Catalog::Language::German);
         QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
 
@@ -652,7 +689,7 @@ private slots:
         QCOMPARE(exam, u"Aikido 4th Kyu"_s);
         QCOMPARE(spy.count(), 2);
         QCOMPARE(c->revision(), revision + 2);
-        QCOMPARE(c->grades().first().toMap().value(u"name"_s).toString(), u"5. Kyu"_s);
+        QCOMPARE(g.grades().first().toMap().value(u"name"_s).toString(), u"5. Kyu"_s);
     }
 
     void teacher()

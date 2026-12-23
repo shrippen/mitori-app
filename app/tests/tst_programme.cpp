@@ -11,7 +11,7 @@
 #include <algorithm>
 
 #include "bundleshelf.h"
-#include "courses.h"
+#include "emptybook.h"
 #include "practicegrade.h"
 #include "programme.h"
 #include "searchkey.h"
@@ -84,21 +84,6 @@ class TstProgramme : public QObject
         return c;
     }
     Programme programme{loaded()};
-
-    // A new Courses with an empty book, and no practice grade or old grade stored.
-    std::unique_ptr<Courses> emptyCourses(const QTemporaryDir &dir)
-    {
-        QSettings settings;
-        settings.remove(QStringLiteral("practiceGrade"));
-        settings.remove(QStringLiteral("programme/grade"));
-        return std::make_unique<Courses>(dir.filePath(QStringLiteral("book.sqlite")), QUrl(),
-                                         dir.filePath(QStringLiteral("cal.ics")), loaded());
-    }
-
-    static bool pass(Courses &courses, const QString &discipline, const QString &grade)
-    {
-        return courses.addGrade(discipline, grade, QStringLiteral("2024-03-01"), QString());
-    }
 
     // The package of tests/data/bundle as Bundles leaves it on the app's shelf.
     static void installLesson()
@@ -215,18 +200,19 @@ private slots:
     {
         const QString aikido = QStringLiteral("aikido");
         QTemporaryDir dir;
-        const auto courses = emptyCourses(dir);
-        PracticeGrade practice(&programme, courses.get());
+        const auto courses = emptyCourses(dir, loaded());
+        MyGrades grades(courses.get());
+        PracticeGrade practice(&programme, &grades);
         QSignalSpy changed(&practice, &PracticeGrade::changed);
         QCOMPARE(practice.grade(aikido), QStringLiteral("k5"));
         QVERIFY(!practice.manual(aikido));
 
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k5")));
+        QVERIFY(pass(grades, aikido, QStringLiteral("k5")));
         QCOMPARE(practice.grade(aikido), QStringLiteral("k4"));
         QCOMPARE(changed.size(), 1);
 
         // By rank, not by day; other disciplines stay.
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k3")));
+        QVERIFY(pass(grades, aikido, QStringLiteral("k3")));
         QCOMPARE(practice.grade(aikido), QStringLiteral("k2"));
         QCOMPARE(practice.grade(QStringLiteral("daitoryu")), QStringLiteral("k5"));
 
@@ -244,17 +230,18 @@ private slots:
     {
         const QString toho = QStringLiteral("shinkitoho");
         QTemporaryDir dir;
-        const auto courses = emptyCourses(dir);
-        PracticeGrade practice(&programme, courses.get());
-        const QVariantList grades = programme.grades(toho);
-        const QString last = grades.last().toMap().value(QStringLiteral("id")).toString();
+        const auto courses = emptyCourses(dir, loaded());
+        MyGrades grades(courses.get());
+        PracticeGrade practice(&programme, &grades);
+        const QVariantList forms = programme.grades(toho);
+        const QString last = forms.last().toMap().value(QStringLiteral("id")).toString();
 
-        QVERIFY(pass(*courses, toho, last));
-        QCOMPARE(courses->nextGrade(toho), QStringLiteral("honmenkyo"));
+        QVERIFY(pass(grades, toho, last));
+        QCOMPARE(grades.nextGrade(toho), QStringLiteral("honmenkyo"));
         QCOMPARE(practice.grade(toho), last);
 
-        QVERIFY(pass(*courses, toho, QStringLiteral("kaiden")));
-        QCOMPARE(courses->nextGrade(toho), QString());
+        QVERIFY(pass(grades, toho, QStringLiteral("kaiden")));
+        QCOMPARE(grades.nextGrade(toho), QString());
         QCOMPARE(practice.grade(toho), last);
 
         practice.setGrade(toho, QStringLiteral("kaiden"));
@@ -269,9 +256,10 @@ private slots:
     {
         const QString aikido = QStringLiteral("aikido");
         QTemporaryDir dir;
-        const auto courses = emptyCourses(dir);
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k4")));
-        PracticeGrade practice(&programme, courses.get());
+        const auto courses = emptyCourses(dir, loaded());
+        MyGrades grades(courses.get());
+        QVERIFY(pass(grades, aikido, QStringLiteral("k4")));
+        PracticeGrade practice(&programme, &grades);
         QSignalSpy changed(&practice, &PracticeGrade::changed);
         QCOMPARE(practice.grade(aikido), QStringLiteral("k3"));
 
@@ -279,14 +267,14 @@ private slots:
         QCOMPARE(practice.grade(aikido), QStringLiteral("k5"));
         QVERIFY(practice.manual(aikido));
         QCOMPARE(changed.size(), 1);
-        PracticeGrade restarted(&programme, courses.get());
+        PracticeGrade restarted(&programme, &grades);
         QCOMPARE(restarted.grade(aikido), QStringLiteral("k5"));
 
         // The suggested grade again: follows "My grades" from here on.
         practice.setGrade(aikido, QStringLiteral("k3"));
         QVERIFY(!practice.manual(aikido));
         QCOMPARE(changed.size(), 2);
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k3")));
+        QVERIFY(pass(grades, aikido, QStringLiteral("k3")));
         QCOMPARE(practice.grade(aikido), QStringLiteral("k2"));
     }
 
@@ -295,23 +283,24 @@ private slots:
     {
         const QString aikido = QStringLiteral("aikido");
         QTemporaryDir dir;
-        const auto courses = emptyCourses(dir);
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k4")));
-        PracticeGrade practice(&programme, courses.get());
+        const auto courses = emptyCourses(dir, loaded());
+        MyGrades grades(courses.get());
+        QVERIFY(pass(grades, aikido, QStringLiteral("k4")));
+        PracticeGrade practice(&programme, &grades);
 
         // Behind: moves to the new suggestion.
         practice.setGrade(aikido, QStringLiteral("k5"));
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k3")));
+        QVERIFY(pass(grades, aikido, QStringLiteral("k3")));
         QCOMPARE(practice.grade(aikido), QStringLiteral("k2"));
         QVERIFY(!practice.manual(aikido));
 
         // Further: stays, until the suggestion passes it.
         practice.setGrade(aikido, QStringLiteral("k1"));
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k2")));
+        QVERIFY(pass(grades, aikido, QStringLiteral("k2")));
         QCOMPARE(practice.grade(aikido), QStringLiteral("k1"));
         QVERIFY(practice.manual(aikido));
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k1")));
-        QCOMPARE(practice.grade(aikido), courses->nextGrade(aikido));
+        QVERIFY(pass(grades, aikido, QStringLiteral("k1")));
+        QCOMPARE(practice.grade(aikido), grades.nextGrade(aikido));
         QVERIFY(!practice.manual(aikido));
     }
 
@@ -320,18 +309,19 @@ private slots:
     {
         const QString aikido = QStringLiteral("aikido");
         QTemporaryDir dir;
-        const auto courses = emptyCourses(dir);
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k5")));
-        PracticeGrade practice(&programme, courses.get());
+        const auto courses = emptyCourses(dir, loaded());
+        MyGrades grades(courses.get());
+        QVERIFY(pass(grades, aikido, QStringLiteral("k5")));
+        PracticeGrade practice(&programme, &grades);
         practice.setGrade(aikido, QStringLiteral("k5"));
 
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k4")));
+        QVERIFY(pass(grades, aikido, QStringLiteral("k4")));
         QCOMPARE(practice.grade(aikido), QStringLiteral("k3"));
-        const QVariantList grades = courses->grades();
-        const auto k4 = std::find_if(grades.cbegin(), grades.cend(), [](const QVariant &g) {
+        const QVariantList passed = grades.grades();
+        const auto k4 = std::find_if(passed.cbegin(), passed.cend(), [](const QVariant &g) {
             return g.toMap().value(QStringLiteral("grade")) == QLatin1String("k4");
         });
-        QVERIFY(courses->removeGrade(k4->toMap().value(QStringLiteral("uid")).toString()));
+        QVERIFY(grades.removeGrade(k4->toMap().value(QStringLiteral("uid")).toString()));
         QCOMPARE(practice.grade(aikido), QStringLiteral("k5"));
     }
 
@@ -344,12 +334,13 @@ private slots:
         const QString oldAikido = QStringLiteral("programme/grade/") + aikido;
         const QString oldToho = QStringLiteral("programme/grade/") + toho;
         QTemporaryDir dir;
-        const auto courses = emptyCourses(dir);
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k4")));
+        const auto courses = emptyCourses(dir, loaded());
+        MyGrades grades(courses.get());
+        QVERIFY(pass(grades, aikido, QStringLiteral("k4")));
         QSettings().setValue(oldAikido, QStringLiteral("k5"));
         QSettings().setValue(oldToho, QStringLiteral("kaiden"));
 
-        PracticeGrade practice(&programme, courses.get());
+        PracticeGrade practice(&programme, &grades);
         QCOMPARE(practice.grade(aikido), QStringLiteral("k5"));
         QVERIFY(practice.manual(aikido));
         QVERIFY(!QSettings().contains(oldAikido));
@@ -358,11 +349,11 @@ private slots:
 
         // Once: a choice made after it stays.
         practice.setGrade(aikido, QStringLiteral("k1"));
-        PracticeGrade restarted(&programme, courses.get());
+        PracticeGrade restarted(&programme, &grades);
         QCOMPARE(restarted.grade(aikido), QStringLiteral("k1"));
 
         practice.setGrade(aikido, QStringLiteral("k5"));
-        QVERIFY(pass(*courses, aikido, QStringLiteral("k3")));
+        QVERIFY(pass(grades, aikido, QStringLiteral("k3")));
         QCOMPARE(practice.grade(aikido), QStringLiteral("k2"));
     }
 

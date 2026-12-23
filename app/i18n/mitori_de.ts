@@ -999,22 +999,6 @@
         <translation>Technik nicht mehr im Programm</translation>
     </message>
     <message>
-        <source>The grade could not be saved: %1</source>
-        <translation>Der Grad konnte nicht gespeichert werden: %1</translation>
-    </message>
-    <message>
-        <source>The grade could not be deleted: %1</source>
-        <translation>Der Grad konnte nicht gelöscht werden: %1</translation>
-    </message>
-    <message>
-        <source>The start of training could not be saved: %1</source>
-        <translation>Der Trainingsbeginn ließ sich nicht speichern: %1</translation>
-    </message>
-    <message>
-        <source>The exam could not be planned: %1</source>
-        <translation>Die Prüfung konnte nicht vorgemerkt werden: %1</translation>
-    </message>
-    <message>
         <source>The notebook could not be exported: %1</source>
         <translation>Das Notizbuch konnte nicht exportiert werden: %1</translation>
     </message>
@@ -1641,6 +1625,25 @@
     </message>
 </context>
 <context>
+    <name>MyGrades</name>
+    <message>
+        <source>The grade could not be saved: %1</source>
+        <translation>Der Grad konnte nicht gespeichert werden: %1</translation>
+    </message>
+    <message>
+        <source>The grade could not be deleted: %1</source>
+        <translation>Der Grad konnte nicht gelöscht werden: %1</translation>
+    </message>
+    <message>
+        <source>The start of training could not be saved: %1</source>
+        <translation>Der Trainingsbeginn ließ sich nicht speichern: %1</translation>
+    </message>
+    <message>
+        <source>The exam could not be planned: %1</source>
+        <translation>Die Prüfung konnte nicht vorgemerkt werden: %1</translation>
+    </message>
+</context>
+<context>
     <name>NoteEditor</name>
     <message>
         <source>Note</source>
@@ -1792,6 +1795,84 @@
     </message>
 </context>
 <context>
+    <name>PlayerAwakeToggle</name>
+    <message>
+        <source>Screen on</source>
+        <translation>Bildschirm an</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerControls</name>
+    <message>
+        <source>There is no video of this technique. Practise it from memory, then rate it.</source>
+        <translation>Zu dieser Technik gibt es kein Video. Aus dem Gedächtnis üben, dann einschätzen.</translation>
+    </message>
+    <message>
+        <source>Its video is not on this device. Practise it from memory, then rate it.</source>
+        <translation>Ihr Video ist nicht auf diesem Gerät. Aus dem Gedächtnis üben, dann einschätzen.</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Position</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Vorige</translation>
+    </message>
+    <message>
+        <source>Previous technique</source>
+        <translation>Vorige Technik</translation>
+    </message>
+    <message>
+        <source>Chapter start</source>
+        <translation>Kapitelanfang</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Schleife</translation>
+    </message>
+    <message>
+        <source>Tempo</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
+        <source>Frame back</source>
+        <translation>Bild zurück</translation>
+    </message>
+    <message>
+        <source>Frame on</source>
+        <translation>Bild vor</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>Wiedergabe</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Nächste</translation>
+    </message>
+    <message>
+        <source>Next technique</source>
+        <translation>Nächste Technik</translation>
+    </message>
+    <message>
+        <source>Subtitles</source>
+        <translation>Untertitel</translation>
+    </message>
+    <message>
+        <source>Comment</source>
+        <translation>Kommentar</translation>
+    </message>
+</context>
+<context>
     <name>PlayerHistory</name>
     <message>
         <source>today</source>
@@ -1838,6 +1919,13 @@
     </message>
 </context>
 <context>
+    <name>PlayerNotesButton</name>
+    <message>
+        <source>Notes · %1</source>
+        <translation>Notizen · %1</translation>
+    </message>
+</context>
+<context>
     <name>PlayerPage</name>
     <message>
         <source>practised</source>
@@ -1845,10 +1933,115 @@
     </message>
 </context>
 <context>
+    <name>PlayerPlayButton</name>
+    <message>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+</context>
+<context>
     <name>PlayerRatings</name>
     <message>
         <source>Rating</source>
         <translation>Einschätzung</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerScrub</name>
+    <message>
+        <source>Position</source>
+        <translation>Position</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerSideways</name>
+    <message>
+        <source>Frame back</source>
+        <translation>Bild zurück</translation>
+    </message>
+    <message>
+        <source>Frame on</source>
+        <translation>Bild vor</translation>
+    </message>
+    <message>
+        <source>2 s back</source>
+        <translation>2 s zurück</translation>
+    </message>
+    <message>
+        <source>2 s on</source>
+        <translation>2 s vor</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Schleife</translation>
+    </message>
+    <message>
+        <source>Silent in slow motion</source>
+        <translation>In Zeitlupe stumm</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Ton</translation>
+    </message>
+    <message>
+        <source>Screen on</source>
+        <translation>Bildschirm an</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Vollbild</translation>
+    </message>
+    <message>
+        <source>Next technique</source>
+        <translation>Nächste Technik</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerSoundToggle</name>
+    <message>
+        <source>Silent in slow motion</source>
+        <translation>In Zeitlupe stumm</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Ton</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerStage</name>
+    <message>
+        <source>Brightness %1 %</source>
+        <translation>Helligkeit %1 %</translation>
+    </message>
+    <message>
+        <source>Volume %1 %</source>
+        <translation>Lautstärke %1 %</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Vollbild</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerSubtitleSwitch</name>
+    <message>
+        <source>Subtitles</source>
+        <translation>Untertitel</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerTempoRow</name>
+    <message>
+        <source>Tempo %1 %</source>
+        <translation>Tempo %1 %</translation>
     </message>
 </context>
 <context>
@@ -1863,78 +2056,26 @@
     </message>
 </context>
 <context>
-    <name>PlayerView</name>
+    <name>PlayerUpright</name>
     <message>
-        <source>There is no video of this technique. Practise it from memory, then rate it.</source>
-        <translation>Zu dieser Technik gibt es kein Video. Aus dem Gedächtnis üben, dann einschätzen.</translation>
-    </message>
-    <message>
-        <source>Its video is not on this device. Practise it from memory, then rate it.</source>
-        <translation>Ihr Video ist nicht auf diesem Gerät. Aus dem Gedächtnis üben, dann einschätzen.</translation>
-    </message>
-    <message>
-        <source>Position</source>
-        <translation>Position</translation>
-    </message>
-    <message>
-        <source>Chapter start</source>
-        <translation>Kapitelanfang</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation>Abspielen</translation>
-    </message>
-    <message>
-        <source>Tempo %1 %</source>
-        <translation>Tempo %1 %</translation>
-    </message>
-    <message>
-        <source>Pause</source>
-        <translation>Pause</translation>
-    </message>
-    <message>
-        <source>Notes · %1</source>
-        <translation>Notizen · %1</translation>
+        <source>Continue note …</source>
+        <translation>Notiz fortsetzen …</translation>
     </message>
     <message>
         <source>Add note</source>
         <translation>Notiz hinzufügen</translation>
     </message>
     <message>
-        <source>Continue note …</source>
-        <translation>Notiz fortsetzen …</translation>
-    </message>
-    <message>
         <source>Loop</source>
         <translation>Schleife</translation>
     </message>
     <message>
-        <source>Tempo</source>
-        <translation>Tempo</translation>
+        <source>Silent in slow motion</source>
+        <translation>In Zeitlupe stumm</translation>
     </message>
     <message>
-        <source>2 s back</source>
-        <translation>2 s zurück</translation>
-    </message>
-    <message>
-        <source>2 s on</source>
-        <translation>2 s vor</translation>
-    </message>
-    <message>
-        <source>Exit full screen</source>
-        <translation>Vollbild beenden</translation>
-    </message>
-    <message>
-        <source>Subtitles</source>
-        <translation>Untertitel</translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation>Aus</translation>
-    </message>
-    <message>
-        <source>Full screen</source>
-        <translation>Vollbild</translation>
+        <source>Sound</source>
+        <translation>Ton</translation>
     </message>
     <message>
         <source>Frame back</source>
@@ -1945,52 +2086,35 @@
         <translation>Bild vor</translation>
     </message>
     <message>
-        <source>Playback</source>
-        <translation>Wiedergabe</translation>
-    </message>
-    <message>
-        <source>Sound</source>
-        <translation>Ton</translation>
-    </message>
-    <message>
         <source>Screen on</source>
         <translation>Bildschirm an</translation>
-    </message>
-    <message>
-        <source>Comment</source>
-        <translation>Kommentar</translation>
     </message>
     <message>
         <source>Previous</source>
         <translation>Vorige</translation>
     </message>
     <message>
-        <source>Next</source>
-        <translation>Nächste</translation>
-    </message>
-    <message>
-        <source>Back</source>
-        <translation>Zurück</translation>
-    </message>
-    <message>
-        <source>Brightness %1 %</source>
-        <translation>Helligkeit %1 %</translation>
-    </message>
-    <message>
-        <source>Volume %1 %</source>
-        <translation>Lautstärke %1 %</translation>
-    </message>
-    <message>
-        <source>Silent in slow motion</source>
-        <translation>In Zeitlupe stumm</translation>
-    </message>
-    <message>
         <source>Previous technique</source>
         <translation>Vorige Technik</translation>
     </message>
     <message>
+        <source>Next</source>
+        <translation>Nächste</translation>
+    </message>
+    <message>
         <source>Next technique</source>
         <translation>Nächste Technik</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerView</name>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Vollbild beenden</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
     </message>
 </context>
 <context>

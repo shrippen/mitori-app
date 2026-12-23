@@ -2,6 +2,7 @@
 
 #include "courses.h"
 #include "glossary.h"
+#include "mygrades.h"
 #include "practice.h"
 #include "practicegrade.h"
 #include "programme.h"
@@ -73,7 +74,7 @@ struct StartSnapshot {
     QList<int> intervals;
     QList<QHash<QDate, QSet<QString>>> dayEntries;     // who was rated on each day, per year (copies)
     QHash<QDate, int> perDay;           // techniques practised per day, from dayEntries
-    QVariantMap plannedExam;            // Courses::nextExam
+    QVariantMap plannedExam;            // MyGrades::nextExam
     QString examGradeName;              // of the exam mode's grade when none is planned
     QStringList examIds;                // the planned exam's points
     QVariantMap course;                 // the next course
@@ -376,16 +377,18 @@ StartBoard *StartBoard::create(QQmlEngine *engine, QJSEngine *)
                           engine->singletonInstance<Practice *>("Mitori", "Practice"),
                           engine->singletonInstance<PracticeGrade *>("Mitori", "PracticeGrade"),
                           engine->singletonInstance<Courses *>("Mitori", "Courses"),
+                          engine->singletonInstance<MyGrades *>("Mitori", "MyGrades"),
                           engine->singletonInstance<Glossary *>("Mitori", "Glossary"));
 }
 
 StartBoard::StartBoard(const Catalog &catalog, Programme *programme, Practice *practice, PracticeGrade *grades,
-                       Courses *courses, Glossary *glossary, QObject *parent)
+                       Courses *courses, MyGrades *myGrades, Glossary *glossary, QObject *parent)
     : QObject(parent)
     , m_programme(programme)
     , m_practice(practice)
     , m_grades(grades)
     , m_courses(courses)
+    , m_myGrades(myGrades)
     , m_glossary(glossary)
     , m_workProgramme(catalog)
     , m_workExam(catalog, kExamSeed)
@@ -491,7 +494,7 @@ StartSnapshot StartBoard::snapshot()
 
     s.disciplineName = text(m_programme->catalog().discipline(s.discipline), u"kurzname"_s);
     s.gradeName = text(m_programme->catalog().grade(s.discipline, s.grade), u"name"_s);
-    s.ladder = m_courses->ladder(s.discipline);
+    s.ladder = m_myGrades->ladder(s.discipline);
 
     s.programme = &m_workProgramme;
     s.exam = &m_workExam;
@@ -507,7 +510,7 @@ StartSnapshot StartBoard::snapshot()
     for (int year = std::max(firstYear, s.today.addDays(1 - kStreakDays).year()); year <= s.today.year(); ++year) {
         s.dayEntries << m_practice->dayEntries(year);
     }
-    s.plannedExam = m_courses->nextExam();
+    s.plannedExam = m_myGrades->nextExam();
 
     const QVariantList upcoming = m_courses->upcoming();
     if (!upcoming.isEmpty()) {

@@ -85,7 +85,7 @@ Kirigami.ScrollablePage {
                 }
                 readonly property var perDay: (modelData === page.todayDate.getFullYear() ? Practice.revision : Practice.historyRevision) >= 0 ? Practice.practisedInYear(modelData, page.discipline) : ({})
                 readonly property var days: Object.keys(perDay)
-                readonly property var grades: (Courses.revision >= 0 ? Courses.grades : [])
+                readonly property var grades: (MyGrades.revision >= 0 ? MyGrades.grades : [])
                     .filter(g => g.day.startsWith(String(modelData)) && (page.discipline === "" || g.discipline === page.discipline))
                 // The year's last day shown: today in the current year.
                 readonly property date endDate: modelData === page.todayDate.getFullYear()

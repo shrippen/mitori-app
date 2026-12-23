@@ -25,7 +25,7 @@ Kirigami.ScrollablePage {
     readonly property var grades: Programme.grades(discipline)
     readonly property string grade: PracticeGrade.revision >= 0 ? PracticeGrade.grade(discipline) : ""
     readonly property bool manualGrade: PracticeGrade.revision >= 0 && PracticeGrade.manual(discipline)
-    readonly property bool anyPassed: Courses.revision >= 0 && Courses.ladder(discipline).some(g => g.passed)
+    readonly property bool anyPassed: MyGrades.revision >= 0 && MyGrades.ladder(discipline).some(g => g.passed)
     readonly property string gradeName: (grades.find(g => g.id === grade) || {}).name || ""
     // The calendar of the last 12 weeks (clickdummy "Heute"); the levels as in the statistics.
     readonly property var perDay: Practice.revision >= 0 && Practice.today.getTime() > 0 ? Practice.practisedPerDay(84) : ({})
@@ -38,7 +38,7 @@ Kirigami.ScrollablePage {
     // The due ones with a video on the device; the hint counts the others (a card in the training).
     readonly property var playable: due.filter(r => !!r.video && Videos.available(r.video.video))
     // An exam planned in this discipline (Courses): its hint leads to the mock exam.
-    readonly property var exam: Courses.revision >= 0 ? Courses.nextExam(discipline) : ({})
+    readonly property var exam: MyGrades.revision >= 0 ? MyGrades.nextExam(discipline) : ({})
     // The due rows and the interval fields are made (they come after the page is drawn).
     readonly property bool built: below.status === Loader.Ready
 

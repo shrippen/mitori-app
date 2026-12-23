@@ -29,7 +29,7 @@ Kirigami.ScrollablePage {
     readonly property int countIndex: Math.max(0, counts.indexOf(Exam.count))
     readonly property bool hasEarlier: Exam.hasEarlier(discipline, grade)
     // An exam planned in this discipline (Courses): its grade is a tap away.
-    readonly property var exam: Courses.revision >= 0 ? Courses.nextExam(discipline) : ({})
+    readonly property var exam: MyGrades.revision >= 0 ? MyGrades.nextExam(discipline) : ({})
     readonly property var lastRound: Practice.revision >= 0 ? Practice.rounds(discipline, 1)[0] : undefined
 
     title: qsTr("Exam mode")

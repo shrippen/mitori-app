@@ -2,8 +2,8 @@
 
 .import "coursedays.js" as CourseDays
 
-// Texts of Courses.waiting() and Courses.nextExam(), shared by the pages that show them. The
-// Wait states as numbers: the Courses type is not known in a JS library (as Courses.Wait).
+// Texts of MyGrades.waiting() and MyGrades.nextExam(), shared by the pages that show them. The
+// Wait states as numbers: the MyGrades type is not known in a JS library (as MyGrades.Wait).
 const kFirst = 0
 const kFromStart = 1
 const kUnknown = 2
