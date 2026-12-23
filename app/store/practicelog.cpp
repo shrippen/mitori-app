@@ -14,6 +14,9 @@
 
 namespace {
 
+// The columns note() reads, in its order.
+const QString kNoteColumns = QStringLiteral("uid, entry, text, created, changed, device, deleted, media");
+
 PracticeLog::Rating rating(const QSqlQuery &q)
 {
     PracticeLog::Rating r;
@@ -310,8 +313,8 @@ QList<PracticeLog::Note> PracticeLog::notes(const QString &entry) const
 {
     QList<Note> result;
     QSqlQuery q(m_db.connection());
-    q.prepare(QStringLiteral("SELECT uid, entry, text, created, changed, device, deleted, media FROM notes"
-                             " WHERE entry = ? AND deleted = 0 ORDER BY created, rowid"));
+    q.prepare(QStringLiteral("SELECT %1 FROM notes"
+                             " WHERE entry = ? AND deleted = 0 ORDER BY created, rowid").arg(kNoteColumns));
     q.addBindValue(entry);
     q.exec();
     while (q.next()) {
@@ -324,8 +327,8 @@ QList<PracticeLog::Note> PracticeLog::allNotes() const
 {
     QList<Note> result;
     QSqlQuery q(m_db.connection());
-    q.exec(QStringLiteral("SELECT uid, entry, text, created, changed, device, deleted, media FROM notes"
-                          " WHERE deleted = 0 ORDER BY created DESC, rowid DESC"));
+    q.exec(QStringLiteral("SELECT %1 FROM notes"
+                          " WHERE deleted = 0 ORDER BY created DESC, rowid DESC").arg(kNoteColumns));
     while (q.next()) {
         result << note(q);
     }
@@ -342,8 +345,8 @@ int PracticeLog::noteCount() const
 std::optional<PracticeLog::Note> PracticeLog::newestNote() const
 {
     QSqlQuery q(m_db.connection());
-    q.exec(QStringLiteral("SELECT uid, entry, text, created, changed, device, deleted, media FROM notes"
-                          " WHERE deleted = 0 ORDER BY created DESC, rowid DESC LIMIT 1"));
+    q.exec(QStringLiteral("SELECT %1 FROM notes"
+                          " WHERE deleted = 0 ORDER BY created DESC, rowid DESC LIMIT 1").arg(kNoteColumns));
     return q.next() ? std::optional<Note>(note(q)) : std::nullopt;
 }
 
@@ -351,8 +354,8 @@ QHash<QString, PracticeLog::Note> PracticeLog::lastNotes() const
 {
     QHash<QString, Note> result;
     QSqlQuery q(m_db.connection());
-    q.exec(QStringLiteral("SELECT uid, entry, text, created, changed, device, deleted, media FROM notes"
-                          " WHERE deleted = 0 ORDER BY created, rowid"));
+    q.exec(QStringLiteral("SELECT %1 FROM notes"
+                          " WHERE deleted = 0 ORDER BY created, rowid").arg(kNoteColumns));
     while (q.next()) {
         const Note n = note(q);
         result.insert(n.entry, n);

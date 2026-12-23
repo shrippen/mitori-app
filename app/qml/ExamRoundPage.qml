@@ -35,48 +35,23 @@ Kirigami.Page {
         }
     ]
 
-    // Past the first point there is something to lose: ask (the action and Back).
+    // Past the first point there is something to lose: the action, Back and the window's close
+    // ask first. Discarded: no second question as the window tries again.
+    property bool dropped: false
+    readonly property LeaveDialog leaveAsk: cancelDialog
     function cancel() {
-        if (page.index === 0) {
-            page.Kirigami.PageStack.pop()
-            return
-        }
-        cancelDialog.open()
+        cancelDialog.leaveOrAsk()
     }
-    onBackRequested: event => {
-        if (page.index === 0) {
-            return
-        }
-        event.accepted = true
-        const stack = (page.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow).pageStack
-        const place = page.Kirigami.ColumnView.index
-        Qt.callLater(() => {
-            stack.currentIndex = place
-            cancelDialog.open()
-        })
-    }
-    LookDialog {
+    LeaveDialog {
         id: cancelDialog
 
         objectName: "cancelRoundDialog"
-        parent: QQC2.Overlay.overlay
-        anchors.centerIn: parent
-        modal: true
-        span: LookDialog.Span.Small
-        destructive: true
+        stackPage: page
+        asking: page.index > 0 && !page.dropped
+        discard: () => page.dropped = true
         title: qsTr("Discard the round?")
-        standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
-        acceptText: qsTr("Discard")
         rejectText: qsTr("Keep the round")
-        onAccepted: page.Kirigami.PageStack.pop(page.Kirigami.PageStack.pageStack.items[page.Kirigami.ColumnView.index - 1])
-
-        LookLabel {
-            width: parent.width
-            // Empty while closed: a turning window made the closed dialog wrap this text anew, a
-            // binding loop in its height (as the merge dialog in BackupPage).
-            text: !cancelDialog.visible ? "" : qsTr("You are at point %1 of %2. Nothing has been rated yet, the round is simply dropped.").arg(page.index + 1).arg(page.points.length)
-            wrapMode: Text.Wrap
-        }
+        text: qsTr("You are at point %1 of %2. Nothing has been rated yet, the round is simply dropped.").arg(page.index + 1).arg(page.points.length)
     }
 
     function next() {

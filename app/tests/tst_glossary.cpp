@@ -101,6 +101,11 @@ private slots:
         Catalog::setLanguage(Catalog::Language::English);
         QEvent event(QEvent::LanguageChange);
         QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
+        // Built after the change: already in English, the same message again is none for it.
+        Glossary late(loaded(), QStringLiteral("mock"));
+        QSignalSpy lateSpy(&late, &Glossary::wordsChanged);
+        QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
+        QCOMPARE(lateSpy.count(), 0);
         const QVariantList words = glossary.words();
         const QStringList hip = ::words(glossary.search(QStringLiteral("hip throw")));
         const QStringList huft = ::words(glossary.search(QStringLiteral("hüftwurf")));
@@ -110,6 +115,7 @@ private slots:
         QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
 
         QCOMPARE(spy.count(), 2);
+        QCOMPARE(lateSpy.count(), 1);
         QCOMPARE(find(words, QStringLiteral("Koshi-nage")).value(QStringLiteral("meaning")).toString(), QStringLiteral("hip throw"));
         QCOMPARE(find(words, QStringLiteral("Kiri-otoshi")).value(QStringLiteral("meaning")).toString(), QString());
         QVERIFY(!find(words, QStringLiteral("Fuse (verb: fuseru)")).isEmpty());
