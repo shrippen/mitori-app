@@ -113,6 +113,8 @@ Risiko gering, wo nur verschoben wird; für alle vier Dateien gibt es Tests.
 Beleg: `structure.baseline`, `app/qml/PlayerView.qml:391-577`, `app/qml/PlayerView.qml:856`, `app/qml/PlayerView.qml:1158`, `app/qml/PlayerView.qml:1479`, `app/services/courses.cpp:435-624`, `app/services/programme.cpp:633`, `app/services/programme.cpp:746`, `app/qml/ProgrammePage.qml:625`, `app/qml/ProgrammePage.qml:785`, `shinki/qml/Shinki/ShinkiHeatGrid.qml`.
 
 ### 10. Der Bauplan führt Abweichungen auf, über die noch niemand entschieden hat.
+Behoben: #199
+
 `ARCHITECTURE.md` beschreibt, wie das Repo gebaut sein soll, und nennt am Ende, wo der Code davon abweicht. Drei Punkte stehen in keinem anderen Fund (ein vierter, Dienste mit eigenem Zugriff auf Dateien, nur zum Teil in Fund 5 und 8):
 - Die Regel, was wann wieder geübt werden soll, und die Aufbereitung der Suchtexte liegen in der Speicherschicht, obwohl sie nichts speichern.
 - Zwei Dateien der Oberfläche sprechen den Stil Kante direkt an, statt über die Zwischenschicht zu gehen.
