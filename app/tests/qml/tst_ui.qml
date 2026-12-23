@@ -3856,8 +3856,7 @@ TestCase {
         tryCompare(hint, "text", asked, mediaLoads)
 
         // A well-formed code nobody knows: back, the same answer as to a typed one, in the field.
-        const prefix = "0000000000000000000"
-        const unknown = Array.from("0123456789ABCDEFGHJKMNPQRSTVWXYZ").map(c => prefix + c).find(c => Bundles.codeValid(c))
+        const unknown = "00000000000000000000"     // zeros: the check character fits
         showUntil(unknown, () => !onScanPage())
         tryVerify(() => window.pageStack.currentItem === page)
         tryCompare(message, "text", qsTr("This code is not known (or no longer valid)."))

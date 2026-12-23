@@ -45,7 +45,6 @@ TestCase {
         "Practice.load": 90,                // the start reads the whole log (155 with two queries)
         "Practice.due": 16,
         "Practice.counts": 16,
-        "Practice.allNotes": 110,
         "Practice.searchNotes": 16,
         "Practice.practisedPerDay": 16,
         "Practice.practisedInYear": 16,
@@ -261,7 +260,6 @@ TestCase {
         call("Practice.load", () => perfClock.loadPractice())
         call("Practice.due", () => Practice.due(rows))
         call("Practice.counts", () => Practice.counts(rows.map(r => r.id)))
-        call("Practice.allNotes", () => Practice.allNotes())
         call("Practice.searchNotes", () => Practice.searchNotes("Hüfte"))
         call("Practice.practisedPerDay", () => Practice.practisedPerDay(84))
         call("Practice.practisedInYear", () => Practice.practisedInYear(new Date().getFullYear(), "aikido"))

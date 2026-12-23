@@ -285,11 +285,6 @@ int Bundles::updates() const
     return n;
 }
 
-bool Bundles::codeValid(const QString &code) const
-{
-    return !BundleCrypto::normalized(code).isEmpty();
-}
-
 QString Bundles::grouped(const QString &code) const
 {
     const QString n = BundleCrypto::normalized(code);

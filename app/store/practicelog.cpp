@@ -172,21 +172,6 @@ PracticeLog::Summary PracticeLog::summary() const
     return result;
 }
 
-QHash<QString, PracticeLog::Rating> PracticeLog::latest() const
-{
-    return summary().latest;
-}
-
-QHash<QDate, int> PracticeLog::practisedPerDay(const QDateTime &from, const QString &prefix, const QDateTime &to) const
-{
-    const QHash<QDate, QSet<QString>> entries = practisedOn(from, prefix, to);
-    QHash<QDate, int> result;
-    for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
-        result.insert(it.key(), int(it.value().size()));
-    }
-    return result;
-}
-
 QHash<QDate, QSet<QString>> PracticeLog::practisedOn(const QDateTime &from, const QString &prefix, const QDateTime &to) const
 {
     QHash<QDate, QSet<QString>> entries;
