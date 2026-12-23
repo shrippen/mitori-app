@@ -410,11 +410,6 @@ Item {
         PlayerUprightTitle {
             view: page
             visible: page.upright
-            Layout.fillWidth: true
-            Layout.leftMargin: Look.unit(8)
-            Layout.rightMargin: Look.unit(16)
-            Layout.topMargin: Look.unit(8)
-            Layout.bottomMargin: Look.unit(8)
         }
         // The picture, taller than what shows of it.
         PlayerStage {

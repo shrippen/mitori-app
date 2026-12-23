@@ -146,7 +146,7 @@ Flickable {
                 onPlayToggled: controlsView.view.togglePlay()
                 onLoopToggled: controlsView.view.looping = !controlsView.view.looping
                 onSpeedChangeRequested: speed => controlsView.view.setSpeed(speed)
-                onRewind: controlsView.view.position = controlsView.view.from
+                onRewind: controlsView.view.moveTo(controlsView.view.from)
                 onFrameStepRequested: direction => controlsView.view.step(direction)
             }
 
