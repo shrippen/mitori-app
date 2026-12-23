@@ -29,6 +29,7 @@
 #include "mediastore.h"
 #include "practice.h"
 #include "qrimage.h"
+#include "syncaccount.h"
 
 Q_IMPORT_QML_PLUGIN(MitoriPlugin)
 Q_IMPORT_QML_PLUGIN(PhoneCameraPlugin)
@@ -69,6 +70,17 @@ public:
     Q_INVOKABLE QString appLanguage() const
     {
         return Catalog::language() == Catalog::Language::German ? QStringLiteral("de") : QStringLiteral("en");
+    }
+
+    // Open conflicts of one note per technique id, as a sync leaves them; none: all solved.
+    Q_INVOKABLE bool setNoteConflicts(const QStringList &techniques)
+    {
+        QList<TableMerge::Conflict> open;
+        const QDateTime at = QDateTime::currentDateTimeUtc();
+        for (const QString &id : techniques) {
+            open.append({QStringLiteral("notes"), id, id, QStringLiteral("hier"), QStringLiteral("dort"), at, at, {}, {}});
+        }
+        return SyncAccount(SyncAccount::defaultFolder(), nullptr).setConflicts(open);
     }
 
     // The fake camera (services/codescanner): what stands in for the device, and a QR code or an

@@ -35,6 +35,7 @@ Kirigami.ScrollablePage {
                     spacing: Kirigami.Units.smallSpacing
 
                     LookHeading {
+                        objectName: "conflictTitle"
                         Layout.fillWidth: true
                         level: 3
                         text: (card.modelData.kind === "note" ? qsTr("Note") : qsTr("Notebook entry")) + " · " + page.where(card.modelData)
@@ -103,7 +104,7 @@ Kirigami.ScrollablePage {
     // The technique of a note, the notebook of an entry.
     function where(c) {
         if (c.kind === "note") {
-            return Programme.techniqueLabel(c.parent) || c.parent
+            return Programme.labelOrGone(c.parent)
         }
         const n = Courses.notebook(c.parent)
         return n && n.title ? n.title : ""
