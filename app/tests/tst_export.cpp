@@ -18,6 +18,7 @@
 #include "notebookexport.h"
 #include "saveplace.h"
 #include "sharefile.h"
+#include "targetfile.h"
 #include "zipwriter.h"
 
 using namespace Qt::StringLiterals;
@@ -54,6 +55,24 @@ private slots:
         QSettings().clear();
         QVERIFY(m_dir.isValid());
         QDir(MediaStore::defaultRoot()).removeRecursively();
+    }
+
+    // What a failed write leaves behind: no half file, and the writer's own reason if it has one.
+    void targetFile()
+    {
+        const QString path = m_dir.filePath(u"halb.zip"_s);
+        const QUrl url = QUrl::fromLocalFile(path);
+        QCOMPARE(TargetFile::write(url, [](QIODevice *out, QString *) { return out->write("ganz") == 4; }), QString());
+        QVERIFY(QFile::exists(path));
+
+        QCOMPARE(TargetFile::write(url,
+                                   [](QIODevice *out, QString *why) {
+                                       out->write("halb");
+                                       *why = u"kaputt"_s;
+                                       return false;
+                                   }),
+                 u"kaputt"_s);
+        QVERIFY(!QFile::exists(path));
     }
 
     void crc32()

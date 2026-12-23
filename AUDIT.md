@@ -54,6 +54,8 @@ Aufwand klein. Risiko gering, beide Blätter haben Fälle im Oberflächentest.
 Beleg: `app/qml/TechniqueSheet.qml:24-83`, `app/qml/TechniqueBody.qml:56`, `app/qml/TechniqueBody.qml:75`, `app/qml/ExportSheet.qml:28-80`, `app/qml/ExportSheet.qml:89`.
 
 ### 5. Das Schreiben in eine vom Nutzer gewählte Datei ist zweimal gebaut.
+Behoben: #195
+
 Sicherung und Export eines Lehrgangshefts tun dasselbe: die gewählte Datei öffnen, schreiben, eine volle Platte erkennen und eine halbfertige Datei wieder löschen. Gerade der Umgang mit Fehlern ist heikel, und eine Korrektur an einer Stelle erreicht die andere nicht. Der Bauplan des Repos gibt den Umgang mit Dateien außerdem der Speicherschicht, hier liegt er in den Diensten.
 
 Vorschlag: Ein Baustein „Zieldatei“ in der Speicherschicht, dem beide Dienste nur sagen, was hineingeschrieben wird.

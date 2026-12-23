@@ -6,12 +6,12 @@
 #include "device.h"
 #include "practice.h"
 #include "practicelog.h"
+#include "targetfile.h"
 #include "userdata.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
-#include <QFileInfo>
 #include <QSet>
 #include <QStandardPaths>
 
@@ -84,33 +84,19 @@ bool Backup::save(const QUrl &target)
     UserData own({m_practice, m_courses});
     QString why = own.snapshot({practice, courses}) ? QString() : own.errorString();
 
-    // A local file, or a content:// URL from Android's file picker (QFile opens both there). The
-    // suffix comes from SavePlace, with the dialog that needs it; this is the file to write.
-    const QString path = target.isLocalFile() ? target.toLocalFile() : target.toString();
-    m_savedTo = target.isLocalFile() ? path : QString();
-    QFile file(path);
-    bool opened = false;
+    // The suffix comes from SavePlace, with the dialog that needs it; this is the file to write.
+    m_savedTo = target.isLocalFile() ? target.toLocalFile() : QString();
     if (why.isEmpty()) {
-        opened = file.open(QIODevice::WriteOnly | QIODevice::Truncate);
         const BackupArchive::Manifest manifest{BackupArchive::kFormat, QCoreApplication::applicationVersion(),
                                                QDateTime::currentDateTimeUtc(), deviceId()};
-        if (!opened || !BackupArchive::write(&file, practice, courses, m_media, manifest, &why) || !file.flush()) {
-            why = why.isEmpty() ? file.errorString() : why;
-        }
-        file.close();
-        if (why.isEmpty() && file.error() != QFileDevice::NoError) {
-            why = file.errorString();
-        }
+        why = TargetFile::write(target, [&](QIODevice *out, QString *error) {
+            return BackupArchive::write(out, practice, courses, m_media, manifest, error);
+        });
     }
     QFile::remove(practice);
     QFile::remove(courses);
     if (why.isEmpty()) {
         return setError({});
-    }
-
-    // Only a file this backup truncated: no broken archive that looks like a backup.
-    if (opened && target.isLocalFile() && QFileInfo(file).isFile()) {
-        file.remove();
     }
     return setError(tr("The backup could not be saved: %1").arg(why));
 }
