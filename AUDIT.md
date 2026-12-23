@@ -29,6 +29,8 @@ Beleg: `app/qml/TodayPage.qml:39`, `app/qml/LessonPackagePage.qml:39`, `app/qml/
 
 ### 2. Das Verschieben der Videos kennt den Namen des Zwischenordners, den das Laden anlegt.
 
+Behoben: #210
+
 Solange ein Paket lädt, darf niemand die Videos verschieben. Das Verschieben erkennt ein laufendes Laden an der Endung eines Ordners, und diese Endung steht getrennt in beiden Dateien. Wer sie beim Laden ändert, schaltet die Sperre ab. Der Test der Sperre legt den Ordner mit fest eingetragener Endung an und bliebe grün; nur zwei Tests des Ladens schlügen fehl, und sie sagen nichts über die Sperre.
 
 Vorschlag: Der Teil, der das Laden besorgt, beantwortet auch die Frage, ob gerade etwas lädt. Das Verschieben und sein Test benutzen diese Antwort. Aufwand klein. Risiko gering, Tests für Laden und Verschieben sind vorhanden.
