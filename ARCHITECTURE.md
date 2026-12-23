@@ -93,8 +93,6 @@ uses too.
   the grade of its rows itself, instead of asking the catalog (`AUDIT.md`, finding 7).
 - Seven services listen for a change of language themselves, instead of being told by
   the catalog (`AUDIT.md`, finding 7).
-- Seven services write, move or delete files and folders themselves: `backup`,
-  `bundles` (which also downloads the videos), `courses`, `media`, `practice`,
-  `storage`, `syncjob`; `videos`, `saveplace` and `appearance` check or read
-  files (`AUDIT.md`, finding 8, for `bundles` and part of `storage`; the rest
-  not in `AUDIT.md`).
+- Six services write, move or delete files and folders themselves: `backup`,
+  `courses`, `media`, `practice`, `storage`, `syncjob`; `bundles`, `videos`,
+  `saveplace` and `appearance` check or read files (not in `AUDIT.md`).
