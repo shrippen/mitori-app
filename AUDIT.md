@@ -57,6 +57,8 @@ Beleg: `app/store/coursebook.cpp:19,506,538,552,572`, `app/store/practicelog.cpp
 
 ### 5. Speichern und Fehlermeldung sind im Übungsteil dreimal gebaut.
 
+Behoben: #236
+
 Einschätzung, Notiz und Prüfungsrunde setzen, melden und löschen ihren Fehler jeweils selbst. Auch das Übernehmen einer neuen Einschätzung und das Einlesen der Übersicht stehen je zweimal da. Eine Abweichung gibt es schon: Der Zähler für Notizänderungen steigt beim Neuladen nach Abgleich oder Sicherung nicht, obwohl die Beschreibung es zusagt. Die Seiten merken das nicht, weil sie das Signal trotzdem bekommen.
 
 Vorschlag: Je eine Funktion für „gespeichert oder Fehler“, „Einschätzung übernehmen“ und „Übersicht lesen“, nach dem Vorbild des Kursbuchs. Aufwand klein. Risiko gering, Tests vorhanden.
