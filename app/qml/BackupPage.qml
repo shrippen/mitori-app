@@ -351,9 +351,6 @@ Kirigami.ScrollablePage {
         }
         const syncWasOn = Sync.enabled
         const ok = Backup.replace()
-        if (ok) {
-            Sync.dataReplaced()
-        }
         page.done = !ok ? "" : syncWasOn ? qsTr("This device's data was replaced by the backup. Sync is off now.")
                                          : qsTr("This device's data was replaced by the backup.")
     }
@@ -371,13 +368,17 @@ Kirigami.ScrollablePage {
         }
     }
 
+    // The summary's kinds of rows: [its key, the name shown].
+    function kinds() {
+        return [["ratings", qsTr("Ratings")], ["notes", qsTr("Notes")], ["rounds", qsTr("Exam rounds")],
+                ["notebooks", qsTr("Notebooks")], ["entries", qsTr("Notebook entries")], ["grades", qsTr("Grades")],
+                ["starts", qsTr("Start of training")], ["links", qsTr("Technique links")]]
+    }
+
     // "Notes: 3 new, 2 changed, 1 deleted" per kind that changes; a line when nothing does.
     function changes(s) {
-        const kinds = [["ratings", qsTr("Ratings")], ["notes", qsTr("Notes")], ["rounds", qsTr("Exam rounds")],
-                       ["notebooks", qsTr("Notebooks")], ["entries", qsTr("Notebook entries")], ["grades", qsTr("Grades")],
-                       ["starts", qsTr("Start of training")], ["links", qsTr("Technique links")]]
         let lines = []
-        for (const [key, name] of kinds) {
+        for (const [key, name] of page.kinds()) {
             const c = s[key] || {}
             let parts = []
             if (c.added > 0) {
@@ -405,11 +406,8 @@ Kirigami.ScrollablePage {
 
     // "Ratings: 12" per kind, by the summary's key for that number; the media's number apart.
     function amounts(s, key, media) {
-        const kinds = [["ratings", qsTr("Ratings")], ["notes", qsTr("Notes")], ["rounds", qsTr("Exam rounds")],
-                       ["notebooks", qsTr("Notebooks")], ["entries", qsTr("Notebook entries")], ["grades", qsTr("Grades")],
-                       ["starts", qsTr("Start of training")], ["links", qsTr("Technique links")]]
         let lines = []
-        for (const [kind, name] of kinds) {
+        for (const [kind, name] of page.kinds()) {
             const n = (s[kind] || {})[key] || 0
             if (n > 0) {
                 lines.push(name + ": " + n)
@@ -563,15 +561,6 @@ Kirigami.ScrollablePage {
         target: Sync
         function onMerged() {
             page.inspectAgain()
-        }
-    }
-
-    // The services read their data anew after a merge or a replace.
-    Connections {
-        target: Backup
-        function onRestored() {
-            Practice.refresh()
-            Courses.refresh()
         }
     }
 }

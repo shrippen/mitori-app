@@ -263,14 +263,9 @@ Kirigami.ApplicationWindow {
         value: Look.backgroundColor
     }
 
-    // The sync: after it brought something the services read anew; a change asks for one soon.
-    Connections {
-        target: Sync
-        function onMerged() {
-            Practice.refresh()
-            Courses.refresh()
-        }
-    }
+    // The sync, made with the window: its runs after the start and once a day begin then. A change
+    // asks for one soon.
+    readonly property var syncService: Sync
     Connections {
         target: Practice
         function onChanged() { Sync.touched() }
