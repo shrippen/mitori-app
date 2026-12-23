@@ -678,6 +678,7 @@ private slots:
         QCOMPARE(spy.count(), 0);
         Catalog::setLanguage(Catalog::Language::English);
         QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
+        QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
         const QString passed = g.grades().first().toMap().value(u"name"_s).toString();
         const QString step = g.ladder(u"aikido"_s).at(1).toMap().value(u"name"_s).toString();
         const QString exam = g.nextExam().value(u"name"_s).toString();

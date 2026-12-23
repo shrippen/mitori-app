@@ -125,7 +125,6 @@ private:
     QNetworkAccessManager *m_network = nullptr;
     StoredDownload m_download;
     QJsonObject m_manifest;
-    Catalog::Language m_language;               // the titles' language, as last shown
     QHash<QString, BundleLoad *> m_loads;
     QHash<QString, State> m_failed;     // Failed or Waiting, until the next load
     bool m_unlocking = false;
