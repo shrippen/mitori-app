@@ -1,5 +1,6 @@
 #include "programme.h"
 
+#include "bundleshelf.h"
 #include "lessons.h"
 #include "searchkey.h"
 #include "suggestion.h"
@@ -471,7 +472,7 @@ QString Programme::techniqueLabel(const QString &id) const
 QString Programme::labelOrGone(const QString &id) const
 {
     const QString label = techniqueLabel(id);
-    return label.isEmpty() ? goneTitle() : label;
+    return label.isEmpty() ? goneTitle(id) : label;
 }
 
 QVariantMap Programme::entryOrGone(const QString &id) const
@@ -481,13 +482,18 @@ QVariantMap Programme::entryOrGone(const QString &id) const
         return found;
     }
     return {{QStringLiteral("id"), id},
-            {QStringLiteral("title"), goneTitle()},
+            {QStringLiteral("title"), goneTitle(id)},
             {QStringLiteral("disciplineName"), QString()},
             {QStringLiteral("gradeName"), QString()}};
 }
 
-QString Programme::goneTitle()
+QString Programme::goneTitle(const QString &id)
 {
+    // "lern/shirakawa-1/…" of a package whose content this device never had (a note that came
+    // by sync); a removed package keeps its content.
+    if (id.startsWith(QLatin1String(Lessons::kPrefix)) && BundleShelf::shared().content(id.section(u'/', 1, 1)).isEmpty()) {
+        return tr("Package not on this device");
+    }
     return tr("Technique no longer in the programme");
 }
 

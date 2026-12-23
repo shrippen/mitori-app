@@ -65,16 +65,20 @@ private slots:
                                   {QStringLiteral("gradeName"), QString()}};
         QCOMPARE(programme.entryOrGone(unknown), standIn);
         QCOMPARE(programme.labelOrGone(unknown), gone);
-        QCOMPARE(Programme::goneTitle(), gone);
+        QCOMPARE(Programme::goneTitle(unknown), gone);
     }
 
-    // A Lernpaket's technique counts as known once installed, as unknown before.
+    // A Lernpaket's technique counts as known once installed. Before, the stand-in says that the
+    // package is not here; with the package known (also removed), that the technique is gone.
     void standsInForLesson()
     {
         const Programme programme;
         const QString irimi = QStringLiteral("lern/test-lesson/irimi");
-        QCOMPARE(programme.entryOrGone(irimi).value(QStringLiteral("title")).toString(), Programme::goneTitle());
-        QCOMPARE(programme.labelOrGone(irimi), Programme::goneTitle());
+        const QString away = QStringLiteral("Package not on this device");
+        const QString gone = QStringLiteral("Technique no longer in the programme");
+        const QString dropped = QStringLiteral("lern/test-lesson/dropped");
+        QCOMPARE(programme.entryOrGone(irimi).value(QStringLiteral("title")).toString(), away);
+        QCOMPARE(programme.labelOrGone(irimi), away);
 
         QFile file(QStringLiteral(TEST_BUNDLE_DIR "/inhalt.json"));
         QVERIFY(file.open(QIODevice::ReadOnly));
@@ -82,7 +86,10 @@ private slots:
         QVERIFY(BundleShelf::shared().installed(QStringLiteral("test-lesson"), 1, {}, {}, {}, content));
         QCOMPARE(programme.entryOrGone(irimi), programme.entry(irimi));
         QCOMPARE(programme.labelOrGone(irimi), programme.techniqueLabel(irimi));
+        QCOMPARE(programme.entryOrGone(dropped).value(QStringLiteral("title")).toString(), gone);
+        QCOMPARE(programme.labelOrGone(dropped), gone);
         QVERIFY(BundleShelf::shared().remove(QStringLiteral("test-lesson")));
+        QCOMPARE(programme.labelOrGone(dropped), gone);
     }
 
     void cleanupTestCase()

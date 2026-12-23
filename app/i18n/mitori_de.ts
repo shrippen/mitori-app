@@ -2143,6 +2143,10 @@
 <context>
     <name>Programme</name>
     <message>
+        <source>Package not on this device</source>
+        <translation>Lernpaket nicht auf diesem Gerät</translation>
+    </message>
+    <message>
         <source>Technique no longer in the programme</source>
         <translation>Technik nicht mehr im Programm</translation>
     </message>
