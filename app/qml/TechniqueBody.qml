@@ -27,8 +27,8 @@ ColumnLayout {
         InHost
     }
     property int plays: TechniqueBody.Plays.InPlayer
-    // Its video is on this device; reads Videos.folder to follow a new folder from the settings.
-    property bool playable: Videos.folder !== undefined && !!entry.video && Videos.available(entry.video.video)
+    // Its video is on this device.
+    property bool playable: Playlists.playable(Videos, entry)
     // Beside the list: its own head in every style, without grip and ✕.
     property bool inPane: false
     readonly property bool hasVideo: playable && !!entry.video

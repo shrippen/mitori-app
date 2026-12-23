@@ -9,6 +9,7 @@
 
 #include "catalog.h"
 #include "coursebook.h"
+#include "coursedata.h"
 #include "devicecalendar.h"
 #include "icsreader.h"
 #include "searchkey.h"
@@ -20,7 +21,7 @@
 // made from an event or by hand (a private training, a guest teacher). `revision` grows with
 // every change, so bindings that read notebooks or entries follow.
 //
-// The user's grades and the exam plan are in the same book; MyGrades serves them.
+// The user's grades and the exam plan are in the same book (data()); MyGrades serves them.
 //
 // Days as "YYYY-MM-DD" (a QDate reaches JS as midnight UTC, the day before west of UTC).
 //
@@ -56,12 +57,15 @@ public:
             QObject *parent = nullptr);
     ~Courses() override;
 
-    int revision() const { return m_revision; }
+    // The opened book (C++ only: MyGrades).
+    CourseData *data() const { return m_data.get(); }
+
+    int revision() const { return m_data->revision(); }
     QVariantList upcoming() const;
     QVariantList notebooks() const;
     CalendarState calendarState() const { return CalendarState(m_calendar.state()); }
     QDateTime calendarLoaded() const { return m_calendar.loaded().toLocalTime(); }
-    QString errorString() const { return m_error; }
+    QString errorString() const { return m_data->errorString(); }
 
     // Loads the calendar anew; `Older` only when the last load is older than a few hours.
     enum class Reload { Always, Older };
@@ -137,24 +141,9 @@ signals:
     void errorChanged();
 
 private:
-    // Works on the same book, revision and error, so both see each other's changes.
-    friend class MyGrades;
-
     bool takeCalendar(const QByteArray &data);
-    bool saved(bool ok, const QString &what);
     void dropCopy(const QString &uid);
     void dropGoneCopies();
-    // A grade of the catalog that one can take, in its discipline's order.
-    struct Step {
-        QString id;
-        QString name;
-        int years = 0;          // 0: none
-        bool fromStart = false; // years after the start of training, not after the previous grade
-    };
-    // Read from the catalog at each call: the names in its language of now.
-    QList<Step> steps(const QString &discipline) const;
-    QString gradeName(const QString &discipline, const QString &grade) const;
-    QString examName(const QString &discipline, const QString &grade) const;
     QVariantMap courseMap(const CourseBook::Course &c, int entries) const;
     // A notebook's entries with their techniques' names, for the export.
     QList<CourseBook::Entry> namedEntries(const QString &course) const;
@@ -169,12 +158,9 @@ private:
     Catalog m_catalog;
     Catalog::Language m_language;
 
-    std::unique_ptr<CourseBook> m_book;
+    std::unique_ptr<CourseData> m_data;
     QList<IcsReader::Event> m_events;
     StoredDownload m_calendar;
-    QString m_error;
-    bool m_open = false;
-    int m_revision = 0;
     mutable QList<EntryText> m_entryTexts;
     mutable int m_entryTextsRevision = -1;
 };

@@ -7,6 +7,7 @@ import Kante
 import Mitori
 import PhoneCamera
 import "edges.js" as Edges
+import "qrc:/qt/qml/Mitori/qml/playlists.js" as Playlists
 
 // The pages as the user meets them: start menu, programme, technique sheet, comment, player.
 // Screenshots go to uiShotsDir (for a look, not compared).
@@ -3350,8 +3351,7 @@ TestCase {
         const without = findChildren(page, "lessonRow").find(r => r.entry.id === "lern/" + lessonId + "/ohne")
         verify(!findChild(without, "rowPlay").enabled)
         // The player from elsewhere (search, notes): the package's list for a lesson's id.
-        const around = Library.around("lern/" + lessonId + "/tenkan")
-        compare(around.index, 1)
+        compare(Playlists.around(Programme, Videos, Library, {id: "lern/" + lessonId + "/tenkan"}).index, 1)
         popPage()
         popPage()
     }
@@ -3365,7 +3365,7 @@ TestCase {
         const lesson = "lern/" + lessonId + "/irimi"
         const visibleOf = (root, name) => findChildren(root, name).find(i => i.visible)
         const lessonPlayer = () => {
-            const around = Library.around(lesson)
+            const around = Playlists.around(Programme, Videos, Library, {id: lesson})
             return push("PlayerPage", { playlist: around.playlist, index: around.index })
         }
 
@@ -3470,7 +3470,7 @@ TestCase {
         // Several tracks: a menu, Off and each language by its own name; the app's language by default.
         Videos.showSubtitles()
         verify(uiCatalog.installLessonTracks(lessonId, same))
-        const video = Library.around(lesson).playlist[0].video.video
+        const video = Playlists.around(Programme, Videos, Library, {id: lesson}).playlist[0].video.video
         compare(Videos.subtitleLanguage(video), uiCatalog.appLanguage(), "the app's language")
         const several = lessonPlayer()
         tryVerify(() => !!visibleOf(several, "subtitleButton"))
@@ -7787,7 +7787,7 @@ TestCase {
         tryCompare(Library.packages, "length", 1)
         window.width = 420
         window.height = 800
-        const around = Library.around(lesson)
+        const around = Playlists.around(Programme, Videos, Library, {id: lesson})
         const page = push("PlayerPage", { playlist: around.playlist, index: around.index })
         tryVerify(() => page.hasVideo)
         slidIn()

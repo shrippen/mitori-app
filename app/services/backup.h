@@ -61,8 +61,12 @@ signals:
 
 private:
     enum class Step { Preview, Apply };
-    bool merge(Step step, QVariantMap *summary);
+    // Preview fills `summary` and changes nothing; Apply needs none.
+    bool merge(Step step, QVariantMap *summary = nullptr);
     bool swapIn();
+    // Puts these files of the archive into m_media and returns those taken; stops at the first
+    // failure, then `why` says which.
+    QStringList takeMedia(BackupArchive *archive, const QStringList &names, QString *why);
     bool unpacked(QFile *file, BackupArchive *archive);
     QString copyPath(const QString &name) const;
     bool setError(const QString &error);

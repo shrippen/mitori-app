@@ -1,10 +1,15 @@
 #include <QDir>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkAccessManager>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
 
+#include "bundleload.h"
 #include "bundleshelf.h"
 #include "storage.h"
 #include "videomove.h"
@@ -42,6 +47,19 @@ class TstStorage : public QObject
     {
         QFile f(path);
         return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    }
+
+    // The test bundle's manifest entry (tests/data/bundle), its video from there.
+    static QJsonObject newVersion()
+    {
+        const QByteArray manifest = contents(QStringLiteral(TEST_BUNDLE_DIR "/manifest.json"));
+        QJsonObject entry = QJsonDocument::fromJson(manifest).object().value(u"bundles"_s).toArray().first().toObject();
+        QJsonArray videos = entry.value(u"videos"_s).toArray();
+        QJsonObject video = videos.first().toObject();
+        video.insert(u"url"_s, QUrl::fromLocalFile(QStringLiteral(TEST_BUNDLE_DIR "/test.mvb")).toString());
+        videos[0] = video;
+        entry.insert(u"videos"_s, videos);
+        return entry;
     }
 
 private slots:
@@ -129,18 +147,37 @@ private slots:
         QCOMPARE(storage.places().size(), 1);
     }
 
-    // While a download runs (its .part folder), nothing moves.
+    // While a bundle loads, nothing moves; after the load's cancel or end it does.
     void storageWaitsForDownload()
     {
         const QString root = shelfWithBundle(u"busy"_s);
         BundleShelf shelf(root);
-        QDir().mkpath(root + u"/aikido-kyu.part"_s);
+        shelf.unlock(m_id, u"CODE"_s, QByteArray::fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"));
         Storage storage(shelf);
+        QSignalSpy moved(&storage, &Storage::moved);
+        QNetworkAccessManager network;
+
+        BundleLoad cancelled(shelf, m_id, newVersion(), BundleLoad::Content::Ignored, network, nullptr);
+        cancelled.start();
         storage.moveTo(m_dir.filePath(u"busy-elsewhere"_s));
         QCOMPARE(storage.state(), Storage::State::Failed);
         QVERIFY(!storage.errorString().isEmpty());
         QCOMPARE(shelf.videoRoot(), root);
         QVERIFY(QFileInfo::exists(root + u"/aikido-kyu/k5.mkv"_s));
+        cancelled.cancel();
+        storage.moveTo(m_dir.filePath(u"busy-elsewhere"_s));
+        QVERIFY(moved.wait(10000));
+
+        BundleLoad finished(shelf, m_id, newVersion(), BundleLoad::Content::Ignored, network, nullptr);
+        QSignalSpy installed(&finished, &BundleLoad::installed);
+        finished.start();
+        storage.moveTo(root);
+        QCOMPARE(storage.state(), Storage::State::Failed);
+        QVERIFY(installed.wait(10000));
+        storage.moveTo(root);
+        QVERIFY(moved.wait(10000));
+        QCOMPARE(shelf.videoRoot(), root);
+        QVERIFY(!shelf.path(u"test/v"_s).isEmpty());
     }
 
     // A place that is gone (a card taken out) says so. Gone for good, another place takes over

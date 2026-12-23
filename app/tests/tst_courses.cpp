@@ -510,7 +510,7 @@ private slots:
     void gradesAndWaiting()
     {
         const auto c = made(u"waiting"_s);
-        MyGrades g(c.get());
+        MyGrades g(c->data(), m_catalog);
         const auto state = [&](const QString &d, const QString &grade, const QString &day = {}) {
             return g.waiting(d, grade, day).value(u"state"_s).value<MyGrades::Wait>();
         };
@@ -568,7 +568,7 @@ private slots:
     void plannedExam()
     {
         const auto c = made(u"exam"_s);
-        MyGrades g(c.get());
+        MyGrades g(c->data(), m_catalog);
         QVERIFY(g.nextExam().isEmpty());
         const QString later = c->notebookFor(u"later"_s);
         QVERIFY(g.planExam(later, u"daitoryu"_s, u"k4"_s));
@@ -602,7 +602,7 @@ private slots:
     void gradeChangesAreSeen()
     {
         const auto c = made(u"seen"_s);
-        MyGrades g(c.get());
+        MyGrades g(c->data(), m_catalog);
         const QString uid = c->notebookFor(u"later"_s);
         QSignalSpy changed(c.get(), &Courses::changed);
         QSignalSpy calendar(c.get(), &Courses::calendarChanged);
@@ -666,7 +666,7 @@ private slots:
     void gradeNamesInLanguage()
     {
         const auto c = made(u"language"_s);
-        MyGrades g(c.get());
+        MyGrades g(c->data(), m_catalog);
         QVERIFY(g.addGrade(u"aikido"_s, u"k5"_s, u"2025-03-08"_s, {}));
         const QString uid = c->create(u"Training"_s, QDate::currentDate().addDays(10).toString(Qt::ISODate), {}, {}, {});
         QVERIFY(g.planExam(uid, u"aikido"_s, u"k4"_s));

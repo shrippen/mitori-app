@@ -16,8 +16,8 @@ class Videos : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    // MITORI_VIDEOS, or "" (tests set another). Bindings that ask available() read it: its signal
-    // also says that a bundle's videos came or went.
+    // MITORI_VIDEOS, or "" (tests set another). Bindings that ask available() or playable() read it
+    // (QML: playlists.js): its signal also says that a bundle's videos came or went.
     Q_PROPERTY(QString folder READ folder WRITE setFolder NOTIFY folderChanged)
     // The video decoders are tried (prepareDecoders()).
     Q_PROPERTY(bool decodersReady READ decodersReady NOTIFY decodersReadyChanged)
@@ -48,6 +48,8 @@ public:
 
     // Whether the file of a video key ("aikido/k5") is on the device.
     Q_INVOKABLE bool available(const QString &video) const;
+    // Whether a list row has a video on the device: no group title, a video.video whose file is there.
+    Q_INVOKABLE bool playable(const QVariantMap &row) const;
     Q_INVOKABLE QUrl source(const QString &video) const;
     // Picture area without the black bars: {hoehe, y, h, verhaeltnis} (see tools/kapitel.py).
     Q_INVOKABLE QVariantMap crop(const QString &video) const;

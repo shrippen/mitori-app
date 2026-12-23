@@ -3,6 +3,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QQmlComponent>
+#include <QQmlEngine>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
@@ -218,31 +220,62 @@ private slots:
     void libraryAround()
     {
         install();
-        const Library library;
+        Library library;
         QCOMPARE(library.packages().size(), 1);
         QCOMPARE(library.rows(m_id).size(), 6);
 
-        QVariantMap around = library.around(u"lern/test-lesson/tenkan"_s);
-        QCOMPARE(around.value(u"playlist"_s).toList().size(), 2);        // irimi, tenkan: v2 is not on the device
-        QCOMPARE(around.value(u"index"_s).toInt(), 1);
-        QCOMPARE(around.value(u"playlist"_s).toList().at(0).toMap().value(u"id"_s).toString(), u"lern/test-lesson/irimi"_s);
-        QCOMPARE(library.around(u"lern/test-lesson/irimi"_s).value(u"index"_s).toInt(), 0);
+        // The list is built in playlists.js, from the library's rows and the videos' rule.
+        QQmlEngine engine;
+        QQmlComponent component(&engine);
+        component.setData("import QtQml\n"
+                          "import \"playlists.js\" as Playlists\n"
+                          "QtObject { function around(videos, library, id) {"
+                          " return Playlists.around(null, videos, library, {id: id}) } }",
+                          QUrl(u"qrc:/qt/qml/Mitori/qml/test.qml"_s));
+        const std::unique_ptr<QObject> script(component.create());
+        QVERIFY2(script, qPrintable(component.errorString()));
+
+        Videos videos;
+        const auto around = [&script, &videos, &library](const QString &id) {
+            QVariant result;
+            QMetaObject::invokeMethod(script.get(), "around", Q_RETURN_ARG(QVariant, result),
+                                      Q_ARG(QVariant, QVariant::fromValue(&videos)),
+                                      Q_ARG(QVariant, QVariant::fromValue(&library)),
+                                      Q_ARG(QVariant, id));
+            return result.value<QJSValue>().toVariant().toMap();
+        };
+
+        QVariantMap list = around(u"lern/test-lesson/tenkan"_s);
+        QCOMPARE(list.value(u"playlist"_s).toList().size(), 2);        // irimi, tenkan: v2 is not on the device
+        QCOMPARE(list.value(u"index"_s).toInt(), 1);
+        QCOMPARE(list.value(u"playlist"_s).toList().at(0).toMap().value(u"id"_s).toString(), u"lern/test-lesson/irimi"_s);
+        QCOMPARE(around(u"lern/test-lesson/irimi"_s).value(u"index"_s).toInt(), 0);
+
+        // A group title is never playable, whatever it carries.
+        QVariantMap row = list.value(u"playlist"_s).toList().at(0).toMap();
+        QVERIFY(videos.playable(row));
+        row[u"kind"_s] = u"group"_s;
+        QVERIFY(!videos.playable(row));
 
         // Without a video on the device: a list of its own.
-        around = library.around(u"lern/test-lesson/zwei"_s);
-        QCOMPARE(around.value(u"playlist"_s).toList().size(), 1);
-        QCOMPARE(around.value(u"index"_s).toInt(), 0);
-        around = library.around(u"lern/test-lesson/ohne"_s);
-        QCOMPARE(around.value(u"playlist"_s).toList().size(), 1);
+        list = around(u"lern/test-lesson/zwei"_s);
+        QCOMPARE(list.value(u"playlist"_s).toList().size(), 1);
+        QCOMPARE(list.value(u"index"_s).toInt(), 0);
+        list = around(u"lern/test-lesson/ohne"_s);
+        QCOMPARE(list.value(u"playlist"_s).toList().size(), 1);
 
-        around = library.around(u"lern/nobody/nothing"_s);
-        QVERIFY(around.value(u"playlist"_s).toList().isEmpty());
-        QCOMPARE(around.value(u"index"_s).toInt(), -1);
+        list = around(u"lern/nobody/nothing"_s);
+        QVERIFY(list.value(u"playlist"_s).toList().isEmpty());
+        QCOMPARE(list.value(u"index"_s).toInt(), -1);
 
         QSignalSpy changed(&library, &Library::changed);
         QVERIFY(BundleShelf::shared().remove(m_id));
         QCOMPARE(changed.count(), 1);
         QVERIFY(library.packages().isEmpty());
+        // A removed package's technique still has its list of one.
+        list = around(u"lern/test-lesson/tenkan"_s);
+        QCOMPARE(list.value(u"playlist"_s).toList().size(), 1);
+        QCOMPARE(list.value(u"index"_s).toInt(), 0);
     }
 
     // The player's and the lessons' pages read their texts anew on a LanguageChange.

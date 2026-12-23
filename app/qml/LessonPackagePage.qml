@@ -34,9 +34,8 @@ Kirigami.ScrollablePage {
 
     title: info ? info.title : qsTr("Learning videos")
 
-    // Reads Videos.folder so that bindings calling it follow a new folder from the settings.
     function playable(row) {
-        return Videos.folder !== undefined && row.kind === "entry" && !!row.video && Videos.available(row.video.video)
+        return Playlists.playable(Videos, row)
     }
 
     function open(entry) {

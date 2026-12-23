@@ -180,6 +180,32 @@ Catalog::WaitingTime Catalog::waitingTime(const QString &discipline, const QStri
     return {wait.value(QStringLiteral("jahre")).toInt(), fromStart ? After::TrainingStart : After::PreviousGrade};
 }
 
+QList<Catalog::Step> Catalog::steps(const QString &discipline) const
+{
+    QList<Step> list;
+    for (const QVariant &gv : grades(discipline, Grades::Examinable)) {
+        const QVariantMap g = gv.toMap();
+        const QString id = g.value(QStringLiteral("id")).toString();
+        list << Step{id, g.value(QStringLiteral("name")).toString(), waitingTime(discipline, id)};
+    }
+    return list;
+}
+
+QString Catalog::stepName(const QString &discipline, const QString &grade) const
+{
+    for (const Step &s : steps(discipline)) {
+        if (s.id == grade) {
+            return s.name;
+        }
+    }
+    return {};
+}
+
+QString Catalog::examTitle(const QString &discipline, const QString &grade) const
+{
+    return stepName(discipline, grade).isEmpty() ? QString() : gradeTitle(discipline, grade);
+}
+
 // Each grade names its last form (`bis`); it starts after the last one of the grades before.
 Catalog::FormRange Catalog::formRange(const QString &discipline, const QString &grade) const
 {

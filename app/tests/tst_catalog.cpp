@@ -87,6 +87,33 @@ private slots:
         QCOMPARE(catalog.formRange(toho, QStringLiteral("k99")).to, 0);
     }
 
+    // The grades one can take: in order, with names and waiting times; Hôshu has no exam.
+    void listsSteps()
+    {
+        Catalog catalog;
+        QVERIFY(catalog.load(QStringLiteral(MITORI_DATEN_JSON)));
+        const QString aikido = QStringLiteral("aikido");
+        const QString toho = QStringLiteral("shinkitoho");
+        const QString hoshu = QStringLiteral("hoshu");
+
+        const QList<Catalog::Step> steps = catalog.steps(aikido);
+        QCOMPARE(steps.at(0).id, QStringLiteral("k5"));
+        QCOMPARE(steps.at(0).name, QStringLiteral("5. Kyu"));
+        QCOMPARE(steps.at(0).wait.years, 0);
+        QCOMPARE(steps.at(1).id, QStringLiteral("k4"));
+        QCOMPARE(steps.at(1).wait.years, 1);
+        QCOMPARE(catalog.steps(toho).size(), catalog.grades(toho, Catalog::Grades::Examinable).size());
+        QCOMPARE(catalog.steps(toho).first().wait.after, Catalog::After::TrainingStart);
+        QVERIFY(catalog.steps(QStringLiteral("kendo")).isEmpty());
+
+        QCOMPARE(catalog.stepName(aikido, QStringLiteral("k4")), QStringLiteral("4. Kyu"));
+        QCOMPARE(catalog.examTitle(aikido, QStringLiteral("k4")), QStringLiteral("Aikido 4. Kyu"));
+        QVERIFY(!catalog.grade(toho, hoshu).isEmpty());
+        QVERIFY(catalog.stepName(toho, hoshu).isEmpty());
+        QVERIFY(catalog.examTitle(toho, hoshu).isEmpty());
+        QVERIFY(catalog.examTitle(aikido, QStringLiteral("k99")).isEmpty());
+    }
+
     void dataVersionIsThere()
     {
         Catalog catalog;

@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
 import "grades.js" as Grades
+import "playlists.js" as Playlists
 import "technique.js" as Technique
 import "practicedays.js" as PracticeDays
 
@@ -36,7 +37,7 @@ Kirigami.ScrollablePage {
     readonly property int longAgo: due.filter(r => r.level >= 3).length
     readonly property int fresh: due.filter(r => r.level === 0).length
     // The due ones with a video on the device; the hint counts the others (a card in the training).
-    readonly property var playable: due.filter(r => !!r.video && Videos.available(r.video.video))
+    readonly property var playable: due.filter(r => Playlists.playable(Videos, r))
     // An exam planned in this discipline (Courses): its hint leads to the mock exam.
     readonly property var exam: MyGrades.revision >= 0 ? MyGrades.nextExam(discipline) : ({})
     // The due rows and the interval fields are made (they come after the page is drawn).
@@ -183,6 +184,7 @@ Kirigami.ScrollablePage {
                     onClicked: page.startTraining()
                 }
                 LookLabel {
+                    objectName: "noVideoHint"
                     Layout.fillWidth: true
                     visible: page.due.length > 0 && page.playable.length < page.due.length
                     text: qsTr("%n of them without a video on this device: the training shows their name, practise from memory.", "", page.due.length - page.playable.length)

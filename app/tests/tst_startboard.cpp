@@ -93,7 +93,7 @@ class TstStartBoard : public QObject
         }
         s.programme = std::make_unique<Programme>(m_catalog);
         s.programme->setDiscipline(u"aikido"_s);
-        s.myGrades = std::make_unique<MyGrades>(s.courses.get());
+        s.myGrades = std::make_unique<MyGrades>(s.courses->data(), m_catalog);
         s.grades = std::make_unique<PracticeGrade>(s.programme.get(), s.myGrades.get());
         s.exam = std::make_unique<Exam>(m_catalog, 1);
         s.glossary = std::make_unique<Glossary>(m_catalog, u"mock"_s);

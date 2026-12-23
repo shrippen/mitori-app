@@ -21,6 +21,8 @@ Die Zahl der Dateien ist gestiegen, weil große Dateien aufgeteilt wurden und ne
 
 ### 1. Ob das Video einer Technik auf dem Gerät liegt, entscheiden fünf Stellen der Oberfläche und eine im Dienst selbst.
 
+Behoben: #208
+
 Wer diese Regel ändert, muss alle sechs Stellen finden. Eine ist schon abgewichen: Die Seite „Heute“ beobachtet als einzige Seite nicht, ob Videos dazukommen oder wegfallen. Ihr Hinweis, wie viele Techniken ohne Video sind, kann deshalb veraltet stehen bleiben, solange die Seite offen ist und sich sonst nichts ändert. Auch die Liste der Videos, die nacheinander laufen, wird zweimal nach derselben Regel gebaut, einmal für das Programm und einmal für Lernpakete.
 
 Vorschlag: Der Dienst für Videos beantwortet die Frage für eine ganze Zeile, und alle Stellen fragen ihn. Aufwand klein. Risiko gering, der Oberflächentest prüft Listen und Technikblatt; für das Nachziehen auf der Seite „Heute“ gehört ein Testfall dazu.
@@ -28,6 +30,8 @@ Vorschlag: Der Dienst für Videos beantwortet die Frage für eine ganze Zeile, u
 Beleg: `app/qml/TodayPage.qml:39`, `app/qml/LessonPackagePage.qml:39`, `app/qml/ProgrammePage.qml:658`, `app/qml/TechniqueBody.qml:31`, `app/qml/playlists.js:13`, `app/services/library.cpp:45`
 
 ### 2. Das Verschieben der Videos kennt den Namen des Zwischenordners, den das Laden anlegt.
+
+Behoben: #210
 
 Solange ein Paket lädt, darf niemand die Videos verschieben. Das Verschieben erkennt ein laufendes Laden an der Endung eines Ordners, und diese Endung steht getrennt in beiden Dateien. Wer sie beim Laden ändert, schaltet die Sperre ab. Der Test der Sperre legt den Ordner mit fest eingetragener Endung an und bliebe grün; nur zwei Tests des Ladens schlügen fehl, und sie sagen nichts über die Sperre.
 
@@ -46,8 +50,8 @@ Vorschlag: Die Liste steht einmal, und Folgeschritte wie das Neuladen werden an 
 Beleg: `app/qml/BackupPage.qml:346-359`, `app/qml/BackupPage.qml:376-378`, `app/qml/BackupPage.qml:408-410`, `app/qml/BackupPage.qml:570-576`, `app/qml/Main.qml:267-273`, `app/services/backup.cpp:316-323`
 
 ### 4. Notizen zu Techniken und zu Lehrgängen teilen sich noch nicht alles.
-Behoben: #207
 
+Erster Teil (Eingabezeile) behoben: #207. Zweiter Teil (Techniken nicht mehr im Programm) offen.
 
 Zwei Reste sind vom letzten Aufräumen geblieben. Die Eingabezeile mit Textfeld, Foto und Hinzufügen steht auf beiden Seiten fast gleich. Eine Verbesserung am Eingeben muss also zweimal gemacht werden.
 
@@ -67,6 +71,8 @@ Beleg: `app/qml/SearchPage.qml:55`, `app/qml/SearchPage.qml:80-104`, `app/qml/Se
 
 ### 6. Die eigenen Grade haben eine eigene Datei, hängen aber weiter am Inneren der Lehrgänge.
 
+Behoben: #209
+
 Beim letzten Aufräumen kamen die eigenen Grade aus der Datei der Lehrgänge heraus. Sie greifen aber durch eine Ausnahme direkt auf deren private Daten zu. Wer die Lehrgänge umbaut, muss deshalb weiter beide Dateien lesen. Die Liste der Grade mit Name und Wartezeit bauen zudem die Lehrgänge zusammen, obwohl alles darin aus dem Katalog kommt und sie dort fast nur für die eigenen Grade gebraucht wird.
 
 Vorschlag: Die Liste der Grade mit Name und Wartezeit wandert in den Katalog, und beide Dienste bekommen dieselbe geöffnete Datenbank, statt dass einer in den anderen greift. Aufwand mittel. Risiko gering bis mittel, der Test für Lehrgänge deckt auch die Wartezeiten der Grade ab.
@@ -75,13 +81,15 @@ Beleg: `app/services/courses.h:141`, `app/services/courses.h:148-156`, `app/serv
 
 ### 7. In der Bestandsliste haben zwei Funktionen eine natürliche Trennstelle; der Rest ist überwiegend in Ordnung.
 
+Behoben: #206
+
 Das Einlesen der Lernpakete ist mit 91 Zeilen die längste Funktion außerhalb der Tests. Sie liest jedes Paket und baut zugleich das Verzeichnis, wo eine Technik vorkommt; das sind zwei Schritte. Das Zusammenführen einer Sicherung mischt das eigentliche Zusammenführen, das Übernehmen der Fotos und die Zahlen für die Vorschau. Das Übernehmen der Fotos steht ähnlich auch beim Ersetzen der Daten.
 
 In Ordnung sind die Leser für Kalender und Netzlaufwerk, das Zusammenführen einzelner Tabellen und die Zeichenbehandlung der Suche: Sie sind lang, weil ihre Aufgabe viele Fälle hat. Der große Oberflächentest ist nicht gewachsen, neue Fälle kommen in eigene Dateien. Das ist der richtige Weg.
 
 Vorschlag: Beide Funktionen teilen, wenn ohnehin daran gearbeitet wird; ein eigener Anlass ist nicht nötig. Aufwand je klein. Risiko gering, Tests für Lernpakete und Sicherung sind vorhanden.
 
-Offen für den Eigentümer, wie beim letzten Mal: Drei Diagramme von Shinki sind aus Kante kopiert und seither teils angepasst. Der Grundsatz in `shinki/README.md`, dass Kante und Shinki getrennt bleiben, spricht für eigene Fassungen, und dieselbe Datei führt die drei Diagramme als eigene Bausteine von Shinki. Offen ist höchstens, ob die Kopien so bleiben sollen.
+Offen für den Eigentümer, wie beim letzten Mal: Drei Diagramme von Shinki sind aus Kante kopiert und seither teils angepasst. Der Grundsatz in `shinki/README.md`, dass Kante und Shinki getrennt bleiben, spricht für eigene Fassungen, und dieselbe Datei führt die drei Diagramme als eigene Bausteine von Shinki. Offen ist höchstens, ob die Kopien so bleiben sollen; #206 lässt sie, wie sie sind.
 
 Beleg: `structure.baseline`, `app/catalog/lessons.cpp:82`, `app/services/backup.cpp:196-250`, `app/services/backup.cpp:253-329`, `shinki/qml/Shinki/ShinkiHeatGrid.qml`, `shinki/qml/Shinki/ShinkiBarChart.qml`, `shinki/qml/Shinki/ShinkiCalendarHeatmap.qml`
 
