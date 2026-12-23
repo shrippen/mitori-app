@@ -1,22 +1,18 @@
 import QtQuick
-import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
 
 // What goes out when a notebook is exported (clickdummy "Exportieren"): the archive's name, how
 // many photos and voice notes, its size and the text of notizbuch.md; then Share (only where the
-// system has a share dialog, Courses.canShare) and Save. The form as TechniqueSheet: from the
-// bottom under Shinki, a centred dialog otherwise.
-Kirigami.Dialog {
+// system has a share dialog, Courses.canShare) and Save. A BottomSheet, as TechniqueSheet.
+BottomSheet {
     id: sheet
 
     property string uid: ""
     // Courses.exportPreview, read on opening.
     property var preview: ({})
     property bool shareable: Courses.canShare
-    readonly property Flickable flickable: ((contentItem as QQC2.ScrollView)?.contentItem as Flickable) ?? null
-    readonly property bool shinkiSheet: Look.shinki
 
     signal saveRequested()
 
@@ -26,58 +22,7 @@ Kirigami.Dialog {
     }
 
     title: sheet.preview.title || ""
-    preferredWidth: Kirigami.Units.gridUnit * 24
-    width: shinkiSheet && parent ? parent.width : Math.min(preferredWidth, absoluteMaximumWidth)
-    height: shinkiSheet && flickable ? Math.min(flickable.contentHeight + topPadding + bottomPadding + 2 * Look.borderWidth,
-                                                maximumHeight)
-                                     : implicitHeight
-    y: parent ? (shinkiSheet ? Math.round(parent.height - height) : Math.round((parent.height - height) / 2)) : 0
-    padding: shinkiSheet ? Look.unit(16) : Kirigami.Units.largeSpacing
-
-    background: Rectangle {
-        color: Look.backgroundColor
-        border.width: Look.borderWidth
-        border.color: Look.ruleColor
-    }
-
-    property Item lookScope: LookScope { target: sheet.contentItem }
-    property Item headScope: LookScope { target: sheet.header }
-
-    // Keys scroll a text taller than the window, as in TechniqueSheet.
-    function scrollKey(event) {
-        const f = sheet.flickable
-        const line = Kirigami.Units.gridUnit * 2
-        const step = {
-            [Qt.Key_Up]: -line, [Qt.Key_Down]: line,
-            [Qt.Key_PageUp]: f ? -f.height * 0.9 : 0, [Qt.Key_PageDown]: f ? f.height * 0.9 : 0,
-            [Qt.Key_Home]: -Infinity, [Qt.Key_End]: Infinity
-        }[event.key]
-        if (!f || step === undefined) {
-            return
-        }
-        f.contentY = Math.max(0, Math.min(Math.max(0, f.contentHeight - f.height), f.contentY + step))
-        event.accepted = true
-    }
-
-    header: Kirigami.DialogHeader {
-        dialog: sheet
-        visible: !sheet.shinkiSheet
-        height: sheet.shinkiSheet ? 0 : implicitHeight
-        contentItem: Kirigami.DialogHeaderTopContent {
-            dialog: sheet
-            showCloseButton: false
-
-            LookToolButton {
-                icon.name: "window-close-symbolic"
-                text: qsTr("Close")
-                display: QQC2.AbstractButton.IconOnly
-                onClicked: sheet.close()
-            }
-        }
-        Keys.onPressed: event => sheet.scrollKey(event)
-    }
-
-    onOpened: column.forceActiveFocus()
+    keysItem: column
 
     ColumnLayout {
         id: column
@@ -85,40 +30,10 @@ Kirigami.Dialog {
         spacing: Kirigami.Units.smallSpacing
         Keys.onPressed: event => sheet.scrollKey(event)
 
-        // The head under Shinki: the grip, the title in the book face.
-        Item {
-            Layout.fillWidth: true
-            Layout.preferredHeight: sheetHead.implicitHeight + Look.unit(16)
+        SheetHead {
             visible: sheet.shinkiSheet
-
-            Rectangle {
-                anchors.top: parent.top
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Look.unit(40)
-                height: Look.unit(4)
-                color: Look.ruleColor
-            }
-
-            LookLabel {
-                id: sheetHead
-
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: Look.unit(8)
-                text: sheet.title
-                font: Look.sheetTitleFont
-                wrapMode: Text.Wrap
-            }
-
-            LookToolButton {
-                anchors.top: parent.top
-                anchors.right: parent.right
-                icon.name: "window-close"
-                text: qsTr("Close")
-                display: QQC2.AbstractButton.IconOnly
-                onClicked: sheet.close()
-            }
+            title: sheet.title
+            onCloseRequested: sheet.close()
         }
 
         LookLabel {

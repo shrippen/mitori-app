@@ -5,6 +5,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
+import "notes.js" as Notes
 
 // All notes (clickdummy "Alle Notizen"): the notes on every technique and the entries of every
 // course notebook by day, newest first, with a filter per discipline and one for the courses. A
@@ -215,8 +216,7 @@ Kirigami.Page {
                     }
                     LookLabel {
                         Layout.fillWidth: true
-                        text: noteItem.row.text || (Media.kind(noteItem.row.media || "") === Media.Kind.Photo ? qsTr("Photo")
-                                                    : Media.kind(noteItem.row.media || "") === Media.Kind.Voice ? qsTr("Voice note") : "")
+                        text: Notes.shownText(noteItem.row)
                         wrapMode: Text.Wrap
                         padding: Kirigami.Units.smallSpacing
                         background: Rectangle {

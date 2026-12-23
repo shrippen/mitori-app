@@ -91,12 +91,6 @@ uses too.
 - Services and pages still read other fields of the catalog's maps by name: `id` and
   `name` of disciplines and grades, the fields of a group and a technique, Shinki Toho's
   sections, the glossary's words.
-- Seven services write, move or delete files and folders themselves: `backup`,
-  `bundles` (which also downloads the videos), `courses`, `media`, `practice`,
-  `storage`, `syncjob`; `videos`, `saveplace` and `appearance` check or read
-  files (`AUDIT.md`, finding 8, for `bundles` and part of `storage`; the rest
-  not in `AUDIT.md`).
-- The practice schedule (what is due when) and the search key live in `store`,
-  though they keep nothing (`AUDIT.md`, finding 10).
-- `Main.qml` and `LookSample.qml` import Kante directly; services branch by
-  platform in four places (`AUDIT.md`, finding 10).
+- Six services write, move or delete files and folders themselves: `backup`,
+  `courses`, `media`, `practice`, `storage`, `syncjob`; `bundles`, `videos`,
+  `saveplace` and `appearance` check or read files (not in `AUDIT.md`).

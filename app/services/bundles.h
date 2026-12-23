@@ -1,24 +1,18 @@
 #pragma once
 
-#include <QCryptographicHash>
-#include <QElapsedTimer>
-#include <QFile>
-#include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
-#include <QPointer>
 #include <QUrl>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 #include <memory>
 
-#include "bundlecrypto.h"
+#include "bundleload.h"
 #include "bundleshelf.h"
 #include "catalog.h"
 #include "storeddownload.h"
 
 class QNetworkAccessManager;
-class QNetworkReply;
 
 // The video bundles for QML (clickdummy "Videos", "Code"): the public manifest lists them; a
 // DVD's code unlocks one; it loads, checks and decrypts its videos onto the device (BundleShelf).
@@ -116,35 +110,13 @@ private slots:
     void networkChanged();
 
 private:
-    struct Job {
-        QString id;
-        int version = 0;
-        QJsonArray videos;          // still to load, first one now (a Lernpaket's `inhalt` first, then the
-                                    // subtitles, each marked, then the videos)
-        QJsonObject content;        // a Lernpaket's content, once loaded and checked
-        QHash<QString, QString> files;
-        QStringList cropped;
-        BundleShelf::Cuts cuts;
-        BundleShelf::Subtitles subtitles;
-        qint64 done = 0;            // bytes of the bundle's files already loaded
-        qint64 total = 0;
-        QPointer<QNetworkReply> reply;
-        std::unique_ptr<QFile> part;
-        std::unique_ptr<BundleCrypto::Decryptor> decryptor;
-        QCryptographicHash sha{QCryptographicHash::Sha256};
-        qint64 received = 0;
-        QElapsedTimer shown;        // since the last progress report
-    };
-
     void watchLanguage();
     void watchNetwork();
-    void cleanOld(const QString &id);
     void loadCache();
     bool takeManifest(const QByteArray &data);
     // The manifest's entry of a bundle or Lernpaket (`kind` tells which list); empty for an unknown id.
     QJsonObject manifestBundle(const QString &id, Kind *kind = nullptr) const;
-    void next(Job &job);
-    QString readContent(Job &job);
+    static QString reason(BundleLoad::Problem problem, const QString &detail);
     void fail(const QString &id, const QString &why);
     QNetworkAccessManager *network();
 
@@ -154,7 +126,7 @@ private:
     StoredDownload m_download;
     QJsonObject m_manifest;
     Catalog::Language m_language;               // the titles' language, as last shown
-    QHash<QString, std::shared_ptr<Job>> m_jobs;
+    QHash<QString, BundleLoad *> m_loads;
     QHash<QString, State> m_failed;     // Failed or Waiting, until the next load
     bool m_unlocking = false;
     QString m_error;

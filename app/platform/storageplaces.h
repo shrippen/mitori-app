@@ -14,5 +14,7 @@ struct Place {
 };
 
 QList<Place> cards();
+// Whether the user may pick any folder: on Android the app reaches only its own.
+bool picksFolder();
 
 }

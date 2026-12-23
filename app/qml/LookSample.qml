@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import Kante
 import Mitori
 
 // A style's sample in the appearance page (LookPreview): a title, a text, a chip and a button on a
@@ -11,27 +10,13 @@ Item {
     id: sample
 
     required property var texts
-    // KanteStyle as in Main.qml. Without both the platform's colours, or Shinki (Look.shinki).
+    // Kante's theme (LookTheme). Without both the platform's colours, or Shinki (Look.shinki).
     required property bool kanteDark
     required property bool kanteLight
 
     implicitHeight: content.implicitHeight + 2 * content.anchors.margins
 
-    Binding {
-        target: KanteStyle
-        property: "kind"
-        value: sample.kanteDark || sample.kanteLight ? KanteStyle.Kind.Kante : KanteStyle.Kind.System
-    }
-    Binding {
-        target: KanteStyle
-        property: "preferDark"
-        value: sample.kanteDark
-    }
-    Binding {
-        target: KanteStyle
-        property: "preferLight"
-        value: sample.kanteLight
-    }
+    LookTheme { dark: sample.kanteDark; light: sample.kanteLight }
 
     // Its own colours, not those of the page around it.
     Kirigami.Theme.inherit: false

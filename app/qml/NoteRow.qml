@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import Mitori
+import "notes.js" as Notes
 
 // The last note on a technique and a field for a new one (player); "Notes" opens them all.
 // A note begun for one technique stays with it: when the player moves on before it is added
@@ -55,23 +56,11 @@ ColumnLayout {
 
     spacing: Look.unit(6)
 
-    // A photo or voice note without text is named as such.
-    function noteText(note) {
-        if (note.text) {
-            return note.text
-        }
-        const kind = Media.kind(note.media || "")
-        if (kind === Media.Kind.Photo) {
-            return qsTr("Photo")
-        }
-        return kind === Media.Kind.Voice ? qsTr("Voice note") : ""
-    }
-
     LookLabel {
         objectName: "notedToday"
         Layout.fillWidth: true
         visible: !noteRow.fieldOnly && noteRow.today.length > 0
-        text: qsTr("Noted today: %1").arg(noteRow.today.map(n => noteRow.noteText(n)).join(" · "))
+        text: qsTr("Noted today: %1").arg(noteRow.today.map(n => Notes.shownText(n)).join(" · "))
         color: Look.mutedTextColor
         wrapMode: Text.Wrap
         maximumLineCount: 4
@@ -79,7 +68,7 @@ ColumnLayout {
     }
     LookLabel {
         Layout.fillWidth: true
-        readonly property string shown: noteRow.today.length > 0 ? "" : noteRow.noteText(noteRow.last)
+        readonly property string shown: noteRow.today.length > 0 ? "" : Notes.shownText(noteRow.last)
         visible: !noteRow.fieldOnly && shown !== ""
         text: qsTr("Last note: %1").arg(shown)
         color: Look.mutedTextColor

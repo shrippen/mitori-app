@@ -1,37 +1,21 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
-import Kante
 import Mitori
 
 Kirigami.ApplicationWindow {
     id: root
 
     title: "Mitori"
-    width: KanteStyle.unit(420)
-    height: KanteStyle.unit(800)
+    width: Look.unit(420)
+    height: Look.unit(800)
 
     // The style the window is built in (Appearance): Breeze and Material are the platform's
     // colours, Kante dark, Leinen light, Shinki the club newspaper's (paper, ink, one red).
     // Shinki and Kante are two themes of their own: neither takes the other's colours.
-    readonly property bool platformStyle: Appearance.running === Appearance.Style.Breeze
-                                          || Appearance.running === Appearance.Style.Material
     readonly property bool shinkiStyle: Appearance.running === Appearance.Style.Shinki
-    Binding {
-        target: KanteStyle
-        property: "kind"
-        // Under Shinki the Kante components (the few that are left) follow the window's theme,
-        // which carries Shinki's roles; Kante's own palette is only for Kante and Leinen.
-        value: root.platformStyle || root.shinkiStyle ? KanteStyle.Kind.System : KanteStyle.Kind.Kante
-    }
-    Binding {
-        target: KanteStyle
-        property: "preferDark"
-        value: Appearance.running === Appearance.Style.Kante
-    }
-    Binding {
-        target: KanteStyle
-        property: "preferLight"
-        value: Appearance.running === Appearance.Style.Leinen
+    LookTheme {
+        dark: Appearance.running === Appearance.Style.Kante
+        light: Appearance.running === Appearance.Style.Leinen
     }
     // The scope gives the window's controls the colours of the style: Kante's under Kante and
     // Leinen (also on Kirigami's bars), Shinki's under Shinki (LookWindowScope). Never both.

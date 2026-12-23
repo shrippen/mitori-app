@@ -19,14 +19,6 @@
         <translation>Heute</translation>
     </message>
     <message>
-        <source>Photo</source>
-        <translation>Foto</translation>
-    </message>
-    <message>
-        <source>Voice note</source>
-        <translation>Sprachnotiz</translation>
-    </message>
-    <message>
         <source>Technique no longer in the programme</source>
         <translation>Technik nicht mehr im Programm</translation>
     </message>
@@ -572,6 +564,13 @@
     </message>
 </context>
 <context>
+    <name>BottomSheet</name>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+</context>
+<context>
     <name>Bundles</name>
     <message>
         <source>The code could not be saved on this device.</source>
@@ -801,10 +800,6 @@
         <translation>Eintrag speichern?</translation>
     </message>
     <message>
-        <source>“%1” is not saved yet.</source>
-        <translation>„%1“ ist noch nicht gespeichert.</translation>
-    </message>
-    <message>
         <source>from the calendar</source>
         <translation>aus dem Kalender</translation>
     </message>
@@ -910,14 +905,6 @@
     <message>
         <source>Export notebook</source>
         <translation>Notizbuch exportieren</translation>
-    </message>
-    <message>
-        <source>Photo</source>
-        <translation>Foto</translation>
-    </message>
-    <message>
-        <source>Voice note</source>
-        <translation>Sprachnotiz</translation>
     </message>
     <message>
         <source>Entry</source>
@@ -1265,10 +1252,6 @@
 </context>
 <context>
     <name>ExportSheet</name>
-    <message>
-        <source>Close</source>
-        <translation>Schließen</translation>
-    </message>
     <message numerus="yes">
         <source>%n photo(s)</source>
         <translation>
@@ -1475,6 +1458,13 @@
     </message>
 </context>
 <context>
+    <name>LeaveBegun</name>
+    <message>
+        <source>“%1” is not saved yet.</source>
+        <translation>„%1“ ist noch nicht gespeichert.</translation>
+    </message>
+</context>
+<context>
     <name>LeaveDialog</name>
     <message>
         <source>Save</source>
@@ -1666,14 +1656,6 @@
 <context>
     <name>NoteRow</name>
     <message>
-        <source>Photo</source>
-        <translation>Foto</translation>
-    </message>
-    <message>
-        <source>Voice note</source>
-        <translation>Sprachnotiz</translation>
-    </message>
-    <message>
         <source>Noted today: %1</source>
         <translation>Heute notiert: %1</translation>
     </message>
@@ -1751,10 +1733,6 @@
         <translation>Notiz speichern?</translation>
     </message>
     <message>
-        <source>“%1” is not saved yet.</source>
-        <translation>„%1“ ist noch nicht gespeichert.</translation>
-    </message>
-    <message>
         <source>No notes on this technique yet.</source>
         <translation>Noch keine Notizen zu dieser Technik.</translation>
     </message>
@@ -1781,14 +1759,6 @@
     <message>
         <source>Add</source>
         <translation>Hinzufügen</translation>
-    </message>
-    <message>
-        <source>Photo</source>
-        <translation>Foto</translation>
-    </message>
-    <message>
-        <source>Voice note</source>
-        <translation>Sprachnotiz</translation>
     </message>
 </context>
 <context>
@@ -2312,6 +2282,13 @@
     </message>
 </context>
 <context>
+    <name>SheetHead</name>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+</context>
+<context>
     <name>ShinkiSettingRow</name>
     <message>
         <source>Reset</source>
@@ -2699,10 +2676,6 @@
 <context>
     <name>TechniqueBody</name>
     <message>
-        <source>Close</source>
-        <translation>Schließen</translation>
-    </message>
-    <message>
         <source>In the programme: %1</source>
         <translation>Im Programm: %1</translation>
     </message>
@@ -2729,14 +2702,6 @@
     <message>
         <source>Open question: the sources do not agree here, it is not settled yet.</source>
         <translation>Offene Frage: Die Vorlagen sind sich hier nicht einig, das ist noch nicht geklärt.</translation>
-    </message>
-    <message>
-        <source>Photo</source>
-        <translation>Foto</translation>
-    </message>
-    <message>
-        <source>Voice note</source>
-        <translation>Sprachnotiz</translation>
     </message>
     <message>
         <source>Last note, %1: %2</source>
@@ -2882,13 +2847,6 @@
     <message>
         <source>More than %1 techniques found. Add a word to narrow the search.</source>
         <translation>Mehr als %1 Techniken gefunden. Ein weiteres Wort grenzt die Suche ein.</translation>
-    </message>
-</context>
-<context>
-    <name>TechniqueSheet</name>
-    <message>
-        <source>Close</source>
-        <translation>Schließen</translation>
     </message>
 </context>
 <context>
@@ -3515,6 +3473,17 @@
     <message>
         <source>Discipline</source>
         <translation>Sparte</translation>
+    </message>
+</context>
+<context>
+    <name>notes</name>
+    <message>
+        <source>Photo</source>
+        <translation>Foto</translation>
+    </message>
+    <message>
+        <source>Voice note</source>
+        <translation>Sprachnotiz</translation>
     </message>
 </context>
 </TS>
