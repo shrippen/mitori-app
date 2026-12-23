@@ -185,16 +185,11 @@ QVariantMap todayTile(const StartSnapshot &s)
         const QVariantMap row = v.toMap();
         candidates << Schedule::Candidate{row.value(u"id"_s).toString(), row.value(u"current"_s).toBool()};
     }
-    int unsure = 0;
-    int fresh = 0;
     const QList<Schedule::Due> due = Schedule::due(candidates, s.latest, s.first, s.today, s.intervals);
-    for (const Schedule::Due &d : due) {
-        unsure += d.level == 1 || d.level == 2 ? 1 : 0;
-        fresh += d.level == 0 ? 1 : 0;
-    }
+    const Practice::DueSplit split = Practice::splitDue(due);
     tile[u"due"_s] = int(due.size());
-    tile[u"unsure"_s] = unsure;
-    tile[u"fresh"_s] = fresh;
+    tile[u"unsure"_s] = split.unsure;
+    tile[u"fresh"_s] = split.fresh;
     return tile;
 }
 
@@ -222,14 +217,10 @@ QVariantMap statsTile(const StartSnapshot &s)
 {
     // Days back from today: the calendar's cells (oldest first), the streak.
     QVariantList cells;
-    int days = 0;
-    int techniques = 0;
-    for (int back = StartBoard::kDays - 1; back >= 0; --back) {
-        const int n = s.perDay.value(s.today.addDays(-back));
-        cells << n;
-        days += n > 0 ? 1 : 0;
-        techniques += n;
+    for (int back = Practice::kRecentDays - 1; back >= 0; --back) {
+        cells << s.perDay.value(s.today.addDays(-back));
     }
+    const Practice::Recent recent = Practice::recent(s.perDay, s.today);
 
     // A day not practised yet does not break the streak: it counts from yesterday.
     int streak = 0;
@@ -241,7 +232,7 @@ QVariantMap statsTile(const StartSnapshot &s)
         ++streak;
     }
 
-    return {{u"ready"_s, true}, {u"days"_s, days}, {u"techniques"_s, techniques}, {u"streak"_s, streak}, {u"cells"_s, cells}};
+    return {{u"ready"_s, true}, {u"days"_s, recent.days}, {u"techniques"_s, recent.techniques}, {u"streak"_s, streak}, {u"cells"_s, cells}};
 }
 
 QVariantMap coursesTile(const StartSnapshot &s)

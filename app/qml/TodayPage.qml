@@ -33,9 +33,10 @@ Kirigami.ScrollablePage {
     // Re-read after every rating and when the intervals change.
     readonly property var due: Practice.revision >= 0 && Practice.intervals.length === 4 && Practice.today.getTime() > 0
                                ? Practice.due(Programme.practiceEntries(discipline, grade)) : []
-    readonly property int unsure: due.filter(r => r.level === 1 || r.level === 2).length
-    readonly property int longAgo: due.filter(r => r.level >= 3).length
-    readonly property int fresh: due.filter(r => r.level === 0).length
+    readonly property var split: Practice.dueSplit(due)
+    readonly property int unsure: split.unsure
+    readonly property int longAgo: split.longAgo
+    readonly property int fresh: split.fresh
     // The due ones with a video on the device; the hint counts the others (a card in the training).
     readonly property var playable: due.filter(r => Playlists.playable(Videos, r))
     // An exam planned in this discipline (Courses): its hint leads to the mock exam.

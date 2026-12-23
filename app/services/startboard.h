@@ -65,8 +65,6 @@ class StartBoard : public QObject
     Q_PROPERTY(bool ready READ ready NOTIFY tilesChanged)
 
 public:
-    // How many days the statistics tile's calendar shows.
-    static constexpr int kDays = 30;
     // The pause that gathers a burst of changes into one run.
     static constexpr int kPauseMs = 40;
 

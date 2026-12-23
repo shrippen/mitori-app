@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 import Mitori
 import "grades.js" as Grades
 import "practicedays.js" as PracticeDays
+import "rounds.js" as Rounds
 
 // Statistics (clickdummy "Statistik"): the last 30 days in two figures, the practice days of the
 // last half year on a calendar, and how each grade of a discipline sits. A technique counts once
@@ -27,13 +28,8 @@ Kirigami.ScrollablePage {
         Practice.today
         return new Date()
     }
-    readonly property var last30: {
-        const first = new Date(page.todayDate)
-        first.setDate(first.getDate() - 29)
-        const from = heat.isoDay(first)
-        const days = Object.keys(page.perDay).filter(d => d >= from)
-        return { days: days.length, techniques: days.reduce((sum, d) => sum + page.perDay[d], 0) }
-    }
+    // {days, techniques}; re-read as perDay.
+    readonly property var last30: Practice.revision >= 0 && Practice.today.getTime() > 0 ? Practice.recentPractice() : ({})
     property string discipline: Programme.discipline
     // The grades passed in the discipline, oldest first, and its next planned exam.
     readonly property var passed: MyGrades.revision >= 0 ? MyGrades.grades.filter(g => g.discipline === discipline).reverse() : []
@@ -42,8 +38,7 @@ Kirigami.ScrollablePage {
     readonly property var rounds: Practice.revision >= 0 ? Practice.rounds(discipline, 8) : []
 
     function averageText(value) {
-        const rounded = Math.round(value * 10) / 10
-        return Number.isInteger(rounded) ? String(rounded) : rounded.toLocaleString(Qt.locale(), "f", 1)
+        return Rounds.averageText(value)
     }
     function roundText(round) {
         const grade = Programme.grades(page.discipline).find(g => g.id === round.grade)

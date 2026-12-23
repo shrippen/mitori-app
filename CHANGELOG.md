@@ -17,6 +17,7 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 - All pages: grades, headings and rows begin on one line, titles in lists stand below each other, and sections have the same room between them. Another grade, discipline, group or exam question fades in instead of snapping; with animations switched off it changes at once. Bold text keeps the style's own typeface.
 - Rating boxes, empty dots, the rest of a progress bar and, in Shinki, a switch that is off have an edge that stands out (3:1 or more, before 1.3:1). The keyboard focus stands out in Breeze and Material too.
 - Keyboard: the grades (and the filters of "All notes") are one stop of the Tab key, Left and Right go from one to the next. In the programme on a wide window F6 goes from the list to the player beside it and back; before it took up to 29 Tabs.
+- The average of an exam round is written with one decimal everywhere: the statistics say "3.0", as the exam page does, not "3", and the axis of their chart is written the same way.
 
 #### Fixed
 - Video player: after you typed a note, erased it and moved on, your next note could land on the earlier technique. A word the keyboard had not finished yet now stays with its technique and is saved there.
@@ -49,6 +50,7 @@ Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten f�
 - Alle Seiten: Grade, Überschriften und Zeilen beginnen auf einer Linie, Titel in Listen stehen untereinander, und Abschnitte haben denselben Abstand. Ein anderer Grad, eine andere Sparte, Gruppe oder Prüfungsfrage blendet ein, statt umzuspringen; ohne Animationen wechselt sie sofort. Fetter Text behält die Schrift des Stils.
 - Bewertungskästchen, leere Punkte, der Rest eines Fortschrittsbalkens und in Shinki ein ausgeschalteter Schalter haben einen Rand, der sich abhebt (mindestens 3:1, vorher 1,3:1). Auch in Breeze und Material hebt sich der Tastaturfokus ab.
 - Tastatur: Die Grade (und die Filter von „Alle Notizen“) sind ein einziger Halt der Tab-Taste, die Pfeiltasten links und rechts gehen von einem zum nächsten. Im Programm auf einem breiten Fenster springt F6 von der Liste zum Player daneben und zurück; vorher brauchte es bis zu 29-mal Tab.
+- Der Durchschnitt einer Prüfungsrunde steht überall mit einer Nachkommastelle: in der Statistik „3,0“ wie auf der Prüfungsseite, nicht „3“; die Achse ihres Diagramms ebenso.
 
 #### Behoben
 - Videoplayer: Wer eine Notiz tippte, wieder löschte und weiterging, fand die nächste Notiz womöglich bei der früheren Technik. Ein Wort, das die Tastatur noch nicht fertig hatte, bleibt jetzt bei seiner Technik und wird dort gespeichert.
