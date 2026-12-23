@@ -35,6 +35,8 @@ Beleg: `app/services/backup.cpp:294-295`, `app/store/userdata.h:10-17`
 
 ### 3. Dieselben Zahlen werden an zwei Stellen berechnet oder verschieden geschrieben.
 
+Behoben: #232
+
 Die Aufteilung der fälligen Techniken in „unsicher“ und „neu“ und die Übungstage der letzten 30 Tage rechnen das Startmenü und die Seite dahinter je selbst aus. Wer eine der Regeln ändert, bekommt sonst im Menü eine andere Zahl als auf der Seite. Der Durchschnitt einer Prüfungsrunde wird einmal berechnet, aber verschieden geschrieben: Ein glatter Wert heißt in der Statistik „3“, im Prüfungsmodus „3,0“.
 
 Vorschlag: Die Zählregeln stehen einmal in einem Dienst, den Menü und Seiten fragen; der Durchschnitt bekommt eine gemeinsame Schreibweise. Welche gilt, ist eine kleine sichtbare Änderung und zu entscheiden. Aufwand klein bis mittel. Risiko gering; für die Aufteilung auf „Heute üben“ fehlt ein Test.
