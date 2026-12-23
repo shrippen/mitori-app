@@ -34,7 +34,7 @@ TestCase {
         return grades.reduce((rows, g) => rows.concat(Programme.entries(discipline, g.id)), []).filter(r => r.kind === "entry")
     }
 
-    // Nine techniques of 5th Kyu are an "Ikkyo": a note's hit says which one it is about.
+    // Nine techniques of 5th Kyu are an "Ikkyo": a note's hit names the attack too.
     function test_note() {
         const all = techniques("aikido")
         const varied = all.find(r => r.extra && !r.nr && r.attackExtra)
