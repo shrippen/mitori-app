@@ -12,7 +12,7 @@ import "technique.js" as Technique
 // Notes on a technique (clickdummy "Notizen"): by day, newest day first; a field at the foot
 // adds a note for today. Press and hold a note (or right-click) to change or delete it.
 // Below them the course notes linked to it (⌗ in the notebook); a tap opens one in its notebook.
-// Photos and voice notes come with the platform layer (ROADMAP.md).
+// A note may carry photos and voice notes (app-entscheidungen.md, "Runde 5").
 Kirigami.ScrollablePage {
     id: page
 

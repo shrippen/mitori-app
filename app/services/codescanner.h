@@ -7,7 +7,7 @@
 #include <QtQml/qqmlregistration.h>
 
 // The DVD's code from a camera, for QML. The QR code holds exactly the code as printed in
-// bundle.py's CSV ("7KQ2M-X9HDV-3TAPR-WE6YT", the test data's; ROADMAP.md, step 4). Never logs what it reads.
+// bundle.py's CSV ("7KQ2M-X9HDV-3TAPR-WE6YT", the test data's; app-entscheidungen.md). Never logs what it reads.
 //
 //   open() ──permission (asked now, not at start)──► ready() / refused()
 //   watch(sink) ─frame, one at a time, off the UI thread─► found(code), then it stops

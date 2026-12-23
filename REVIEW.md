@@ -25,7 +25,7 @@ costs data or trust:
   dates or grades.
 - **Stops the app:** a crash, a player that hangs, a missing bundle that
   breaks a page instead of showing the DVD hint.
-- **Lies:** docs, `ROADMAP.md`, `agent.md` or comments the code contradicts.
+- **Lies:** docs, `agent.md` or comments the code contradicts.
 
 ## What to check in particular
 

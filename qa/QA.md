@@ -12,7 +12,7 @@ Feste Journeys je Persona ([`PERSONAS.md`](PERSONAS.md)). Wer einen Ablauf ände
    nicht sichtbar, Knöpfe zu klein, leere Seiten ohne Erklärung, Abstände, Vergleich mit dem Clickdummy.
 4. **Fund notieren:** Stufe (Fehler, Reibung, unlogisch, kosmetisch), Persona, Journey und Schritt, was passierte gegen
    was erwartet war, Beleg. Nur Beobachtetes; Ungetestetes ausdrücklich nennen.
-5. **Ergebnis** der Runde in `ROADMAP.md` unter „QA-Runde <Datum>“; Fehler: zuerst ein Test, der fehlschlägt.
+5. **Ergebnis** der Runde als Bericht in `qa/RUNDE-<n>.md` (Skill `qa-personas`); Fehler: zuerst ein Test, der fehlschlägt.
 
 **Videos bleiben privat:** Bilder mit einem Videobild verlassen den Rechner nie (`agent.md`).
 

@@ -16,7 +16,7 @@ the owner's machine has the rules through the global `CLAUDE.md` already and rea
 Prüfungsprogramme von Aikido Shinki Rengo, Daitoryu und Itto-den Shinki Toho aus einer Quelle:
 (a) das gedruckte Heft (LaTeX), (b) die App Mitori für Android und Plasma Mobile (Qt 6, Kirigami):
 Technik antippen, die Stelle im Prüfungsvideo läuft, Zeitlupe, Schleife, einschätzen, Notizen,
-Prüfungsmodus, Lehrgänge. Plan: `ROADMAP.md`. Entscheidungen zur App: `entwuerfe/app-entscheidungen.md`;
+Prüfungsmodus, Lehrgänge. Plan: Issues auf Gitea. Entscheidungen zur App: `entwuerfe/app-entscheidungen.md`;
 Vorlage der Oberfläche: der Clickdummy `entwuerfe/clickdummy/index.html` (Telefon und Tablet quer).
 
 ## Aufbau
