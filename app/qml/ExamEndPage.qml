@@ -54,13 +54,17 @@ Kirigami.ScrollablePage {
         stack.push(Qt.resolvedUrl("StatsPage.qml"), { discipline: page.discipline })
     }
 
-    // Back after a rating asks first: it drops the round.
+    // Back and the window's close after a rating ask first: they drop the round. Discarded: no
+    // second question as the window tries again.
+    property bool dropped: false
+    readonly property LeaveDialog leaveAsk: discardDialog
     LeaveDialog {
         id: discardDialog
 
         objectName: "discardDialog"
         stackPage: page
-        asking: page.started
+        asking: page.started && !page.dropped
+        discard: () => page.dropped = true
         title: qsTr("Discard the round?")
         rejectText: qsTr("Keep the round")
         text: qsTr("Your ratings of this round are not kept.")

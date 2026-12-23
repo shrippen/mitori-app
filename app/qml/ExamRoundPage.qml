@@ -35,7 +35,10 @@ Kirigami.Page {
         }
     ]
 
-    // Past the first point there is something to lose: the action and Back ask first.
+    // Past the first point there is something to lose: the action, Back and the window's close
+    // ask first. Discarded: no second question as the window tries again.
+    property bool dropped: false
+    readonly property LeaveDialog leaveAsk: cancelDialog
     function cancel() {
         cancelDialog.leaveOrAsk()
     }
@@ -44,7 +47,8 @@ Kirigami.Page {
 
         objectName: "cancelRoundDialog"
         stackPage: page
-        asking: page.index > 0
+        asking: page.index > 0 && !page.dropped
+        discard: () => page.dropped = true
         title: qsTr("Discard the round?")
         rejectText: qsTr("Keep the round")
         text: qsTr("You are at point %1 of %2. Nothing has been rated yet, the round is simply dropped.").arg(page.index + 1).arg(page.points.length)
