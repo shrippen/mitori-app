@@ -139,7 +139,6 @@ private:
     QVariantList shinkiTohoEntries(const QString &grade) const;
 
     Catalog m_catalog;
-    Catalog::Language m_language;
     int m_revision = 0;
     // Built on first use, in the language of then (entry()).
     mutable QHash<QString, QVariantMap> m_entryIndex;

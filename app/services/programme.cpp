@@ -57,14 +57,9 @@ Programme::Programme(QObject *parent)
 Programme::Programme(const Catalog &catalog, QObject *parent)
     : QObject(parent)
     , m_catalog(catalog)
-    , m_language(Catalog::language())
 {
     // A new language may bring the data's other one.
-    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, [this] {
-        if (m_language == Catalog::language()) {
-            return;
-        }
-        m_language = Catalog::language();
+    connect(&Catalog::notifier(), &CatalogNotifier::dataLanguageChanged, this, [this] {
         ++m_revision;
         emit textsChanged();
     });

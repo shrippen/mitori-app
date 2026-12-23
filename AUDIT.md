@@ -17,6 +17,8 @@ Das Repo ist gut wartbar und seit dem letzten Audit vom selben Tag etwas besser 
 
 ### 1. Die Prüfungsrunde baut die Frage „Verwerfen?“ selbst, und beim Schließen des Fensters fehlt sie.
 
+Behoben: #229, #230
+
 Für „vor dem Verlassen fragen“ gibt es einen gemeinsamen Baustein. Die Prüfungsrunde und ihre Bewertungsseite haben stattdessen je einen eigenen Dialog. Das Fenster fragt beim Schließen nur Seiten mit dem gemeinsamen Baustein, es schließt also ohne Frage, auch wenn schon Techniken eingeschätzt sind. Wer das Verhalten beim Verlassen ändert, muss drei Stellen kennen.
 
 Vorschlag: Beide Seiten benutzen den Baustein. Die Frage beim Schließen ist neues Verhalten und bekommt mit ihrem Testfall einen eigenen PR. Aufwand klein. Risiko gering; Tests für Zurück und Verwerfen gibt es, für das Schließen während einer Runde nicht.
@@ -76,6 +78,8 @@ Vorschlag: Der Prüfungsdienst sagt, ob nur die Technik gezeigt wird; der Dienst
 Beleg: `app/qml/ExamRoundPage.qml:137`, `app/services/exam.cpp:15,139-157`, `app/qml/TechniqueBody.qml:38-39`, `app/qml/playlists.js:6,15`, `app/catalog/lessons.h:30-31`
 
 ### 8. Vier Dienste prüfen jeder für sich, ob sich die Sprache wirklich geändert hat.
+
+Behoben: #231
 
 Ein Sprachwechsel löst mehrere Meldungen aus. Programm, Lehrgänge, Glossar und Videopakete verwerfen Wiederholungen mit demselben Block. Ein neuer Dienst mit übersetzten Daten muss ihn abschreiben.
 

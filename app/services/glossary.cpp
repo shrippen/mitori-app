@@ -31,17 +31,12 @@ Glossary::Glossary(QObject *parent)
 Glossary::Glossary(const Catalog &catalog, const QString &engine, QObject *parent)
     : QObject(parent)
     , m_catalog(catalog)
-    , m_language(Catalog::language())
     , m_speaker(new Speaker(engine, this))
 {
     load();
     connect(m_speaker, &Speaker::stateChanged, this, &Glossary::speechChanged);
     // A new language may bring the data's other one.
-    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, [this] {
-        if (m_language == Catalog::language()) {
-            return;
-        }
-        m_language = Catalog::language();
+    connect(&Catalog::notifier(), &CatalogNotifier::dataLanguageChanged, this, [this] {
         load();
         emit wordsChanged();
     });
@@ -54,7 +49,7 @@ void Glossary::load()
     m_words.clear();
     m_texts.clear();
     m_source = m_catalog.glossarySource();
-    const bool english = m_language == Catalog::Language::English;
+    const bool english = Catalog::language() == Catalog::Language::English;
     for (const QVariant &w : m_catalog.glossary()) {
         const QVariantMap entry = w.toMap();
         const QString word = entry.value(QStringLiteral("wort")).toString();
