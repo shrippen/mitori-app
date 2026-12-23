@@ -4,10 +4,8 @@
 exclude	app/qml/Kante/*
 exclude	entwuerfe/*
 exclude	*.ts
-app/catalog/lessons.cpp	Lessons::refresh	ccn=18 length=91
 app/qml/ProgrammeKeys.qml	scrollKey	nesting=5
 app/qml/SearchPage.qml	openRow	nesting=6
-app/services/backup.cpp	Backup::merge	ccn=19
 app/services/bundles.cpp	Bundles::bundles	ccn=19
 app/services/searchkey.h	NamedIn::endsClause	ccn=20
 app/services/searchkey.h	searchExcerpt	ccn=22
