@@ -33,10 +33,9 @@ ColumnLayout {
     property bool inPane: false
     readonly property bool hasVideo: playable && !!entry.video
     readonly property bool hasComment: !!entry.comment
-    // A technique of a Lernpaket (Lessons::kDiscipline): it has a description and may name the same
-    // technique in the exam programme.
-    readonly property string lessonDiscipline: "lern"        // the discipline of a Lernpaket's techniques (Lessons::kDiscipline)
-    readonly property bool lesson: entry.discipline === lessonDiscipline
+    // A technique of a Lernpaket: it has a description and may name the same technique in the exam
+    // programme.
+    readonly property bool lesson: !!entry.id && Library.isLesson(entry.id)
     readonly property var programmeIds: lesson ? (entry.wie || []).filter(id => Programme.techniqueLabel(id) !== "") : []
     // The learning-video techniques of the installed packages that name this exam entry. Library.packages
     // stands for Library's changed signal: a package came or went, or the language changed.

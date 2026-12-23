@@ -102,6 +102,11 @@ void Exam::setSamples(bool samples)
     emit settingsChanged();
 }
 
+bool Exam::techniqueOnly(const QString &discipline) const
+{
+    return discipline == kShinkiToho;
+}
+
 QVariantList Exam::grades(const QString &discipline) const
 {
     QVariantList result;

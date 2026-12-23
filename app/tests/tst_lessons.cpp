@@ -216,6 +216,17 @@ private slots:
         QVERIFY(Lessons::shared().entry(u"lern/test-lesson/irimi"_s).isEmpty());
     }
 
+    // A Lernpaket's technique is told by its id, also one of a package that is not installed.
+    void isLesson()
+    {
+        const Library library;
+        QVERIFY(library.isLesson(u"lern/test-lesson/irimi"_s));
+        QVERIFY(library.isLesson(u"lern/nobody/nothing"_s));
+        QVERIFY(!library.isLesson(u"aikido/k5/irimi-nage-2"_s));
+        QVERIFY(!library.isLesson(u"lern"_s));
+        QVERIFY(!library.isLesson(QString()));
+    }
+
     // The player's list: the package's entries with a video on the device, around the one asked for.
     void libraryAround()
     {
