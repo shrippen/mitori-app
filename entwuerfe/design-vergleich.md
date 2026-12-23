@@ -271,9 +271,8 @@ F. Ruhe und Bewegung
   Qt-Controls-Style (`QQuickStyle`). Ohne ihn bleiben die Plattform-Controls (gerundet, blau) –
   Punkt 3 in Abschnitt 3. Braucht Shinki einen eigenen Controls-Style, oder bleiben die
   Plattform-Controls und die Shinki-Seiten steuern sie nur an?
-- **Welche der Punkte 1-29 sind Termine?** Der `ROADMAP.md` führt die offenen Punkte; dieser
-  Vergleich passt als Zeile in Schritt 3 („Prüfen und Lernen") oder als eigener Schritt
-  („Look: Shinki fertig machen").
+- **Welche der Punkte 1-29 sind Termine?** Die offenen Punkte stehen in den Issues auf Gitea; dieser
+  Vergleich passt dort als Punkt oder als eigenes Issue („Look: Shinki fertig machen").
 
 
 27. **Keine UI-Tests für die Shinki-Varianten.** `app/tests/qml/tst_ui.qml` prüft Look-Bausteine

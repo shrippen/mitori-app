@@ -34,11 +34,25 @@ Ergänzt `app-konzept.html` (Stand 2). Stand 01.11.2026.
   (getrennt vom App-Update-Check).
 - Neukodieren und Remastern macht der Owner von Hand (`bundle.py build --fertig`, Owner, 06.11.2026).
 - Zustimmung des Verbands holt der Nutzer selbst ein.
+- **Inhalt des QR-Codes**: genau der Code in der gruppierten Form, wie ihn `tools/bundle.py codes` in die erste Spalte
+  der CSV schreibt (23 Zeichen, ASCII), sonst nichts: keine URL, kein Präfix. Beim Druck der Einleger diesen Text
+  codieren. Tippen bleibt der Hauptweg; ein Scan läuft wie getippt. Ein QR-Code ohne gültigen Code (Länge, Zeichen,
+  Prüfzeichen) bekommt einen Satz, die Kamera läuft weiter. Der Code wird nie geloggt.
+- **Lernpakete** (Owner, 10.11.2026): Video-Bundles mit eigenen Techniken, ohne Prüfungsbezug, ein Code je Paket.
+  Format in mitori-daten `tools/lernpakete.md`; die Pakete liegen nicht im öffentlichen Repo.
 
 ## Sicherung
 
 Alle drei Wege: **Export/Import** als Datei, **Android Auto Backup**, **WebDAV/Nextcloud**.
 Syncthing entfällt als eigener Weg (geht über den Export-Ordner).
+
+- Einlesen führt zusammen; **Ersetzen** geht auch, nach einer zweiten Rückfrage mit Zahlen (Besitzer, 06.11.2026).
+- Ersetzen läuft in einer Transaktion über beide Datenbanken, die Medien davor. Unter WAL gilt das je Datei: ein
+  Absturz im Commit kann nur eine ersetzen, erneut ersetzen behebt es (Besitzer, 09.11.2026).
+- Ersetzen schaltet den Abgleich aus: sein Zusammenführen holt zurück, was andere Geräte haben, auch ihre neueren
+  Änderungen und Löschungen. Das Ersetzen wird nicht an sie weitergegeben; Einschätzungen und Prüfungsrunden haben
+  keine Löschmarken.
+- DVD-Codes und Inhaltsschlüssel sind nicht in der Sicherung.
 
 ## Programm (Clickdummy-Runde 1)
 

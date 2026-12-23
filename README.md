@@ -28,7 +28,7 @@ Andere Repos:
 | `mitori-heft` (Schwester) | gedrucktes Heft (LuaLaTeX) |
 | `third_party/mitori-daten` (Submodul) | Daten, Quellen, Werkzeuge, Bundle-Encoder; Pin auf ein Datentag |
 
-Plan: [ROADMAP.md](ROADMAP.md). Regeln für die Arbeit am Repo: [agent.md](agent.md).
+Pläne und Stand: [Issues auf Gitea](https://git.arianw.de/shrippen/mitori-app/issues). Regeln für die Arbeit am Repo: [agent.md](agent.md).
 Daten-Submodul: [mitori-daten](third_party/mitori-daten/README.md).
 
 ## Bauen
