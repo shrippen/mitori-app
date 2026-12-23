@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
 import "grades.js" as Grades
+import "practicedays.js" as PracticeDays
 
 // Statistics (clickdummy "Statistik"): the last 30 days in two figures, the practice days of the
 // last half year on a calendar, and how each grade of a discipline sits. A technique counts once
@@ -35,8 +36,8 @@ Kirigami.ScrollablePage {
     }
     property string discipline: Programme.discipline
     // The grades passed in the discipline, oldest first, and its next planned exam.
-    readonly property var passed: Courses.revision >= 0 ? Courses.grades.filter(g => g.discipline === discipline).reverse() : []
-    readonly property var exam: Courses.revision >= 0 ? Courses.nextExam(discipline) : ({})
+    readonly property var passed: MyGrades.revision >= 0 ? MyGrades.grades.filter(g => g.discipline === discipline).reverse() : []
+    readonly property var exam: MyGrades.revision >= 0 ? MyGrades.nextExam(discipline) : ({})
     // The last eight exam rounds of the discipline, oldest first.
     readonly property var rounds: Practice.revision >= 0 ? Practice.rounds(discipline, 8) : []
 
@@ -47,13 +48,6 @@ Kirigami.ScrollablePage {
     function roundText(round) {
         const grade = Programme.grades(page.discipline).find(g => g.id === round.grade)
         return [grade ? grade.name : round.grade, qsTr("%n technique(s)", "", round.count), qsTr("average")].join(" · ")
-    }
-
-    // Techniques on a day as a level of the calendar: 1–2, 3–5, 6–9, 10 and more (finer than the
-    // clickdummy's 1–4 … 13+: a session rates a handful of techniques).
-    readonly property var bounds: [1, 3, 6, 10]
-    function levelOf(count) {
-        return page.bounds.filter(b => count >= b).length
     }
 
     // On a tablet sideways: two columns in a page of its own width, in the middle.
@@ -127,7 +121,7 @@ Kirigami.ScrollablePage {
                         levels: {
                             const l = {}
                             for (const d in page.perDay) {
-                                l[d] = page.levelOf(page.perDay[d])
+                                l[d] = PracticeDays.level(page.perDay[d])
                             }
                             return l
                         }
@@ -157,13 +151,9 @@ Kirigami.ScrollablePage {
                     text: qsTr("All years …")
                     onClicked: page.Kirigami.PageStack.push(Qt.resolvedUrl("YearsPage.qml"))
                 }
-                LookLegend {
+                PracticeLegend {
+                    objectName: "statsLegend"
                     Layout.fillWidth: true
-                    model: [{ color: Look.levelColor(0), text: qsTr("no practice") },
-                            { color: Look.levelColor(1), text: qsTr("1–2 techniques") },
-                            { color: Look.levelColor(2), text: "3–5" },
-                            { color: Look.levelColor(3), text: "6–9" },
-                            { color: Look.levelColor(4), text: qsTr("10 and more") }]
                 }
             }
         }

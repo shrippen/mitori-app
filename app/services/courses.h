@@ -20,8 +20,7 @@
 // made from an event or by hand (a private training, a guest teacher). `revision` grows with
 // every change, so bindings that read notebooks or entries follow.
 //
-// Also the user's grades (Meine Grade) and the exams planned on courses: the waiting time before
-// the next grade comes from the programme data (`wartezeit` of a grade, tools/daten.py).
+// The user's grades and the exam plan are in the same book; MyGrades serves them.
 //
 // Days as "YYYY-MM-DD" (a QDate reaches JS as midnight UTC, the day before west of UTC).
 //
@@ -30,8 +29,7 @@
 //   CourseBook (SQLite)    ──►  notebooks     [{uid, calendarUid, title, first, last, …, entries}]
 //                               entries(uid)  [{uid, text, created, changed, media, techniques (ids)}]
 //                               linkedEntries(technique)  [{uid, text, media, created, course, title, first, last}]
-//                               grades        [{uid, discipline, grade, name, day, place}]
-//   + catalog (grade order, waiting times) ──►  nextGrade, waiting, nextExam
+//   + catalog (grade order, waiting times) ──►  MyGrades
 class Courses : public QObject
 {
     Q_OBJECT
@@ -40,8 +38,6 @@ class Courses : public QObject
     Q_PROPERTY(int revision READ revision NOTIFY changed)
     Q_PROPERTY(QVariantList upcoming READ upcoming NOTIFY calendarChanged)
     Q_PROPERTY(QVariantList notebooks READ notebooks NOTIFY changed)
-    // Passed grades, the latest day first: {uid, discipline, grade, name, day, place}.
-    Q_PROPERTY(QVariantList grades READ grades NOTIFY changed)
     Q_PROPERTY(CalendarState calendarState READ calendarState NOTIFY calendarChanged)
     // When the calendar was last loaded from the network (local time), or invalid.
     Q_PROPERTY(QDateTime calendarLoaded READ calendarLoaded NOTIFY calendarChanged)
@@ -54,16 +50,6 @@ public:
     // As StoredDownload::State, for QML.
     enum class CalendarState { Empty, Loading, Ready, Failed };
     Q_ENUM(CalendarState)
-    // How a grade's waiting time stands (waiting()):
-    //   First      the first grade, no waiting time
-    //   FromStart  `years` after the start of training (no day known to the app)
-    //   Unknown    `years` after `previous`, which is not entered
-    //   Earliest   from `earliest` on (no exam day given)
-    //   Fits       the exam day is on or after `earliest`
-    //   TooEarly   the exam day is before `earliest`
-    enum class Wait { First, FromStart, Unknown, Earliest, Fits, TooEarly };
-    Q_ENUM(Wait)
-
     explicit Courses(QObject *parent = nullptr);
     // For tests: a database file, a calendar source (file:// or http) and a catalog of their own.
     Courses(const QString &path, const QUrl &calendar, const QString &cache, const Catalog &catalog,
@@ -73,7 +59,6 @@ public:
     int revision() const { return m_revision; }
     QVariantList upcoming() const;
     QVariantList notebooks() const;
-    QVariantList grades() const;
     CalendarState calendarState() const { return CalendarState(m_calendar.state()); }
     QDateTime calendarLoaded() const { return m_calendar.loaded().toLocalTime(); }
     QString errorString() const { return m_error; }
@@ -94,29 +79,6 @@ public:
     Q_INVOKABLE bool remove(const QString &uid);
     // One notebook as in `notebooks`, or an empty map.
     Q_INVOKABLE QVariantMap notebook(const QString &uid) const;
-
-    // A passed grade, day as "YYYY-MM-DD"; the same grade again corrects day and place.
-    Q_INVOKABLE bool addGrade(const QString &discipline, const QString &grade, const QString &day, const QString &place);
-    Q_INVOKABLE bool removeGrade(const QString &uid);
-    // The grades one can take in a discipline, in order: {id, name, passed}.
-    Q_INVOKABLE QVariantList ladder(const QString &discipline) const;
-    // The grade after the highest one passed (the first without any), or "" after the last.
-    Q_INVOKABLE QString nextGrade(const QString &discipline) const;
-    // The waiting time before a grade: {state (Wait), years, previous (name; for a time from the start
-    // of training ""), earliest ("YYYY-MM-DD" or "")}; `day` ("YYYY-MM-DD", optional) is the planned exam day it is checked against.
-    Q_INVOKABLE QVariantMap waiting(const QString &discipline, const QString &grade, const QString &day = {}) const;
-    // When training began in a discipline ("YYYY-MM-DD", "" unknown), and setting it ("" removes);
-    // whether a grade's waiting time there counts from it (Shinki Toho Shoden).
-    Q_INVOKABLE QString trainingStart(const QString &discipline) const;
-    Q_INVOKABLE bool setTrainingStart(const QString &discipline, const QString &day);
-    Q_INVOKABLE bool countsFromStart(const QString &discipline) const;
-
-    // Plans an exam on a notebook's course; an empty grade removes it.
-    Q_INVOKABLE bool planExam(const QString &uid, const QString &discipline, const QString &grade);
-    // The next planned exam whose course has not ended (of a discipline, or of any with ""):
-    // {course, title, place, first, discipline, grade, name, days (from today to the first day,
-    // 0 while it runs)}, or an empty map.
-    Q_INVOKABLE QVariantMap nextExam(const QString &discipline = {}) const;
 
     Q_INVOKABLE QVariantList entries(const QString &course) const;
     // The entries whose text holds every word of the query (SearchText rules), newest first, at most
@@ -174,11 +136,10 @@ signals:
     void calendarChanged();
     void errorChanged();
 
-protected:
-    // The grades' names follow the data's language (Catalog): a change of it is a change here.
-    bool eventFilter(QObject *watched, QEvent *event) override;
-
 private:
+    // Works on the same book, revision and error, so both see each other's changes.
+    friend class MyGrades;
+
     bool takeCalendar(const QByteArray &data);
     bool saved(bool ok, const QString &what);
     void dropCopy(const QString &uid);

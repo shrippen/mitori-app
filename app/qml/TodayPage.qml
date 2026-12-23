@@ -5,9 +5,9 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
-import "playlists.js" as Playlists
 import "grades.js" as Grades
 import "technique.js" as Technique
+import "practicedays.js" as PracticeDays
 
 // Today's practice (clickdummy "Heute üben"): one discipline per session, up to the practice
 // grade (from "My grades" or chosen here). Due is what is unsure or long unpractised (days per level, set
@@ -25,7 +25,7 @@ Kirigami.ScrollablePage {
     readonly property var grades: Programme.grades(discipline)
     readonly property string grade: PracticeGrade.revision >= 0 ? PracticeGrade.grade(discipline) : ""
     readonly property bool manualGrade: PracticeGrade.revision >= 0 && PracticeGrade.manual(discipline)
-    readonly property bool anyPassed: Courses.revision >= 0 && Courses.ladder(discipline).some(g => g.passed)
+    readonly property bool anyPassed: MyGrades.revision >= 0 && MyGrades.ladder(discipline).some(g => g.passed)
     readonly property string gradeName: (grades.find(g => g.id === grade) || {}).name || ""
     // The calendar of the last 12 weeks (clickdummy "Heute"); the levels as in the statistics.
     readonly property var perDay: Practice.revision >= 0 && Practice.today.getTime() > 0 ? Practice.practisedPerDay(84) : ({})
@@ -38,7 +38,7 @@ Kirigami.ScrollablePage {
     // The due ones with a video on the device; the hint counts the others (a card in the training).
     readonly property var playable: due.filter(r => !!r.video && Videos.available(r.video.video))
     // An exam planned in this discipline (Courses): its hint leads to the mock exam.
-    readonly property var exam: Courses.revision >= 0 ? Courses.nextExam(discipline) : ({})
+    readonly property var exam: MyGrades.revision >= 0 ? MyGrades.nextExam(discipline) : ({})
     // The due rows and the interval fields are made (they come after the page is drawn).
     readonly property bool built: below.status === Loader.Ready
 
@@ -63,9 +63,7 @@ Kirigami.ScrollablePage {
     function openSheet(entry) {
         sheetLoader.active = true
         const sheet = sheetLoader.item as TechniqueSheet
-        sheet.entry = entry
-        sheet.playable = !!entry.video && Videos.available(entry.video.video)
-        sheet.open()
+        sheet.show(entry)
     }
 
     // Every due technique; one without a video on the device shows as a card in the player. What
@@ -202,10 +200,9 @@ Kirigami.ScrollablePage {
                     objectName: "todayHeatmap"
                     weeks: Tablet.tight(page.width) ? 8 : 12
                     levels: {
-                        const bounds = [1, 3, 6, 10]
                         const l = {}
                         for (const d in page.perDay) {
-                            l[d] = bounds.filter(b => page.perDay[d] >= b).length
+                            l[d] = PracticeDays.level(page.perDay[d])
                         }
                         return l
                     }
@@ -224,14 +221,9 @@ Kirigami.ScrollablePage {
                     }
                     Accessible.name: qsTr("Practice days of the last %1 weeks").arg(weeks)
                 }
-                LookLegend {
+                PracticeLegend {
                     objectName: "todayLegend"
                     Layout.fillWidth: true
-                    model: [{ color: Look.levelColor(0), text: qsTr("no practice") },
-                            { color: Look.levelColor(1), text: qsTr("1–2 techniques") },
-                            { color: Look.levelColor(2), text: "3–5" },
-                            { color: Look.levelColor(3), text: "6–9" },
-                            { color: Look.levelColor(4), text: qsTr("10 and more") }]
                 }
             }
         }
@@ -327,17 +319,8 @@ Kirigami.ScrollablePage {
         active: false
 
         sourceComponent: TechniqueSheet {
-            id: sheet
-
             objectName: "techniqueSheet"
-            onPlayRequested: entry => {
-                sheet.close()
-                const window = page.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow
-                window.pageStack.push(Qt.resolvedUrl("PlayerPage.qml"), Playlists.around(Programme, Videos, Library, entry))
-            }
-            onCommentRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("CommentPage.qml"), { entry: entry })
-            onNotesRequested: entry => page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: entry })
-            onVideosRequested: page.Kirigami.PageStack.push(Qt.resolvedUrl("VideosPage.qml"))
+            host: page
         }
     }
 }

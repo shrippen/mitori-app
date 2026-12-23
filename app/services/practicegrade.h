@@ -5,7 +5,7 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
-class Courses;
+class MyGrades;
 class Programme;
 class QJSEngine;
 class QQmlEngine;
@@ -13,7 +13,7 @@ class QQmlEngine;
 // The grade a student practises up to, per discipline: what the start menu, today's practice and
 // the exam mode use. Browsing (programme page, technique map) keeps its own state on the page.
 //
-//   Courses::nextGrade ──► suggested ──┐
+//   MyGrades::nextGrade ──► suggested ──┐
 //   setGrade (by hand) ──► chosen ─────┴──► grade(discipline)
 //
 // A choice holds until a grade passed later moves the suggestion past it:
@@ -33,9 +33,9 @@ class PracticeGrade : public QObject
     Q_PROPERTY(int revision READ revision NOTIFY changed)
 
 public:
-    // The app's: the engine's Programme and Courses.
+    // The app's: the engine's Programme and MyGrades.
     static PracticeGrade *create(QQmlEngine *engine, QJSEngine *);
-    PracticeGrade(Programme *programme, Courses *courses, QObject *parent = nullptr);
+    PracticeGrade(Programme *programme, MyGrades *myGrades, QObject *parent = nullptr);
 
     int revision() const { return m_revision; }
 
@@ -56,7 +56,7 @@ private:
     void readNextGrades();
 
     Programme *m_programme;
-    Courses *m_courses;
+    MyGrades *m_myGrades;
     QHash<QString, QString> m_nextGrades;
     int m_revision = 0;
 };

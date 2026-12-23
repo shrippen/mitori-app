@@ -11,7 +11,6 @@
 #include <QUuid>
 #include <QVariant>
 
-#include "writeahead.h"
 
 namespace {
 
@@ -40,149 +39,78 @@ PracticeLog::Note note(const QSqlQuery &q)
     return n;
 }
 
-
-// Whether a table has a column (a step that adds one runs again on a file set back by hand or a
-// test, as the steps with IF NOT EXISTS do).
-bool hasColumn(QSqlQuery &q, const QString &table, const QString &column)
-{
-    q.exec(QStringLiteral("PRAGMA table_info(%1)").arg(table));
-    while (q.next()) {
-        if (q.value(1).toString() == column) {
-            return true;
-        }
-    }
-    return false;
-}
-
 } // namespace
 
 PracticeLog::PracticeLog()
-    : m_connection(QStringLiteral("practicelog-") + QUuid::createUuid().toString(QUuid::WithoutBraces))
+    : m_db(QStringLiteral("practicelog"))
 {
-}
-
-PracticeLog::~PracticeLog()
-{
-    if (QSqlDatabase::contains(m_connection)) {
-        QSqlDatabase::database(m_connection).close();
-        QSqlDatabase::removeDatabase(m_connection);
-    }
-}
-
-bool PracticeLog::open(const QString &path)
-{
-    QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), m_connection);
-    db.setDatabaseName(path);
-    if (!db.open()) {
-        m_error = db.lastError().text();
-        return false;
-    }
-    WriteAhead::enable(db);
-    return migrate();
-}
-
-// user_version holds the schema; each step brings it one version further.
-bool PracticeLog::migrate()
-{
-    QSqlDatabase db = QSqlDatabase::database(m_connection);
-    QSqlQuery q(db);
-    q.exec(QStringLiteral("PRAGMA user_version"));
-    const int version = q.next() ? q.value(0).toInt() : 0;
-    if (version > schemaVersion) {
-        m_error = QCoreApplication::translate("PracticeLog", "it comes from a newer Mitori (schema %1); update Mitori").arg(version);
-        return false;
-    }
-    if (version < 1) {
-        const bool ok = q.exec(QStringLiteral(
-                            "CREATE TABLE IF NOT EXISTS ratings ("
-                            " uid TEXT PRIMARY KEY, entry TEXT NOT NULL, level INTEGER NOT NULL,"
-                            " at INTEGER NOT NULL, device TEXT NOT NULL)"))
-            && q.exec(QStringLiteral("CREATE INDEX IF NOT EXISTS ratings_entry ON ratings (entry, at)"))
-            && q.exec(QStringLiteral("PRAGMA user_version = 1"));
-        if (!ok) {
-            m_error = q.lastError().text();
-            return false;
-        }
-    }
-    if (version < 2) {
-        const bool ok = q.exec(QStringLiteral(
-                            "CREATE TABLE IF NOT EXISTS notes ("
-                            " uid TEXT PRIMARY KEY, entry TEXT NOT NULL, text TEXT NOT NULL,"
-                            " created INTEGER NOT NULL, changed INTEGER NOT NULL, device TEXT NOT NULL,"
-                            " deleted INTEGER NOT NULL DEFAULT 0)"))
-            && q.exec(QStringLiteral("CREATE INDEX IF NOT EXISTS notes_entry ON notes (entry, created)"))
-            && q.exec(QStringLiteral("PRAGMA user_version = 2"));
-        if (!ok) {
-            m_error = q.lastError().text();
-            return false;
-        }
-    }
-    if (version < 3 && !mergeKamae()) {
-        return false;
-    }
-    if (version < 4) {
-        const bool ok = q.exec(QStringLiteral(
-                            "CREATE TABLE IF NOT EXISTS exam_rounds ("
-                            " uid TEXT PRIMARY KEY, at INTEGER NOT NULL, discipline TEXT NOT NULL,"
-                            " grade TEXT NOT NULL, count INTEGER NOT NULL, average REAL NOT NULL,"
-                            " device TEXT NOT NULL)"))
-            && q.exec(QStringLiteral("CREATE INDEX IF NOT EXISTS exam_rounds_discipline ON exam_rounds (discipline, at)"))
-            && q.exec(QStringLiteral("PRAGMA user_version = 4"));
-        if (!ok) {
-            m_error = q.lastError().text();
-            return false;
-        }
-    }
-    // 5: a photo or voice note on a note (the file's name in the media folder, "" for none).
-    if (version < 5) {
-        const bool ok = (hasColumn(q, QStringLiteral("notes"), QStringLiteral("media"))
-                         || q.exec(QStringLiteral("ALTER TABLE notes ADD COLUMN media TEXT NOT NULL DEFAULT ''")))
-            && q.exec(QStringLiteral("PRAGMA user_version = 5"));
-        if (!ok) {
-            m_error = q.lastError().text();
-            return false;
-        }
-    }
-    // 6: the ratings by time (the calendars ask for a year of them; 100000 ratings are a real user).
-    if (version < 6) {
-        const bool ok = q.exec(QStringLiteral("CREATE INDEX IF NOT EXISTS ratings_at ON ratings (at)"))
-            && q.exec(QStringLiteral("PRAGMA user_version = 6"));
-        if (!ok) {
-            m_error = q.lastError().text();
-            return false;
-        }
-    }
-    return true;
 }
 
 // Schema 3: the Kamae exercise of Shinki Toho was 26 entries (shinkitoho/kamae/1 … /26) and is
 // one now (shinkitoho/kamae), practised in one flow. Of its old ratings the weakest of each
 // local day stays (the newest on a tie; a level outside 1..4 never wins): a weak position makes
 // the whole exercise due again sooner. The history keeps one rating a day; the notes move along.
-bool PracticeLog::mergeKamae()
+bool PracticeLog::mergeKamae(QSqlQuery &q)
 {
-    QSqlDatabase db = QSqlDatabase::database(m_connection);
-    QSqlQuery q(db);
-    if (!db.transaction()) {
-        m_error = db.lastError().text();
-        return false;
-    }
-    const bool ok = q.exec(QStringLiteral(
+    return q.exec(QStringLiteral(
                         "DELETE FROM ratings WHERE entry GLOB 'shinkitoho/kamae/*' AND rowid NOT IN ("
                         " SELECT rowid FROM (SELECT rowid, ROW_NUMBER() OVER ("
                         "  PARTITION BY date(at / 1000, 'unixepoch', 'localtime') ORDER BY (level BETWEEN 1 AND 4) DESC, level ASC, at DESC) AS n"
                         "  FROM ratings WHERE entry GLOB 'shinkitoho/kamae/*') WHERE n = 1)"))
         && q.exec(QStringLiteral("UPDATE ratings SET entry = 'shinkitoho/kamae' WHERE entry GLOB 'shinkitoho/kamae/*'"))
-        && q.exec(QStringLiteral("UPDATE notes SET entry = 'shinkitoho/kamae' WHERE entry GLOB 'shinkitoho/kamae/*'"))
-        && q.exec(QStringLiteral("PRAGMA user_version = 3"));
-    if (!ok) {
-        m_error = q.lastError().text();
-        db.rollback();
+        && q.exec(QStringLiteral("UPDATE notes SET entry = 'shinkitoho/kamae' WHERE entry GLOB 'shinkitoho/kamae/*'"));
+}
+
+// The steps from an empty file to the schema of today; one is never changed after its release.
+QList<UserDb::Step> PracticeLog::steps()
+{
+    using namespace Qt::StringLiterals;
+    return {
+        // 1: the ratings.
+        [](QSqlQuery &q) {
+            return UserDb::run(q, {u"CREATE TABLE IF NOT EXISTS ratings ("
+                                   " uid TEXT PRIMARY KEY, entry TEXT NOT NULL, level INTEGER NOT NULL,"
+                                   " at INTEGER NOT NULL, device TEXT NOT NULL)"_s,
+                                   u"CREATE INDEX IF NOT EXISTS ratings_entry ON ratings (entry, at)"_s});
+        },
+        // 2: the notes.
+        [](QSqlQuery &q) {
+            return UserDb::run(q, {u"CREATE TABLE IF NOT EXISTS notes ("
+                                   " uid TEXT PRIMARY KEY, entry TEXT NOT NULL, text TEXT NOT NULL,"
+                                   " created INTEGER NOT NULL, changed INTEGER NOT NULL, device TEXT NOT NULL,"
+                                   " deleted INTEGER NOT NULL DEFAULT 0)"_s,
+                                   u"CREATE INDEX IF NOT EXISTS notes_entry ON notes (entry, created)"_s});
+        },
+        mergeKamae,
+        // 4: the exam rounds.
+        [](QSqlQuery &q) {
+            return UserDb::run(q, {u"CREATE TABLE IF NOT EXISTS exam_rounds ("
+                                   " uid TEXT PRIMARY KEY, at INTEGER NOT NULL, discipline TEXT NOT NULL,"
+                                   " grade TEXT NOT NULL, count INTEGER NOT NULL, average REAL NOT NULL,"
+                                   " device TEXT NOT NULL)"_s,
+                                   u"CREATE INDEX IF NOT EXISTS exam_rounds_discipline ON exam_rounds (discipline, at)"_s});
+        },
+        // 5: a photo or voice note on a note (the file's name in the media folder, "" for none).
+        [](QSqlQuery &q) {
+            return UserDb::hasColumn(q, u"notes"_s, u"media"_s)
+                || q.exec(u"ALTER TABLE notes ADD COLUMN media TEXT NOT NULL DEFAULT ''"_s);
+        },
+        // 6: the ratings by time (the calendars ask for a year of them; 100000 ratings are a real user).
+        [](QSqlQuery &q) { return q.exec(u"CREATE INDEX IF NOT EXISTS ratings_at ON ratings (at)"_s); },
+    };
+}
+
+bool PracticeLog::open(const QString &path)
+{
+    const QList<UserDb::Step> all = steps();
+    Q_ASSERT(all.size() == schemaVersion);
+    const UserDb::Opened opened = m_db.open(path, all);
+    if (opened == UserDb::Opened::Newer) {
+        m_error = QCoreApplication::translate("PracticeLog", "it comes from a newer Mitori (schema %1); update Mitori").arg(m_db.version());
         return false;
     }
-    if (!db.commit()) {
-        m_error = db.lastError().text();
-        db.rollback();
+    if (opened == UserDb::Opened::Failed) {
+        m_error = m_db.errorString();
         return false;
     }
     return true;
@@ -194,7 +122,7 @@ PracticeLog::Rating PracticeLog::add(const QString &entry, int level, const QDat
     if (entry.isEmpty() || level < 1 || level > 4) {
         return r;
     }
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("INSERT INTO ratings (uid, entry, level, at, device) VALUES (?, ?, ?, ?, ?)"));
     const QString uid = QUuid::createUuid().toString(QUuid::WithoutBraces);
     q.addBindValue(uid);
@@ -217,7 +145,7 @@ PracticeLog::Summary PracticeLog::summary() const
     QHash<QString, std::pair<qint64, qint64>> newest;
     QHash<QString, std::pair<qint64, qint64>> oldest;
 
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.setForwardOnly(true);
     // In the table's order: sorted by time through the index, each row was a lookup (3 times slower).
     q.exec(QStringLiteral("SELECT uid, entry, level, at, device, rowid FROM ratings WHERE level BETWEEN 1 AND 4"));
@@ -260,7 +188,7 @@ QHash<QDate, QSet<QString>> PracticeLog::practisedOn(const QDateTime &from, cons
 {
     QHash<QDate, QSet<QString>> entries;
     QSet<QString> ids;      // one copy of each id's text for all days
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.setForwardOnly(true);
     q.prepare(QStringLiteral("SELECT entry, at FROM ratings WHERE level BETWEEN 1 AND 4 AND at >= ? AND at < ? AND substr(entry, 1, ?) = ? ORDER BY at"));
     q.addBindValue(from.toMSecsSinceEpoch());
@@ -287,13 +215,13 @@ QHash<QDate, QSet<QString>> PracticeLog::practisedOn(const QDateTime &from, cons
 
 qint64 PracticeLog::dataVersion() const
 {
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     return q.exec(QStringLiteral("PRAGMA data_version")) && q.next() ? q.value(0).toLongLong() : -1;
 }
 
 QDateTime PracticeLog::firstRating() const
 {
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     if (!q.exec(QStringLiteral("SELECT MIN(at) FROM ratings")) || !q.next() || q.value(0).isNull()) {
         return {};
     }
@@ -303,7 +231,7 @@ QDateTime PracticeLog::firstRating() const
 QList<PracticeLog::Rating> PracticeLog::history(const QString &entry) const
 {
     QList<Rating> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("SELECT uid, entry, level, at, device FROM ratings WHERE entry = ? ORDER BY at, rowid"));
     q.addBindValue(entry);
     q.exec();
@@ -323,7 +251,7 @@ PracticeLog::Note PracticeLog::addNote(const QString &entry, const QString &text
     if (entry.isEmpty() || (text.trimmed().isEmpty() && media.isEmpty())) {
         return n;
     }
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("INSERT INTO notes (uid, entry, text, created, changed, device, media) VALUES (?, ?, ?, ?, ?, ?, ?)"));
     const QString uid = QUuid::createUuid().toString(QUuid::WithoutBraces);
     q.addBindValue(uid);
@@ -344,7 +272,7 @@ PracticeLog::Note PracticeLog::addNote(const QString &entry, const QString &text
 // A note with a photo or voice note may lose its text, one without may not.
 bool PracticeLog::changeNote(const QString &uid, const QString &text, const QDateTime &at)
 {
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("UPDATE notes SET text = ?, changed = ? WHERE uid = ? AND deleted = 0 AND (? <> '' OR media <> '')"));
     q.addBindValue(text.trimmed());
     q.addBindValue(at.toMSecsSinceEpoch());
@@ -359,7 +287,7 @@ bool PracticeLog::changeNote(const QString &uid, const QString &text, const QDat
 
 QString PracticeLog::noteMedia(const QString &uid) const
 {
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("SELECT media FROM notes WHERE uid = ?"));
     q.addBindValue(uid);
     return q.exec() && q.next() ? q.value(0).toString() : QString();
@@ -367,7 +295,7 @@ QString PracticeLog::noteMedia(const QString &uid) const
 
 bool PracticeLog::deleteNote(const QString &uid, const QDateTime &at)
 {
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("UPDATE notes SET deleted = 1, changed = ? WHERE uid = ? AND deleted = 0"));
     q.addBindValue(at.toMSecsSinceEpoch());
     q.addBindValue(uid);
@@ -381,7 +309,7 @@ bool PracticeLog::deleteNote(const QString &uid, const QDateTime &at)
 QList<PracticeLog::Note> PracticeLog::notes(const QString &entry) const
 {
     QList<Note> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.prepare(QStringLiteral("SELECT uid, entry, text, created, changed, device, deleted, media FROM notes"
                              " WHERE entry = ? AND deleted = 0 ORDER BY created, rowid"));
     q.addBindValue(entry);
@@ -395,7 +323,7 @@ QList<PracticeLog::Note> PracticeLog::notes(const QString &entry) const
 QList<PracticeLog::Note> PracticeLog::allNotes() const
 {
     QList<Note> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT uid, entry, text, created, changed, device, deleted, media FROM notes"
                           " WHERE deleted = 0 ORDER BY created DESC, rowid DESC"));
     while (q.next()) {
@@ -406,14 +334,14 @@ QList<PracticeLog::Note> PracticeLog::allNotes() const
 
 int PracticeLog::noteCount() const
 {
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT COUNT(*) FROM notes WHERE deleted = 0"));
     return q.next() ? q.value(0).toInt() : 0;
 }
 
 std::optional<PracticeLog::Note> PracticeLog::newestNote() const
 {
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT uid, entry, text, created, changed, device, deleted, media FROM notes"
                           " WHERE deleted = 0 ORDER BY created DESC, rowid DESC LIMIT 1"));
     return q.next() ? std::optional<Note>(note(q)) : std::nullopt;
@@ -422,7 +350,7 @@ std::optional<PracticeLog::Note> PracticeLog::newestNote() const
 QHash<QString, PracticeLog::Note> PracticeLog::lastNotes() const
 {
     QHash<QString, Note> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT uid, entry, text, created, changed, device, deleted, media FROM notes"
                           " WHERE deleted = 0 ORDER BY created, rowid"));
     while (q.next()) {
@@ -439,7 +367,7 @@ PracticeLog::SavedRound PracticeLog::addRound(const ExamRound &round, const QLis
         m_error = QCoreApplication::translate("PracticeLog", "the round is incomplete");
         return {};
     }
-    QSqlDatabase db = QSqlDatabase::database(m_connection);
+    QSqlDatabase db = m_db.connection();
     if (!db.transaction()) {
         m_error = db.lastError().text();
         return {};
@@ -489,7 +417,7 @@ PracticeLog::SavedRound PracticeLog::addRound(const ExamRound &round, const QLis
 QList<PracticeLog::ExamRound> PracticeLog::rounds(const QString &discipline, int limit) const
 {
     QList<ExamRound> result;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     // The newest `limit`, then turned to oldest first.
     q.prepare(QStringLiteral("SELECT uid, at, discipline, grade, count, average, device FROM exam_rounds"
                              " WHERE discipline = ? ORDER BY at DESC, rowid DESC LIMIT ?"));
@@ -513,7 +441,7 @@ QList<PracticeLog::ExamRound> PracticeLog::rounds(const QString &discipline, int
 QHash<QString, QDateTime> PracticeLog::noteVersions() const
 {
     QHash<QString, QDateTime> versions;
-    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QSqlQuery q(m_db.connection());
     q.exec(QStringLiteral("SELECT uid, changed FROM notes"));
     while (q.next()) {
         versions.insert(q.value(0).toString(), QDateTime::fromMSecsSinceEpoch(q.value(1).toLongLong(), QTimeZone::UTC));
@@ -524,11 +452,8 @@ QHash<QString, QDateTime> PracticeLog::noteVersions() const
 bool PracticeLog::snapshot(const QString &path)
 {
     m_error.clear();
-    QSqlQuery q(QSqlDatabase::database(m_connection));
-    q.prepare(QStringLiteral("VACUUM INTO ?"));
-    q.addBindValue(path);
-    if (!q.exec()) {
-        m_error = q.lastError().text();
+    if (!m_db.snapshot(path)) {
+        m_error = m_db.errorString();
         return false;
     }
     return true;
@@ -552,6 +477,6 @@ bool PracticeLog::merge(const QString &otherPath, TableMerge::Mode mode, TableMe
                    const TableMerge::Watch &watch)
 {
     m_error.clear();
-    QSqlDatabase db = QSqlDatabase::database(m_connection);
+    QSqlDatabase db = m_db.connection();
     return TableMerge::run(db, otherPath, tables(), mode, result, &m_error, nullptr, watch);
 }

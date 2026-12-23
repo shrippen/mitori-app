@@ -6,6 +6,7 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
+import "links.js" as Links
 
 // Videos (clickdummy "Videos", "Code"): the code of a DVD unlocks its bundle, which then loads
 // onto the device; each bundle loads, updates and goes on its own. A removed bundle keeps its
@@ -199,7 +200,7 @@ Kirigami.ScrollablePage {
             Layout.maximumWidth: implicitWidth
             text: qsTr("Order on shinkiryu.de")
             icon.name: "internet-services"
-            onClicked: Qt.openUrlExternally("https://www.shinkiryu.de/shinkiryu/de/DVD.php")
+            onClicked: Qt.openUrlExternally(Links.kDvdShop)
         }
 
         LookSectionLabel {

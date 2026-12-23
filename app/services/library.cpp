@@ -1,10 +1,8 @@
 #include "library.h"
 
 #include "bundleshelf.h"
+#include "catalog.h"
 #include "lessons.h"
-
-#include <QCoreApplication>
-#include <QEvent>
 
 Library::Library(QObject *parent)
     : Library(Lessons::shared(), BundleShelf::shared(), parent)
@@ -18,17 +16,7 @@ Library::Library(const Lessons &lessons, const BundleShelf &shelf, QObject *pare
 {
     connect(&lessons, &Lessons::changed, this, &Library::changed);
     // The packages' texts follow the language.
-    if (auto *app = QCoreApplication::instance()) {
-        app->installEventFilter(this);
-    }
-}
-
-bool Library::eventFilter(QObject *watched, QEvent *event)
-{
-    if (event->type() == QEvent::LanguageChange && watched == QCoreApplication::instance()) {
-        emit changed();
-    }
-    return QObject::eventFilter(watched, event);
+    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, &Library::changed);
 }
 
 QVariantList Library::packages() const

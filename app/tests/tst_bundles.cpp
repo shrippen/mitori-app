@@ -155,13 +155,19 @@ class TstBundles : public QObject
         return unlocked.wait(10000);
     }
 
-    // Unlocks the test bundle and loads it, on `b`.
-    void install(Bundles &b)
+    // Unlocks the test bundle, on `b`.
+    void unlock(Bundles &b)
     {
         waitReady(b);
         QSignalSpy unlocked(&b, &Bundles::unlocked);
         b.unlock(m_code);
         QVERIFY(unlocked.wait(10000));
+    }
+
+    // And loads it.
+    void install(Bundles &b)
+    {
+        unlock(b);
         QSignalSpy installed(&b, &Bundles::installed);
         b.load(u"test-bundle"_s, Bundles::Network::Any);
         QVERIFY(installed.wait(10000));
@@ -292,10 +298,7 @@ private slots:
         const QString root = m_dir.filePath(u"load-shelf"_s);
         {
             Bundles b(manifest, root);
-            waitReady(b);
-            QSignalSpy unlocked(&b, &Bundles::unlocked);
-            b.unlock(m_code);
-            QVERIFY(unlocked.wait(10000));
+            unlock(b);
             QSignalSpy installed(&b, &Bundles::installed);
             b.load(u"test-bundle"_s, Bundles::Network::Any);
             QVERIFY(installed.wait(10000));
@@ -330,15 +333,26 @@ private slots:
     {
         const QString root = m_dir.filePath(u"damaged-shelf"_s);
         Bundles b(publish(u"damaged"_s, true), root);
-        waitReady(b);
-        QSignalSpy unlocked(&b, &Bundles::unlocked);
-        b.unlock(m_code);
-        QVERIFY(unlocked.wait(10000));
+        unlock(b);
         QSignalSpy changed(&b, &Bundles::changed);
         b.load(u"test-bundle"_s, Bundles::Network::Any);
         QTRY_COMPARE_WITH_TIMEOUT(state(b), Bundles::State::Failed, 10000);
         QVERIFY(!b.errorString().isEmpty());
         QVERIFY(BundleShelf(root).path(u"test/v"_s).isEmpty());
+        QVERIFY(!QDir(root + u"/test-bundle.part"_s).exists());
+    }
+
+    // The app quits while a bundle loads: nothing half stays on the disk.
+    void quitWhileLoading()
+    {
+        const QString root = m_dir.filePath(u"quit-shelf"_s);
+        {
+            Bundles b(publish(u"quit"_s), root);
+            unlock(b);
+            b.load(u"test-bundle"_s, Bundles::Network::Any);
+            QCOMPARE(state(b), Bundles::State::Downloading);
+            QVERIFY(QDir(root + u"/test-bundle.part"_s).exists());
+        }
         QVERIFY(!QDir(root + u"/test-bundle.part"_s).exists());
     }
 
@@ -349,10 +363,7 @@ private slots:
         const QUrl manifest = publish(u"update"_s);
         {
             Bundles b(manifest, root);
-            waitReady(b);
-            QSignalSpy unlocked(&b, &Bundles::unlocked);
-            b.unlock(m_code);
-            QVERIFY(unlocked.wait(10000));
+            unlock(b);
             QSignalSpy installed(&b, &Bundles::installed);
             b.load(u"test-bundle"_s, Bundles::Network::Any);
             QVERIFY(installed.wait(10000));
@@ -466,10 +477,7 @@ private slots:
         });
 
         Bundles b(manifest, m_dir.filePath(u"progress-shelf"_s));
-        waitReady(b);
-        QSignalSpy unlocked(&b, &Bundles::unlocked);
-        b.unlock(m_code);
-        QVERIFY(unlocked.wait(10000));
+        unlock(b);
         QSignalSpy changed(&b, &Bundles::changed);
         QSignalSpy installed(&b, &Bundles::installed);
         QElapsedTimer clock;
@@ -504,10 +512,7 @@ private slots:
         const QUrl manifest = publish(u"noaddress"_s);
         editManifest(manifest, [](QJsonObject &o) { setFirstVideo(o, [](QJsonObject &v) { v.remove(u"url"_s); }); });
         Bundles b(manifest, m_dir.filePath(u"noaddress-shelf"_s));
-        waitReady(b);
-        QSignalSpy unlocked(&b, &Bundles::unlocked);
-        b.unlock(m_code);
-        QVERIFY(unlocked.wait(10000));
+        unlock(b);
         b.load(u"test-bundle"_s, Bundles::Network::Any);
         QTRY_COMPARE_WITH_TIMEOUT(state(b), Bundles::State::Failed, 5000);
         QVERIFY(!b.errorString().isEmpty());
@@ -666,10 +671,7 @@ private slots:
             setFirstVideo(o, [&](QJsonObject &v) { v.insert(u"url"_s, u"http://127.0.0.1:%1/test.mvb"_s.arg(server.serverPort())); });
         });
         Bundles b(manifest, m_dir.filePath(u"errorpage-shelf"_s));
-        waitReady(b);
-        QSignalSpy unlocked(&b, &Bundles::unlocked);
-        b.unlock(m_code);
-        QVERIFY(unlocked.wait(10000));
+        unlock(b);
         editManifest(manifest, [&](QJsonObject &o) {
             QJsonArray list = o.value(u"bundles"_s).toArray();
             QJsonObject bundle = list.first().toObject();
@@ -713,10 +715,7 @@ private slots:
         const QString root = m_dir.filePath(u"gone-shelf"_s);
         const QUrl manifest = publish(u"gone"_s);
         Bundles b(manifest, root);
-        waitReady(b);
-        QSignalSpy unlocked(&b, &Bundles::unlocked);
-        b.unlock(m_code);
-        QVERIFY(unlocked.wait(10000));
+        unlock(b);
 
         // The server moved on after this manifest was read.
         const QString current = m_dir.filePath(u"gone-v2.mvb"_s);
@@ -999,10 +998,7 @@ private slots:
     {
         qputenv("MITORI_WIFI", "0");
         Bundles b(publish(u"waiting"_s), m_dir.filePath(u"waiting-shelf"_s));
-        waitReady(b);
-        QSignalSpy unlocked(&b, &Bundles::unlocked);
-        b.unlock(m_code);
-        QVERIFY(unlocked.wait(10000));
+        unlock(b);
         QSignalSpy installed(&b, &Bundles::installed);
         b.load(u"test-bundle"_s);
         QCOMPARE(state(b), Bundles::State::Waiting);
@@ -1024,10 +1020,7 @@ private slots:
         qputenv("MITORI_WIFI", "0");
         BundleShelf shelf(m_dir.filePath(u"move-shelf"_s));
         Bundles b(publish(u"move"_s), shelf);
-        waitReady(b);
-        QSignalSpy unlocked(&b, &Bundles::unlocked);
-        b.unlock(m_code);
-        QVERIFY(unlocked.wait(10000));
+        unlock(b);
         QSignalSpy installed(&b, &Bundles::installed);
         b.load(u"test-bundle"_s);
         QCOMPARE(state(b), Bundles::State::Waiting);
@@ -1126,10 +1119,7 @@ private slots:
         m.close();
         const QString root = m_dir.filePath(u"evil-shelf"_s);
         Bundles b(manifest, root);
-        waitReady(b);
-        QSignalSpy unlocked(&b, &Bundles::unlocked);
-        b.unlock(m_code);
-        QVERIFY(unlocked.wait(10000));
+        unlock(b);
         b.load(u"test-bundle"_s, Bundles::Network::Any);
         QTRY_COMPARE_WITH_TIMEOUT(state(b), Bundles::State::Failed, 5000);
         QVERIFY(!QFile::exists(m_dir.filePath(u"evil.mkv"_s)));

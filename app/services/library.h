@@ -38,9 +38,6 @@ public:
 signals:
     void changed();
 
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
-
 private:
     const Lessons &m_lessons;
     const BundleShelf &m_shelf;

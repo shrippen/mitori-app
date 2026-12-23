@@ -182,7 +182,7 @@ bool BundleShelf::installed(const QString &id, int version, const QHash<QString,
 
     // Before shelf.json says "installed": a lesson without its content would show no techniques.
     // Not saved, not installed: the shelf keeps naming the loaded version and its content
-    // (Bundles puts its files back).
+    // (BundleLoad puts its files back).
     const Bundle before = m_bundles.value(id);
     const std::optional<QJsonObject> contentBefore = m_content.contains(id) ? std::optional(m_content.value(id)) : std::nullopt;
     if (!content.isEmpty()) {

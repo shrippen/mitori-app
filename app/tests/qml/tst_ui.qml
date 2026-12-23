@@ -3024,7 +3024,7 @@ TestCase {
             checkStartTiles()
         }
         for (const [discipline, grade] of [["aikido", "k5"], ["daitoryu", "k5"], ["shinkitoho", "shoden"]]) {
-            verify(Courses.addGrade(discipline, grade, "2024-03-01", ""))
+            verify(MyGrades.addGrade(discipline, grade, "2024-03-01", ""))
             const page = push("CoursesPage")
             wait(300)
             const grades = findChild(page, "myGrades")
@@ -3054,11 +3054,11 @@ TestCase {
             shot("14e-tiles-" + data.tag + "-" + discipline)
             popPage()
         }
-        // The uids first: Courses.grades shrinks with each removal.
-        for (const uid of Courses.grades.map(g => g.uid)) {
-            verify(Courses.removeGrade(uid))
+        // The uids first: MyGrades.grades shrinks with each removal.
+        for (const uid of MyGrades.grades.map(g => g.uid)) {
+            verify(MyGrades.removeGrade(uid))
         }
-        compare(Courses.grades.length, 0)
+        compare(MyGrades.grades.length, 0)
         KanteStyle.kind = kind
     }
 
@@ -3984,8 +3984,8 @@ TestCase {
     function test_9o_grades() {
         failOnWarning(/ReferenceError|TypeError|Binding loop/)
         // grades.js names the states by number.
-        compare([Courses.Wait.First, Courses.Wait.FromStart, Courses.Wait.Unknown, Courses.Wait.Earliest,
-                 Courses.Wait.Fits, Courses.Wait.TooEarly], [0, 1, 2, 3, 4, 5])
+        compare([MyGrades.Wait.First, MyGrades.Wait.FromStart, MyGrades.Wait.Unknown, MyGrades.Wait.Earliest,
+                 MyGrades.Wait.Fits, MyGrades.Wait.TooEarly], [0, 1, 2, 3, 4, 5])
         const page = push("GradesPage")
         tryVerify(() => findChildren(page, "addGrade").length === 3)
         const aikido = findChild(page, "grades_aikido")
@@ -3998,7 +3998,7 @@ TestCase {
         tryVerify(() => add.mapToItem(page, 0, 0).x + add.width <= page.width, 3000, "the button inside the page")
         const at = add.mapToItem(page, 0, 0)
         mouseClick(add)
-        tryVerify(() => Courses.grades.length === 1, 3000,
+        tryVerify(() => MyGrades.grades.length === 1, 3000,
                   "add at " + at.x + "," + at.y + " enabled " + add.enabled + " page " + page.width + "×" + page.height)
         tryVerify(() => findChildren(aikido, "passedRow").length === 1)
         compare(findChild(aikido, "gradePlace").text, "")
@@ -4009,15 +4009,15 @@ TestCase {
         const toho = findChild(page, "grades_shinkitoho")
         verify(findChild(toho, "trainingStart").visible)
         verify(!findChild(aikido, "trainingStart").visible)
-        verify(Courses.setTrainingStart("shinkitoho", "2024-09-01"))
+        verify(MyGrades.setTrainingStart("shinkitoho", "2024-09-01"))
         tryVerify(() => findChild(toho, "trainingStart").date !== null)
         const shoden = findChild(toho, "nextGrade").text
         verify(shoden.indexOf("enter it") < 0 && /26/.test(shoden), shoden)     // from 01.09.26 (C: 1 09 2026)
         // Picked by the user, the field still follows the saved day (a sync may bring another).
         const startField = findChild(toho, "trainingStart")
         startField.pick(new Date(2024, 9, 1, 12))
-        compare(Courses.trainingStart("shinkitoho"), "2024-10-01")
-        verify(Courses.setTrainingStart("shinkitoho", "2024-09-01"))
+        compare(MyGrades.trainingStart("shinkitoho"), "2024-10-01")
+        verify(MyGrades.setTrainingStart("shinkitoho", "2024-09-01"))
         tryVerify(() => startField.date && startField.date.getMonth() === 8, 2000, "the field follows the saved day")
         shot("16-grades")
         popPage()
@@ -4029,7 +4029,7 @@ TestCase {
         wait(800)
         mouseClick(findChild(book, "planExam"))
         book.examDiscipline = "aikido"
-        book.examGrade = Courses.nextGrade("aikido")
+        book.examGrade = MyGrades.nextGrade("aikido")
         tryVerify(() => findChild(book, "examGrade_k4") && findChild(book, "examGrade_k4").checked)
         verify(findChild(book, "examGrade_k4").text.indexOf(qsTr("next")) > 0)
         verify(findChild(book, "examGrade_k5").text.indexOf(qsTr("passed")) > 0)
@@ -4074,7 +4074,7 @@ TestCase {
 
         // A planned grade without material in the exam mode (Shinki Toho Menkyo-Kaiden): no
         // button that would open another grade.
-        verify(Courses.planExam(uid, "shinkitoho", "kaiden"))
+        verify(MyGrades.planExam(uid, "shinkitoho", "kaiden"))
         Programme.discipline = "shinkitoho"
         const today2 = push("TodayPage")
         verify(findChild(today2, "plannedHint").visible)
@@ -4087,14 +4087,14 @@ TestCase {
         Programme.discipline = "aikido"
 
         // Back as before for the other cases.
-        verify(Courses.planExam(uid, "", ""))
-        verify(Courses.removeGrade(Courses.grades[0].uid))
+        verify(MyGrades.planExam(uid, "", ""))
+        verify(MyGrades.removeGrade(MyGrades.grades[0].uid))
 
         // Every grade passed: nothing is chosen, so "Add" cannot overwrite the first grade's day;
         // the heading names the highest grade, also when a lower one has the later day.
-        const ladder = Courses.ladder("daitoryu")
-        ladder.forEach((g, i) => verify(Courses.addGrade("daitoryu", g.id, (2010 + i) + "-01-01", "")))
-        verify(Courses.addGrade("daitoryu", "k5", "2030-01-01", ""))
+        const ladder = MyGrades.ladder("daitoryu")
+        ladder.forEach((g, i) => verify(MyGrades.addGrade("daitoryu", g.id, (2010 + i) + "-01-01", "")))
+        verify(MyGrades.addGrade("daitoryu", "k5", "2030-01-01", ""))
         const all = push("GradesPage")
         const daito = findChild(all, "grades_daitoryu")
         tryVerify(() => findChild(daito, "addGrade"))
@@ -4102,10 +4102,10 @@ TestCase {
         verify(!findChild(daito, "addGrade").enabled)
         verify(findChild(daito, "gradesHeading").text.indexOf(ladder[ladder.length - 1].name) > 0, findChild(daito, "gradesHeading").text)
         popPage()
-        const uids = Courses.grades.filter(g => g.discipline === "daitoryu").map(g => g.uid)
+        const uids = MyGrades.grades.filter(g => g.discipline === "daitoryu").map(g => g.uid)
         compare(uids.length, ladder.length)
         for (const u of uids) {
-            verify(Courses.removeGrade(u), "remove " + u + ": " + Courses.errorString)
+            verify(MyGrades.removeGrade(u), "remove " + u + ": " + Courses.errorString)
         }
     }
 
@@ -5186,7 +5186,7 @@ TestCase {
         verify(/\d+.*\d+/.test(figures[0].text), figures[0].text)
         shot("10-stats")
         // My grades of the discipline.
-        verify(Courses.addGrade("daitoryu", "k5", "2025-05-01", "Bonn"))
+        verify(MyGrades.addGrade("daitoryu", "k5", "2025-05-01", "Bonn"))
         page.discipline = "daitoryu"
         tryVerify(() => findChildren(page, "statsGrade").length === 1)
         verify(findChild(page, "editGrades").visible)
@@ -5212,7 +5212,7 @@ TestCase {
         verify(findChild(findChild(years, "year_" + year), "yearHeading").text.indexOf(qsTr("%n practice day(s)", "", 1)) > 0)
         shot("10b-years")
         popPage()
-        Courses.removeGrade(Courses.grades.find(g => g.discipline === "daitoryu").uid)
+        MyGrades.removeGrade(MyGrades.grades.find(g => g.discipline === "daitoryu").uid)
         // The start tile counts the practice days.
         const tile = findChild(window.pageStack.items[0], "statsTile")
         tryCompare(tile, "days", 1)
@@ -5382,10 +5382,10 @@ TestCase {
         const page = tabletProgramme(clipFolder("long"))
         chapterLoaded(page)
         const place = page.player.from + 2000
-        page.started = true     // as openBig
+        findChild(page, "rightPane").started = true     // as openBig
         window.width = 700
         tryVerify(() => !page.split)
-        page.bigResume = { position: place, rate: 1, looping: true, playing: data.playing }
+        findChild(page, "rightPane").bigResume = { position: place, rate: 1, looping: true, playing: data.playing }
         window.width = 1280
         tryVerify(() => page.player && page.player.duration > 0, mediaLoads)
         if (data.playing) {
@@ -5407,7 +5407,7 @@ TestCase {
         const place = page.player.from + 100000
         page.player.seek(place)
         tryVerify(() => Math.abs(page.player.position - place) < 500, 5000)
-        page.openBig()
+        findChild(page, "rightPane").openBig()
         const big = window.pageStack.currentItem
         tryVerify(() => big.big && big.playing, mediaLoads)
         tryVerify(() => Math.abs(big.position - place) < 3000, 3000, big.position + ", small player at " + place)
@@ -5456,7 +5456,7 @@ TestCase {
             tryVerify(() => !page.player.playing)
         }
 
-        page.openBig()
+        findChild(page, "rightPane").openBig()
         data.leave(window.pageStack.currentItem)
         tryVerify(() => window.pageStack.currentItem === page)
         if (data.playing) {
@@ -5472,7 +5472,7 @@ TestCase {
         const page = tabletProgramme()
         const place = page.player.from + 100000
         page.player.startAt = place
-        page.openBig()
+        findChild(page, "rightPane").openBig()
         compare(window.pageStack.currentItem.startAt, place)
     }
 
@@ -5514,7 +5514,7 @@ TestCase {
         tryVerify(() => !page.split)
         Videos.folder = clipFolder("long2")
         if (data.big) {
-            page.bigResume = { position: 210000, rate: 1, looping: true, playing: true }
+            findChild(page, "rightPane").bigResume = { position: 210000, rate: 1, looping: true, playing: true }
         }
         window.width = 1280
         window.height = 800
@@ -5746,7 +5746,7 @@ TestCase {
         window.height = data.height
         tryVerify(() => page.split && page.player, paneLoads)
         verify(!page.header.visible, "no head above both panes")
-        verify(page.inside(findChild(page, "gradeChips"), findChild(page, "programmeList")), "the grades scroll with the rows")
+        verify(findChild(page, "listKeys").inside(findChild(page, "gradeChips"), findChild(page, "programmeList")), "the grades scroll with the rows")
 
         const view = page.player
         tryVerify(() => view.paneColumns)
@@ -5864,7 +5864,7 @@ TestCase {
         slidIn()
         verify(!page.wide, "a phone, not a tablet")
         const list = findChild(page, "programmeList")
-        tryVerify(() => page.inside(findChild(page, "gradeChips"), list), 3000, "the grades scroll with the rows")
+        tryVerify(() => findChild(page, "listKeys").inside(findChild(page, "gradeChips"), list), 3000, "the grades scroll with the rows")
         tryVerify(() => list.height >= page.height - 1, 3000, "the list has the page's height: " + list.height + " of " + page.height)
         // Scrolled down, the grades are out of view.
         const chips = findChild(page, "gradeChips")
@@ -5876,7 +5876,7 @@ TestCase {
         window.height = 800
         const upright = push("ProgrammePage")
         slidIn()
-        tryVerify(() => !upright.inside(findChild(upright, "gradeChips"), findChild(upright, "programmeList")), 3000,
+        tryVerify(() => !findChild(upright, "listKeys").inside(findChild(upright, "gradeChips"), findChild(upright, "programmeList")), 3000,
                   "upright the grades stay above the rows")
         popPage()
     }
@@ -5900,7 +5900,7 @@ TestCase {
         window.height = 1280
         tryVerify(() => !page.twoPanes)
         tryVerify(() => page.header.visible && page.header.implicitHeight > 0)
-        verify(!page.inside(findChild(page, "gradeChips"), findChild(page, "programmeList")))
+        verify(!findChild(page, "listKeys").inside(findChild(page, "gradeChips"), findChild(page, "programmeList")))
         const scroll = findChild(page, "programmeScroll")
         tryCompare(scroll, "width", page.width)
         page.open(page.rows.find(r => r.kind === "entry"))
@@ -7076,8 +7076,8 @@ TestCase {
     function test_8p_practice_grade() {
         const discipline = "daitoryu"
         Programme.discipline = discipline
-        const removeAll = () => Courses.grades.filter(g => g.discipline === discipline).map(g => g.uid)
-                                       .forEach(uid => verify(Courses.removeGrade(uid), Courses.errorString))
+        const removeAll = () => MyGrades.grades.filter(g => g.discipline === discipline).map(g => g.uid)
+                                       .forEach(uid => verify(MyGrades.removeGrade(uid), Courses.errorString))
         removeAll()
         PracticeGrade.setGrade(discipline, "k5")
         verify(!PracticeGrade.manual(discipline))
@@ -7091,7 +7091,7 @@ TestCase {
         const dueIds = () => today.due.map(r => r.id).join()
         const dueAt = grade => Practice.due(Programme.practiceEntries(discipline, grade)).map(r => r.id).join()
 
-        verify(Courses.addGrade(discipline, "k5", "2025-05-01", ""))
+        verify(MyGrades.addGrade(discipline, "k5", "2025-05-01", ""))
         tryCompare(today, "grade", "k4")
         verify(findChild(today, "practice_k4").checked)
         compare(dueIds(), dueAt("k4"), "what is due follows the grade")
@@ -7111,7 +7111,7 @@ TestCase {
         tryVerify(() => examTile.hint.indexOf("2. Kyu") >= 0, 5000, examTile.hint)
 
         // A passed grade behind it leaves it.
-        verify(Courses.addGrade(discipline, "k4", "2026-05-01", ""))
+        verify(MyGrades.addGrade(discipline, "k4", "2026-05-01", ""))
         wait(50)
         compare(today.grade, "k2")
         popPage()
@@ -7126,7 +7126,7 @@ TestCase {
         tryVerify(() => examTile.hint.indexOf("5. Kyu") >= 0, 5000, examTile.hint)
 
         // A grade passed since moves a choice behind it forward.
-        verify(Courses.addGrade(discipline, "k3", "2026-06-01", ""))
+        verify(MyGrades.addGrade(discipline, "k3", "2026-06-01", ""))
         tryCompare(exam, "grade", "k2")
         verify(!PracticeGrade.manual(discipline))
         popPage()
@@ -7454,7 +7454,7 @@ TestCase {
         const day = Qt.formatDate(new Date(Date.now() + 12 * 24 * 3600 * 1000), "yyyy-MM-dd")
         const uid = Courses.create(title, day, day, "Lüneburg", "Hiroshi Tanabe Sensei")
         verify(uid !== "", "course made")
-        verify(Courses.planExam(uid, "aikido", "k3"), "exam planned")
+        verify(MyGrades.planExam(uid, "aikido", "k3"), "exam planned")
         return uid
     }
 
@@ -8568,7 +8568,7 @@ TestCase {
         const page = push("SearchPage")
         const sheet = findChild(page, "techniqueSheet")
         sheet.entry = rows[1]
-        sheet.playRequested(rows[1])
+        findChild(sheet.contentItem, "sheetPlay").clicked()
         tryVerify(() => window.pageStack.currentItem.playlist !== undefined)
         const player = window.pageStack.currentItem
         verify(player.playlist.length > 1, player.playlist.length)
@@ -8757,9 +8757,9 @@ TestCase {
         // What full screen left while there is no pane.
         const chapter = Programme.entries("aikido", "k5").find(r => r.id === rows[0].id).video
         const place = (chapter.von || 0) * 1000 + 3000
-        page.bigResume = { position: place, rate: 0.5, looping: false }
-        page.resumeFromBig()
-        verify(page.bigResume !== null, "kept until the pane is there")
+        findChild(page, "rightPane").bigResume = { position: place, rate: 0.5, looping: false }
+        findChild(page, "rightPane").resumeFromBig()
+        verify(findChild(page, "rightPane").bigResume !== null, "kept until the pane is there")
         window.width = 1280
         tryVerify(() => page.player && page.player.duration > 0, 5000)
         compare(page.player.looping, false)
@@ -8767,14 +8767,14 @@ TestCase {
         verify(page.player.position >= page.player.from, page.player.position)
         verify(Math.abs(page.player.position - place) < 1500,
                page.player.position + " from " + page.player.from + " to " + page.player.to)
-        verify(page.bigResume === null, "taken up once")
+        verify(findChild(page, "rightPane").bigResume === null, "taken up once")
 
         // Another technique in between: nothing is left to take up.
         window.width = 700
         tryVerify(() => !page.split)
-        page.bigResume = { position: 3000, rate: 0.5, looping: false }
+        findChild(page, "rightPane").bigResume = { position: 3000, rate: 0.5, looping: false }
         page.lastId = rows[1].id
-        verify(page.bigResume === null)
+        verify(findChild(page, "rightPane").bigResume === null)
         popPage()
         window.width = width
         window.height = height
@@ -8799,7 +8799,7 @@ TestCase {
         const small = page.player
         small.looping = false
         small.setSpeed(0.5)
-        page.openBig()
+        findChild(page, "rightPane").openBig()
         const big = window.pageStack.currentItem
         tryVerify(() => big.big && big.duration > 0, 5000)
         compare(big.rate, 0.5)
@@ -8922,7 +8922,7 @@ TestCase {
         const small = page.player
         small.looping = false
         small.setSpeed(0.5)
-        page.openBig()
+        findChild(page, "rightPane").openBig()
         const big = window.pageStack.currentItem
         tryVerify(() => big.big)
         compare(big.rate, 0.5)
@@ -8935,7 +8935,7 @@ TestCase {
         compare(page.player.looping, false)
 
         // Full screen moved on: the small player follows, at that technique's tempo.
-        page.openBig()
+        findChild(page, "rightPane").openBig()
         const big2 = window.pageStack.currentItem
         tryVerify(() => big2.big)
         compare(big2.rate, 0.25)
@@ -9002,7 +9002,7 @@ TestCase {
         const page = tabletProgramme()
         window.width = 700
         tryVerify(() => !page.split)
-        page.bigResume = { position: 0, rate: 0.5, looping: false }
+        findChild(page, "rightPane").bigResume = { position: 0, rate: 0.5, looping: false }
         window.width = 1280
         tryVerify(() => page.player !== null)
         compare(page.player.rate, 0.5)

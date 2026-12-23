@@ -37,13 +37,13 @@ Kirigami.ScrollablePage {
     // The highest grade passed per discipline: "Aikido 4. Kyu · Daitoryu 5. Kyu"; what does not
     // fit is counted: "Aikido 4. Kyu +2".
     readonly property string gradesText: {
-        const grades = Courses.revision >= 0 ? Courses.grades : []
+        const grades = MyGrades.revision >= 0 ? MyGrades.grades : []
         const parts = []
         for (const d of Programme.disciplines) {
-            const ladder = Courses.ladder(d.id)
+            const ladder = MyGrades.ladder(d.id)
             const passed = ladder.filter(g => g.passed)
             if (passed.length > 0) {
-                parts.push(d.kurzname + " " + passed[passed.length - 1].name)
+                parts.push(Programme.shortName(d.id) + " " + passed[passed.length - 1].name)
             }
         }
         if (grades.length === 0) {
@@ -139,7 +139,7 @@ Kirigami.ScrollablePage {
 
             LookListRow {
                 required property var modelData
-                readonly property var wait: Courses.waiting(modelData.examDiscipline, modelData.examGrade, modelData.first)
+                readonly property var wait: MyGrades.waiting(modelData.examDiscipline, modelData.examGrade, modelData.first)
 
                 objectName: "plannedRow"
                 Layout.fillWidth: true

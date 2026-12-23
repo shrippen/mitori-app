@@ -4,14 +4,12 @@
 #include "mediastore.h"
 #include "notebookexport.h"
 #include "sharefile.h"
+#include "targetfile.h"
 #include "devicecalendar.h"
 #include "programme.h"
 
-#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
-#include <QEvent>
-#include <QFile>
 #include <QFileInfo>
 #include <QLocale>
 #include <QRegularExpression>
@@ -72,9 +70,15 @@ Courses::Courses(const QString &path, const QUrl &calendar, const QString &cache
     , m_book(std::make_unique<CourseBook>())
     , m_calendar(calendar, cache, kFreshSeconds, [this](const QByteArray &data) { return takeCalendar(data); })
 {
-    if (auto *app = QCoreApplication::instance()) {
-        app->installEventFilter(this);
-    }
+    // The grades' names follow the data's language: a change of it is a change here.
+    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, [this] {
+        if (m_language == Catalog::language()) {
+            return;
+        }
+        m_language = Catalog::language();
+        ++m_revision;
+        emit changed();
+    });
 
     QDir().mkpath(QFileInfo(path).absolutePath());
     m_open = m_book->open(path);
@@ -87,17 +91,6 @@ Courses::Courses(const QString &path, const QUrl &calendar, const QString &cache
 }
 
 Courses::~Courses() = default;
-
-bool Courses::eventFilter(QObject *watched, QEvent *event)
-{
-    if (event->type() == QEvent::LanguageChange && watched == QCoreApplication::instance()
-        && m_language != Catalog::language()) {
-        m_language = Catalog::language();
-        ++m_revision;
-        emit changed();
-    }
-    return QObject::eventFilter(watched, event);
-}
 
 QString Courses::defaultPath()
 {
@@ -432,16 +425,15 @@ QList<CourseBook::Entry> Courses::namedEntries(const QString &course) const
     return entries;
 }
 
-// The grades one can take, with their waiting times (`wartezeit`, tools/daten.py).
+// The grades one can take, with their waiting times.
 QList<Courses::Step> Courses::steps(const QString &discipline) const
 {
     QList<Step> list;
     for (const QVariant &gv : m_catalog.grades(discipline, Catalog::Grades::Examinable)) {
         const QVariantMap g = gv.toMap();
-        const QVariantMap wait = g.value(QStringLiteral("wartezeit")).toMap();
-        list << Step{g.value(QStringLiteral("id")).toString(), g.value(QStringLiteral("name")).toString(),
-                     wait.value(QStringLiteral("jahre")).toInt(),
-                     wait.value(QStringLiteral("nach")).toString() == QLatin1String("beginn")};
+        const QString id = g.value(QStringLiteral("id")).toString();
+        const Catalog::WaitingTime wait = m_catalog.waitingTime(discipline, id);
+        list << Step{id, g.value(QStringLiteral("name")).toString(), wait.years, wait.after == Catalog::After::TrainingStart};
     }
     return list;
 }
@@ -460,170 +452,6 @@ QString Courses::gradeName(const QString &discipline, const QString &grade) cons
 QString Courses::examName(const QString &discipline, const QString &grade) const
 {
     return gradeName(discipline, grade).isEmpty() ? QString() : m_catalog.gradeTitle(discipline, grade);
-}
-
-QVariantList Courses::grades() const
-{
-    QVariantList result;
-    if (!m_open) {
-        return result;
-    }
-    for (const CourseBook::Grade &g : m_book->grades()) {
-        result << QVariantMap{{QStringLiteral("uid"), g.uid},
-                              {QStringLiteral("discipline"), g.discipline},
-                              {QStringLiteral("grade"), g.grade},
-                              {QStringLiteral("name"), gradeName(g.discipline, g.grade)},
-                              {QStringLiteral("day"), g.day.toString(Qt::ISODate)},
-                              {QStringLiteral("place"), g.place}};
-    }
-    return result;
-}
-
-bool Courses::addGrade(const QString &discipline, const QString &grade, const QString &day, const QString &place)
-{
-    const QDate date = QDate::fromString(day, Qt::ISODate);
-    if (!m_open || gradeName(discipline, grade).isEmpty() || !date.isValid()) {
-        return false;
-    }
-    const CourseBook::Grade g = m_book->addGrade({QString(), discipline, grade, date, place}, QDateTime::currentDateTimeUtc(), deviceId());
-    return saved(!g.uid.isEmpty(), tr("The grade could not be saved: %1"));
-}
-
-bool Courses::removeGrade(const QString &uid)
-{
-    return m_open && saved(m_book->deleteGrade(uid, QDateTime::currentDateTimeUtc()), tr("The grade could not be deleted: %1"));
-}
-
-QVariantList Courses::ladder(const QString &discipline) const
-{
-    QSet<QString> passed;
-    if (m_open) {
-        for (const CourseBook::Grade &g : m_book->grades()) {
-            if (g.discipline == discipline) {
-                passed.insert(g.grade);
-            }
-        }
-    }
-    QVariantList result;
-    for (const Step &s : steps(discipline)) {
-        result << QVariantMap{{QStringLiteral("id"), s.id}, {QStringLiteral("name"), s.name},
-                              {QStringLiteral("passed"), passed.contains(s.id)}};
-    }
-    return result;
-}
-
-// The one after the highest passed: 5. Kyu, 3. Kyu entered → 2. Kyu.
-QString Courses::nextGrade(const QString &discipline) const
-{
-    const QVariantList list = ladder(discipline);
-    int highest = -1;
-    for (int i = 0; i < list.size(); ++i) {
-        if (list.at(i).toMap().value(QStringLiteral("passed")).toBool()) {
-            highest = i;
-        }
-    }
-    return highest + 1 < list.size() ? list.at(highest + 1).toMap().value(QStringLiteral("id")).toString() : QString();
-}
-
-// 4. Kyu, 1 year after 5. Kyu (passed 2025-03-08): earliest 2026-03-08.
-QVariantMap Courses::waiting(const QString &discipline, const QString &grade, const QString &day) const
-{
-    const QList<Step> list = steps(discipline);
-    const auto it = std::find_if(list.cbegin(), list.cend(), [&](const Step &s) { return s.id == grade; });
-    if (it == list.cend()) {
-        return {};
-    }
-    QVariantMap result{{QStringLiteral("years"), it->years}};
-    if (!it->fromStart && (it == list.cbegin() || it->years == 0)) {
-        result.insert(QStringLiteral("state"), QVariant::fromValue(Wait::First));
-        return result;
-    }
-
-    // From the previous grade, or from the start of training (Shinki Toho Shoden).
-    QDate passed;
-    if (it->fromStart) {
-        passed = m_open ? m_book->starts().value(discipline) : QDate();
-    } else {
-        const Step &previous = *(it - 1);
-        result.insert(QStringLiteral("previous"), previous.name);
-        for (const CourseBook::Grade &g : m_open ? m_book->grades() : QList<CourseBook::Grade>()) {
-            if (g.discipline == discipline && g.grade == previous.id) {
-                passed = g.day;
-            }
-        }
-    }
-    if (!passed.isValid()) {
-        result.insert(QStringLiteral("state"), QVariant::fromValue(it->fromStart ? Wait::FromStart : Wait::Unknown));
-        return result;
-    }
-
-    const QDate earliest = passed.addYears(it->years);
-    result.insert(QStringLiteral("earliest"), earliest.toString(Qt::ISODate));
-    const QDate exam = QDate::fromString(day, Qt::ISODate);
-    const Wait state = !exam.isValid() ? Wait::Earliest : exam >= earliest ? Wait::Fits : Wait::TooEarly;
-    result.insert(QStringLiteral("state"), QVariant::fromValue(state));
-    return result;
-}
-
-QString Courses::trainingStart(const QString &discipline) const
-{
-    const QDate day = m_open ? m_book->starts().value(discipline) : QDate();
-    return day.isValid() ? day.toString(Qt::ISODate) : QString();
-}
-
-bool Courses::setTrainingStart(const QString &discipline, const QString &day)
-{
-    const QDate date = QDate::fromString(day, Qt::ISODate);
-    if (!m_open || steps(discipline).isEmpty() || (!day.isEmpty() && !date.isValid())) {
-        return false;
-    }
-    return saved(m_book->setStart(discipline, date, QDateTime::currentDateTimeUtc(), deviceId()),
-                 tr("The start of training could not be saved: %1"));
-}
-
-bool Courses::countsFromStart(const QString &discipline) const
-{
-    const QList<Step> list = steps(discipline);
-    return std::any_of(list.cbegin(), list.cend(), [](const Step &s) { return s.fromStart; });
-}
-
-bool Courses::planExam(const QString &uid, const QString &discipline, const QString &grade)
-{
-    const bool none = grade.isEmpty();
-    if (!m_open || (!none && gradeName(discipline, grade).isEmpty())) {
-        return false;
-    }
-    return saved(m_book->planExam(uid, none ? QString() : discipline, grade, QDateTime::currentDateTimeUtc()),
-                 tr("The exam could not be planned: %1"));
-}
-
-QVariantMap Courses::nextExam(const QString &discipline) const
-{
-    if (!m_open) {
-        return {};
-    }
-    const QDate today = QDate::currentDate();
-    const CourseBook::Course *best = nullptr;
-    const QList<CourseBook::Course> list = m_book->courses();
-    for (const CourseBook::Course &c : list) {
-        if (c.examGrade.isEmpty() || c.last < today || (!discipline.isEmpty() && c.examDiscipline != discipline)) {
-            continue;
-        }
-        if (!best || c.first < best->first) {
-            best = &c;
-        }
-    }
-    if (!best) {
-        return {};
-    }
-    return {{QStringLiteral("course"), best->uid},
-            {QStringLiteral("title"), best->title},
-            {QStringLiteral("place"), best->place},
-            {QStringLiteral("first"), best->first.toString(Qt::ISODate)},
-            {QStringLiteral("discipline"), best->examDiscipline},
-            {QStringLiteral("grade"), best->examGrade},
-            {QStringLiteral("name"), examName(best->examDiscipline, best->examGrade)},
-            {QStringLiteral("days"), std::max<qint64>(0, today.daysTo(best->first))}};
 }
 
 QString Courses::exportName(const QString &uid) const
@@ -646,26 +474,12 @@ int Courses::exportNotebook(const QString &uid, const QUrl &target)
     if (it == list.cend()) {
         return -1;
     }
-    // A local file, or a content:// URL from Android's file picker (QFile opens both there).
-    QFile file(target.isLocalFile() ? target.toLocalFile() : target.toString());
     int missing = 0;
-    // The last pieces (notizbuch.md, the directory) sit in QFile's buffer: a full disk shows only
-    // when they are flushed, and a ZIP without its directory does not open.
-    const bool opened = file.open(QIODevice::WriteOnly | QIODevice::Truncate);
-    const bool ok = opened && NotebookExport::write(&file, *it, namedEntries(uid), MediaStore::shared(), &missing)
-                    && file.flush();
-    QString why = file.errorString();           // close() may reset it (a write past the buffer failed)
-    file.close();
-    if (ok && file.error() != QFileDevice::NoError) {
-        why = file.errorString();
-    }
-    if (!ok || file.error() != QFileDevice::NoError) {
+    const QString why = TargetFile::write(target, [&](QIODevice *out, QString *) {
+        return NotebookExport::write(out, *it, namedEntries(uid), MediaStore::shared(), &missing);
+    });
+    if (!why.isEmpty()) {
         m_error = tr("The notebook could not be exported: %1").arg(why);
-        // Only a file this export truncated: no broken archive that looks like a backup, and never
-        // one it could not open (an old backup, read-only).
-        if (opened && target.isLocalFile() && QFileInfo(file).isFile()) {
-            file.remove();
-        }
         emit errorChanged();
         return -1;
     }

@@ -82,21 +82,6 @@ Kirigami.ScrollablePage {
         }
     }
     readonly property var entries: Courses.revision >= 0 ? Courses.entries(uid) : []
-    // [{key, day: Date, entries: [...]}] in the order written (a course's days run forward).
-    readonly property var days: {
-        const result = []
-        for (const e of entries) {
-            const key = e.created.toDateString()
-            let day = result.find(d => d.key === key)
-            if (!day) {
-                day = { key: key, day: e.created, entries: [] }
-                result.push(day)
-            }
-            day.entries.push(e)
-        }
-        return result
-    }
-
     title: qsTr("Notebook")
 
     // On a wide window a page of reading width in the middle (Tablet.pageWidth), as Today.
@@ -126,11 +111,11 @@ Kirigami.ScrollablePage {
     property bool choosing: false
     property string examDiscipline: ""
     property string examGrade: ""
-    readonly property var examLadder: Courses.revision >= 0 && examDiscipline !== "" ? Courses.ladder(examDiscipline) : []
+    readonly property var examLadder: MyGrades.revision >= 0 && examDiscipline !== "" ? MyGrades.ladder(examDiscipline) : []
 
     function choose() {
         page.examDiscipline = page.course.examDiscipline || Programme.discipline
-        page.examGrade = page.course.examGrade || Courses.nextGrade(page.examDiscipline)
+        page.examGrade = page.course.examGrade || MyGrades.nextGrade(page.examDiscipline)
         page.choosing = true
     }
 
@@ -147,18 +132,15 @@ Kirigami.ScrollablePage {
     readonly property LeaveDialog leaveAsk: leaveDialog
     // A changed entry in the open editor (Main.mayClose; ListAndPage passes it on).
     readonly property LeaveDialog editAsk: editor.leaveAsk
-    LeaveDialog {
+    LeaveBegun {
         id: leaveDialog
 
         objectName: "leaveEntry"
         stackPage: page
-        asking: !page.paneHost && !page.gone && compose.text.trim() !== ""
+        field: compose
+        asking: !page.paneHost && !page.gone && begun !== ""
         busy: !page.paneHost && page.busy
-        finish: () => page.finishBusy()
         title: qsTr("Save the entry?")
-        text: qsTr("“%1” is not saved yet.").arg(compose.text.trim())
-        save: () => page.add()
-        discard: () => compose.clear()
     }
 
     ColumnLayout {
@@ -270,8 +252,8 @@ Kirigami.ScrollablePage {
                 LookLabel {
                     objectName: "examWait"
                     Layout.fillWidth: true
-                    readonly property var wait: Courses.revision >= 0 && page.planned
-                                                ? Courses.waiting(page.course.examDiscipline, page.course.examGrade, page.course.first) : ({})
+                    readonly property var wait: MyGrades.revision >= 0 && page.planned
+                                                ? MyGrades.waiting(page.course.examDiscipline, page.course.examGrade, page.course.first) : ({})
                     text: Grades.waitText(wait)
                     color: Grades.tooEarly(wait) ? Look.neutralTextColor : Look.mutedTextColor
                     wrapMode: Text.Wrap
@@ -306,7 +288,7 @@ Kirigami.ScrollablePage {
                         currentIndex: Programme.disciplines.findIndex(d => d.id === page.examDiscipline)
                         onActivated: index => {
                             page.examDiscipline = Programme.disciplines[index].id
-                            page.examGrade = Courses.nextGrade(page.examDiscipline)
+                            page.examGrade = MyGrades.nextGrade(page.examDiscipline)
                         }
                     }
                     ChipRow {
@@ -317,7 +299,7 @@ Kirigami.ScrollablePage {
 
                             LookChip {
                                 required property var modelData
-                                readonly property bool next: modelData.id === Courses.nextGrade(page.examDiscipline)
+                                readonly property bool next: modelData.id === MyGrades.nextGrade(page.examDiscipline)
 
                                 objectName: "examGrade_" + modelData.id
                                 text: modelData.name + (next ? " · " + qsTr("next") : modelData.passed ? " · " + qsTr("passed") : "")
@@ -331,7 +313,7 @@ Kirigami.ScrollablePage {
                     LookLabel {
                         objectName: "choiceWait"
                         Layout.fillWidth: true
-                        readonly property var wait: page.examGrade !== "" ? Courses.waiting(page.examDiscipline, page.examGrade, page.course.first) : ({})
+                        readonly property var wait: page.examGrade !== "" ? MyGrades.waiting(page.examDiscipline, page.examGrade, page.course.first) : ({})
                         text: page.examGrade !== "" ? qsTr("Waiting time: %1").arg(Grades.waitText(wait)) : qsTr("All grades passed.")
                         color: Grades.tooEarly(wait) ? Look.neutralTextColor : Look.mutedTextColor
                         wrapMode: Text.Wrap
@@ -346,7 +328,7 @@ Kirigami.ScrollablePage {
                             enabled: page.examGrade !== ""
                             text: qsTr("Plan")
                             onClicked: {
-                                if (Courses.planExam(page.uid, page.examDiscipline, page.examGrade)) {
+                                if (MyGrades.planExam(page.uid, page.examDiscipline, page.examGrade)) {
                                     page.choosing = false
                                 }
                             }
@@ -355,7 +337,7 @@ Kirigami.ScrollablePage {
                             objectName: "examNone"
                             text: qsTr("No exam")
                             onClicked: {
-                                if (Courses.planExam(page.uid, "", "")) {
+                                if (MyGrades.planExam(page.uid, "", "")) {
                                     page.choosing = false
                                 }
                             }
@@ -385,110 +367,58 @@ Kirigami.ScrollablePage {
             wrapMode: Text.Wrap
         }
 
-        Repeater {
-            model: page.days
+        // A course's days run forward.
+        DayList {
+            Layout.fillWidth: true
+            items: page.entries
+            dayName: day => day.toLocaleDateString(Qt.locale(), "dddd, " + Qt.locale().dateFormat(Locale.ShortFormat))
+            delegate: DayNote {
+                id: entryNote
 
-            ColumnLayout {
-                id: dayBlock
-
-                required property var modelData
-
-                Layout.fillWidth: true
-                spacing: Kirigami.Units.smallSpacing
-
-                LookSectionLabel {
-                    text: dayBlock.modelData.day.toLocaleDateString(Qt.locale(), "dddd, " + Qt.locale().dateFormat(Locale.ShortFormat))
+                lineName: "courseEntry"
+                hint: qsTr("Change or delete")
+                prefix: modelData.created.toLocaleTimeString(Qt.locale(), Locale.ShortFormat) + "  "
+                onEditRequested: editor.edit(modelData)
+                Component.onCompleted: {
+                    if (modelData.uid === page.entryUid) {
+                        page.entryShown = line
+                    }
                 }
-                Repeater {
-                    model: dayBlock.modelData.entries
 
-                    ColumnLayout {
-                        id: entryItem
+                // Its techniques (a chip opens their notes) and ⌗ to change them.
+                Flow {
+                    id: techniqueFlow
 
-                        required property var modelData
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.smallSpacing
 
-                        Layout.fillWidth: true
-                        spacing: Kirigami.Units.smallSpacing
+                    Repeater {
+                        model: entryNote.modelData.techniques
 
-                        LookLabel {
-                            id: entryItemLabel
+                        LookChip {
+                            required property var modelData
+                            readonly property string label: Programme.techniqueLabel(modelData)
 
-                            // The note, also for tests that find the label.
-                            readonly property var modelData: entryItem.modelData
-
-                            objectName: "courseEntry"
-                            Component.onCompleted: {
-                                if (entryItem.modelData.uid === page.entryUid) {
-                                    page.entryShown = entryItemLabel
-                                }
-                            }
-                            Layout.fillWidth: true
-                            text: entryItem.modelData.created.toLocaleTimeString(Qt.locale(), Locale.ShortFormat) + "  " + (entryItem.modelData.text || page.mediaWord(entryItem.modelData.media))
-                            wrapMode: Text.Wrap
-                            padding: Kirigami.Units.smallSpacing
-                            activeFocusOnTab: true
-                            background: Rectangle {
-                                color: Look.cardColor
-                                border.width: entryItemLabel.activeFocus ? Look.focusWidth : 0
-                                border.color: Look.focusColor
-                            }
-                            Accessible.role: Accessible.Button
-                            Accessible.name: entryItem.modelData.text || page.mediaWord(entryItem.modelData.media)
-                            Accessible.description: qsTr("Change or delete")
-                            Accessible.onPressAction: editor.edit(entryItem.modelData)
-                            Keys.onReturnPressed: editor.edit(entryItem.modelData)
-                            Keys.onEnterPressed: editor.edit(entryItem.modelData)
-
-                            TapHandler {
-                                acceptedButtons: Qt.LeftButton
-                                onLongPressed: editor.edit(entryItem.modelData)
-                            }
-                            TapHandler {
-                                acceptedButtons: Qt.RightButton
-                                onTapped: editor.edit(entryItem.modelData)
-                            }
-                        }
-                        MediaView {
-                            Layout.fillWidth: true
-                            media: entryItem.modelData.media || ""
-                        }
-
-                        // Its techniques (a chip opens their notes) and ⌗ to change them.
-                        Flow {
-                            id: techniqueFlow
-
-                            Layout.fillWidth: true
-                            spacing: Kirigami.Units.smallSpacing
-
-                            Repeater {
-                                model: entryItem.modelData.techniques
-
-                                LookChip {
-                                    required property var modelData
-                                    readonly property string label: Programme.techniqueLabel(modelData)
-
-                                    objectName: "entryTechnique"
-                                    width: Math.min(implicitWidth, techniqueFlow.width)
-                                    text: "↗ " + (label || qsTr("Technique no longer in the programme"))
-                                    onClicked: {
-                                        const known = Programme.entry(modelData)
-                                        page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), {
-                                            entry: known.id ? known : { id: modelData, title: qsTr("Technique no longer in the programme") }
-                                        })
-                                    }
-                                }
-                            }
-                            LookButton {
-                                objectName: "linkTechnique"
-                                role: LookButton.Role.Quiet
-                                text: "⌗ " + qsTr("Link technique")
-                                onClicked: page.Kirigami.PageStack.push(Qt.resolvedUrl("TechniquePickerPage.qml"), {
-                                    course: page.uid,
-                                    entryUid: entryItem.modelData.uid
+                            objectName: "entryTechnique"
+                            width: Math.min(implicitWidth, techniqueFlow.width)
+                            text: "↗ " + (label || qsTr("Technique no longer in the programme"))
+                            onClicked: {
+                                const known = Programme.entry(modelData)
+                                page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), {
+                                    entry: known.id ? known : { id: modelData, title: qsTr("Technique no longer in the programme") }
                                 })
-                                Accessible.name: qsTr("Link technique")
                             }
                         }
+                    }
+                    LookButton {
+                        objectName: "linkTechnique"
+                        role: LookButton.Role.Quiet
+                        text: "⌗ " + qsTr("Link technique")
+                        onClicked: page.Kirigami.PageStack.push(Qt.resolvedUrl("TechniquePickerPage.qml"), {
+                            course: page.uid,
+                            entryUid: entryNote.modelData.uid
+                        })
+                        Accessible.name: qsTr("Link technique")
                     }
                 }
             }
@@ -562,12 +492,6 @@ Kirigami.ScrollablePage {
         const local = String(url).startsWith("file:")
         page.exportMissing = Math.max(0, missing)
         page.exported = missing < 0 ? "" : local ? decodeURIComponent(String(url).replace(/^file:\/\//, "")) : Courses.exportName(page.uid)
-    }
-
-    // A note without text says what it holds.
-    function mediaWord(name) {
-        const kind = Media.kind(name || "")
-        return kind === Media.Kind.Photo ? qsTr("Photo") : kind === Media.Kind.Voice ? qsTr("Voice note") : ""
     }
 
     NoteEditor {

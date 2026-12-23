@@ -1,6 +1,6 @@
 #include "practicegrade.h"
 
-#include "courses.h"
+#include "mygrades.h"
 #include "programme.h"
 
 #include <QQmlEngine>
@@ -23,19 +23,19 @@ QString idOf(const QVariant &item)
 PracticeGrade *PracticeGrade::create(QQmlEngine *engine, QJSEngine *)
 {
     return new PracticeGrade(engine->singletonInstance<Programme *>("Mitori", "Programme"),
-                             engine->singletonInstance<Courses *>("Mitori", "Courses"));
+                             engine->singletonInstance<MyGrades *>("Mitori", "MyGrades"));
 }
 
-PracticeGrade::PracticeGrade(Programme *programme, Courses *courses, QObject *parent)
+PracticeGrade::PracticeGrade(Programme *programme, MyGrades *myGrades, QObject *parent)
     : QObject(parent)
     , m_programme(programme)
-    , m_courses(courses)
+    , m_myGrades(myGrades)
 {
     migrate();
     readNextGrades();
 
-    // Every note changes Courses too: only a new next grade counts.
-    connect(m_courses, &Courses::changed, this, [this] {
+    // Every note changes the course book too: only a new next grade counts.
+    connect(m_myGrades, &MyGrades::changed, this, [this] {
         const QHash<QString, QString> before = m_nextGrades;
         readNextGrades();
         if (m_nextGrades != before) {
@@ -70,7 +70,7 @@ void PracticeGrade::migrate()
 void PracticeGrade::readNextGrades()
 {
     for (const QVariant &d : m_programme->disciplines()) {
-        m_nextGrades.insert(idOf(d), m_courses->nextGrade(idOf(d)));
+        m_nextGrades.insert(idOf(d), m_myGrades->nextGrade(idOf(d)));
     }
 }
 
@@ -87,7 +87,7 @@ QStringList PracticeGrade::available(const QString &discipline) const
 // last: the last with material before it. Nothing before it: the first with material.
 QString PracticeGrade::suggested(const QString &discipline, const QStringList &available) const
 {
-    const QString next = m_courses->nextGrade(discipline);
+    const QString next = m_myGrades->nextGrade(discipline);
     if (available.contains(next)) {
         return next;
     }

@@ -14,6 +14,7 @@
 #include <QSettings>
 #include <QTranslator>
 
+#include "appbuild.h"
 #include "catalog.h"
 #include "systembars.h"
 
@@ -137,11 +138,9 @@ bool Appearance::offers(Style style, const QStringList &importPaths)
     if (style == Style::Breeze) {
         return hasBreeze(importPaths);
     }
-#ifndef Q_OS_ANDROID
     if (style == Style::Material) {
-        return false;
+        return AppBuild::hasMaterial();
     }
-#endif
 #ifndef MITORI_SHINKI
     if (style == Style::Shinki) {
         return false;
@@ -192,11 +191,7 @@ QString Appearance::licences() const
 {
     QStringList names = {":/licences/zxing-cpp/ATTRIBUTION.txt", ":/licences/zxing-cpp/LICENSE", ":/licences/qtkeychain/COPYING",
                          ":/licences/monocypher/LICENCE.md", ":/licences/phone-camera/LICENSE"};
-#ifdef Q_OS_ANDROID
-    // Only the APK carries them (app/CMakeLists.txt, QT_ANDROID_EXTRA_LIBS).
-    names << ":/licences/openssl/ATTRIBUTION.txt" << ":/licences/openssl/LICENSE.txt" << ":/licences/libomp/ATTRIBUTION.txt"
-          << ":/licences/libomp/LICENSE.TXT";
-#endif
+    names << AppBuild::licences();
 
     QStringList texts;
     for (const QString &name : std::as_const(names)) {

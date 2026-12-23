@@ -6,6 +6,10 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
 import "technique.js" as Technique
+import "playlists.js" as Playlists
+import "links.js" as Links
+import "scrollkeys.js" as ScrollKeys
+import "notes.js" as Notes
 
 // What the technique sheet says (clickdummy `blatt`): name, attack, kanji, how well it sits
 // (rate 1–4), the last note, the way on to the video, the notes and the comment, and the positions
@@ -15,7 +19,16 @@ ColumnLayout {
     id: body
 
     property var entry: ({})
-    property bool playable: false
+    // The page it stands on or over: its buttons open the next page from there.
+    property Item host: null
+    // Who plays the video: the player's page, or the host itself (playRequested).
+    enum Plays {
+        InPlayer,
+        InHost
+    }
+    property int plays: TechniqueBody.Plays.InPlayer
+    // Its video is on this device; reads Videos.folder to follow a new folder from the settings.
+    property bool playable: Videos.folder !== undefined && !!entry.video && Videos.available(entry.video.video)
     // Beside the list: its own head in every style, without grip and ✕.
     property bool inPane: false
     readonly property bool hasVideo: playable && !!entry.video
@@ -38,95 +51,50 @@ ColumnLayout {
     // The sheet from the bottom: its head (grip, ✕) stands in here instead of Kirigami's.
     readonly property bool shinkiSheet: Look.shinki && !inPane
 
+    // Only with Plays.InHost.
     signal playRequested(var entry)
-    signal commentRequested(var entry)
-    signal notesRequested(var entry)
     // The same technique in the exam programme (its entry): the host shows that one instead.
     signal programmeRequested(var entry)
     // The same technique in a learning video (its entry): the host shows that one instead.
     signal lessonRequested(var entry)
-    // Without the video on the device: to the videos and DVD codes.
-    signal videosRequested()
     // The ✕, or on the way to another page: a dialog closes.
     signal closeRequested()
     // Up/Down, Page Up/Down, Home and End: whoever holds the body scrolls it.
     signal scrollKey(var event)
 
-    // A body taller than its place: the key's step in the flickable holding it.
-    function scrollIn(f, event) {
-        const line = Kirigami.Units.gridUnit * 2
-        const step = {
-            [Qt.Key_Up]: -line, [Qt.Key_Down]: line,
-            [Qt.Key_PageUp]: f ? -f.height * 0.9 : 0, [Qt.Key_PageDown]: f ? f.height * 0.9 : 0,
-            [Qt.Key_Home]: -Infinity, [Qt.Key_End]: Infinity
-        }[event.key]
-        if (!f || step === undefined) {
+    function push(name, properties) {
+        body.closeRequested()
+        body.host.Kirigami.PageStack.push(Qt.resolvedUrl(name), properties)
+    }
+
+    function play() {
+        if (body.plays === TechniqueBody.Plays.InHost) {
+            body.playRequested(body.entry)
             return
         }
-        f.contentY = Math.max(0, Math.min(Math.max(0, f.contentHeight - f.height), f.contentY + step))
-        event.accepted = true
+        body.closeRequested()
+        const window = body.host.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow
+        window.pageStack.push(Qt.resolvedUrl("PlayerPage.qml"), Playlists.around(Programme, Videos, Library, body.entry))
+    }
+
+    // A body taller than its place: the key's step in the flickable holding it.
+    function scrollIn(f, event) {
+        ScrollKeys.scroll(f, event, Kirigami.Units.gridUnit * 2)
     }
 
     spacing: Kirigami.Units.smallSpacing
     Keys.onPressed: event => body.scrollKey(event)
 
-    // The head of the sheet under Shinki (the clickdummy): the grip, the name in the book face,
-    // its Japanese below it. Beside the list the name stands here in every style.
-    Item {
+    // Under Shinki the sheet's head; beside the list the name stands here in every style.
+    SheetHead {
         objectName: "shinkiSheetHead"
-
-        Layout.fillWidth: true
-        Layout.preferredHeight: sheetHead.implicitHeight + (body.inPane ? 0 : Look.unit(16))
         visible: body.shinkiSheet || body.inPane
-
+        title: body.title
+        japanese: body.entry.jp || ""
+        inPane: body.inPane
+        onCloseRequested: body.closeRequested()
         // The keys above (Page Down, Home, End) scroll the sheet, as in Kirigami's header.
         Keys.onPressed: event => body.scrollKey(event)
-
-        // The grip: the sheet is pulled up from the bottom.
-        Rectangle {
-            visible: !body.inPane
-            anchors.top: parent.top
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Look.unit(40)
-            height: Look.unit(4)
-            color: Look.ruleColor
-        }
-
-        ColumnLayout {
-            id: sheetHead
-
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: body.inPane ? 0 : Look.unit(8)
-            spacing: 0
-
-            LookLabel {
-                objectName: "sheetTitle"
-                Layout.fillWidth: true
-                text: body.title
-                font: Look.sheetTitleFont
-                wrapMode: Text.Wrap
-            }
-            LookLabel {
-                Layout.fillWidth: true
-                visible: !!body.entry.jp
-                text: body.entry.jp || ""
-                font: Look.japaneseFont(Look.defaultFont)
-                color: Look.mutedTextColor
-            }
-        }
-
-        LookToolButton {
-            objectName: "sheetClose"
-            visible: !body.inPane
-            anchors.top: parent.top
-            anchors.right: parent.right
-            icon.name: "window-close"
-            text: qsTr("Close")
-            display: QQC2.AbstractButton.IconOnly
-            onClicked: body.closeRequested()
-        }
     }
 
     // Where it stands: attack, grade ("Shomen-uchi (Irimi) · 5. Kyu").
@@ -239,9 +207,7 @@ ColumnLayout {
     LookLabel {
         objectName: "sheetLastNote"
         Layout.fillWidth: true
-        // A photo or voice note without text is named as such.
-        readonly property string shown: (body.lastNote.text || (Media.kind(body.lastNote.media || "") === Media.Kind.Photo ? qsTr("Photo")
-                           : Media.kind(body.lastNote.media || "") === Media.Kind.Voice ? qsTr("Voice note") : ""))
+        readonly property string shown: Notes.shownText(body.lastNote)
         visible: shown !== ""
         text: shown === "" ? "" : qsTr("Last note, %1: %2").arg(body.lastNote.created.toLocaleDateString(Qt.locale(), Locale.ShortFormat)).arg(shown)
         color: Look.mutedTextColor
@@ -262,16 +228,14 @@ ColumnLayout {
             objectName: "sheetCodeButton"
             visible: !!body.entry.video
             text: qsTr("Enter code")
-            onClicked: {
-                body.closeRequested()
-                body.videosRequested()
-            }
+            // Without the video on the device: to the videos and DVD codes.
+            onClicked: body.push("VideosPage.qml", {})
         }
         LookButton {
             objectName: "sheetDvdButton"
             visible: !!body.entry.video
             text: qsTr("DVD on shinkiryu.de")
-            onClicked: Qt.openUrlExternally("https://www.shinkiryu.de/shinkiryu/de/DVD.php")
+            onClicked: Qt.openUrlExternally(Links.kDvdShop)
         }
     }
     // Wraps on a small phone: a row would make the whole sheet wider than the screen.
@@ -281,29 +245,25 @@ ColumnLayout {
         spacing: Kirigami.Units.smallSpacing
 
         LookButton {
+            objectName: "sheetPlay"
             visible: body.hasVideo
             role: LookButton.Role.Primary
             icon.name: "media-playback-start"
             text: qsTr("Watch video")
-            onClicked: body.playRequested(body.entry)
+            onClicked: body.play()
         }
         LookButton {
             objectName: "sheetNotesButton"
             icon.name: "view-pim-notes"
             text: body.noteCount > 0 ? qsTr("Notes (%1)").arg(body.noteCount) : qsTr("Notes")
-            onClicked: {
-                body.closeRequested()
-                body.notesRequested(body.entry)
-            }
+            onClicked: body.push("NotesPage.qml", { entry: body.entry })
         }
         LookButton {
+            objectName: "sheetCommentButton"
             visible: body.hasComment
             icon.name: "documentinfo"
             text: qsTr("Comment")
-            onClicked: {
-                body.closeRequested()
-                body.commentRequested(body.entry)
-            }
+            onClicked: body.push("CommentPage.qml", { entry: body.entry })
         }
     }
 

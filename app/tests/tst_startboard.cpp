@@ -14,6 +14,7 @@
 #include "bundleshelf.h"
 #include "catalog.h"
 #include "courses.h"
+#include "mygrades.h"
 #include "exam.h"
 #include "glossary.h"
 #include "practice.h"
@@ -60,6 +61,7 @@ class TstStartBoard : public QObject
     struct Services {
         std::unique_ptr<Practice> practice;
         std::unique_ptr<Courses> courses;
+        std::unique_ptr<MyGrades> myGrades;
         std::unique_ptr<Programme> programme;
         std::unique_ptr<PracticeGrade> grades;
         std::unique_ptr<Exam> exam;
@@ -69,7 +71,7 @@ class TstStartBoard : public QObject
 
         std::unique_ptr<StartBoard> board()
         {
-            return std::make_unique<StartBoard>(*catalog, programme.get(), practice.get(), grades.get(), courses.get(), glossary.get());
+            return std::make_unique<StartBoard>(*catalog, programme.get(), practice.get(), grades.get(), courses.get(), myGrades.get(), glossary.get());
         }
     };
 
@@ -91,7 +93,8 @@ class TstStartBoard : public QObject
         }
         s.programme = std::make_unique<Programme>(m_catalog);
         s.programme->setDiscipline(u"aikido"_s);
-        s.grades = std::make_unique<PracticeGrade>(s.programme.get(), s.courses.get());
+        s.myGrades = std::make_unique<MyGrades>(s.courses.get());
+        s.grades = std::make_unique<PracticeGrade>(s.programme.get(), s.myGrades.get());
         s.exam = std::make_unique<Exam>(m_catalog, 1);
         s.glossary = std::make_unique<Glossary>(m_catalog, u"mock"_s);
         s.ids = entryIds(s.programme->entries(u"aikido"_s, u"k5"_s));
@@ -264,7 +267,7 @@ private slots:
 
         // An exam planned on the course: the share of its points at "sure" or better.
         const QString notebook = s.courses->notebookFor(u"later"_s);
-        QVERIFY(s.courses->planExam(notebook, u"aikido"_s, u"k5"_s));
+        QVERIFY(s.myGrades->planExam(notebook, u"aikido"_s, u"k5"_s));
         const QVariantList material = s.exam->material(u"aikido"_s, u"k5"_s);
         QVERIFY(material.size() > 4);
         QVERIFY(s.practice->rate(material[0].toMap().value(u"id"_s).toString(), 3));
