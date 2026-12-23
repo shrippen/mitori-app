@@ -72,8 +72,8 @@ Vorschlag: Die Liste der Grade mit Name und Wartezeit wandert in den Katalog, un
 Beleg: `app/services/courses.h:141`, `app/services/courses.h:148-156`, `app/services/courses.cpp:429-454`, `app/services/mygrades.cpp:39`, `app/services/mygrades.cpp:56`, `app/services/mygrades.cpp:101`
 
 ### 7. In der Bestandsliste haben zwei Funktionen eine natürliche Trennstelle; der Rest ist überwiegend in Ordnung.
-Behoben: #206
 
+Behoben: #206
 
 Das Einlesen der Lernpakete ist mit 91 Zeilen die längste Funktion außerhalb der Tests. Sie liest jedes Paket und baut zugleich das Verzeichnis, wo eine Technik vorkommt; das sind zwei Schritte. Das Zusammenführen einer Sicherung mischt das eigentliche Zusammenführen, das Übernehmen der Fotos und die Zahlen für die Vorschau. Das Übernehmen der Fotos steht ähnlich auch beim Ersetzen der Daten.
 
@@ -81,7 +81,7 @@ In Ordnung sind die Leser für Kalender und Netzlaufwerk, das Zusammenführen ei
 
 Vorschlag: Beide Funktionen teilen, wenn ohnehin daran gearbeitet wird; ein eigener Anlass ist nicht nötig. Aufwand je klein. Risiko gering, Tests für Lernpakete und Sicherung sind vorhanden.
 
-Offen für den Eigentümer, wie beim letzten Mal: Drei Diagramme von Shinki sind aus Kante kopiert und seither teils angepasst. Der Grundsatz in `shinki/README.md`, dass Kante und Shinki getrennt bleiben, spricht für eigene Fassungen, und dieselbe Datei führt die drei Diagramme als eigene Bausteine von Shinki. Offen ist höchstens, ob die Kopien so bleiben sollen.
+Offen für den Eigentümer, wie beim letzten Mal: Drei Diagramme von Shinki sind aus Kante kopiert und seither teils angepasst. Der Grundsatz in `shinki/README.md`, dass Kante und Shinki getrennt bleiben, spricht für eigene Fassungen, und dieselbe Datei führt die drei Diagramme als eigene Bausteine von Shinki. Offen ist höchstens, ob die Kopien so bleiben sollen; #206 lässt sie, wie sie sind.
 
 Beleg: `structure.baseline`, `app/catalog/lessons.cpp:82`, `app/services/backup.cpp:196-250`, `app/services/backup.cpp:253-329`, `shinki/qml/Shinki/ShinkiHeatGrid.qml`, `shinki/qml/Shinki/ShinkiBarChart.qml`, `shinki/qml/Shinki/ShinkiCalendarHeatmap.qml`
 

@@ -187,8 +187,7 @@ bool Backup::restore()
     if (!m_inspected) {
         return false;
     }
-    QVariantMap summary;
-    const bool ok = merge(Step::Apply, &summary);
+    const bool ok = merge(Step::Apply);
     discard();
     if (ok) {
         emit restored();
