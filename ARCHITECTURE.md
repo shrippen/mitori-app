@@ -90,14 +90,15 @@ uses too.
 
 - `programme`, `courses`, `exam` and `startboard` still read fields of a discipline or
   grade by name (among them `kurzname`, `bis`, `wartezeit`), and `programme` looks up
-  the grade of its rows itself, instead of asking the catalog (`AUDIT.md`, finding 8, the rest).
+  the grade of its rows itself, instead of asking the catalog (`AUDIT.md`, finding 7).
 - Seven services listen for a change of language themselves, instead of being told by
-  the catalog (`AUDIT.md`, finding 8, the rest).
+  the catalog (`AUDIT.md`, finding 7).
 - Seven services write, move or delete files and folders themselves: `backup`,
   `bundles` (which also downloads the videos), `courses`, `media`, `practice`,
   `storage`, `syncjob`; `videos`, `saveplace` and `appearance` check or read
-  files (not in `AUDIT.md`).
+  files (`AUDIT.md`, findings 5 and 8, for `backup`, `courses`,
+  `bundles` and part of `storage`; the rest not in `AUDIT.md`).
 - The practice schedule (what is due when) and the search key live in `store`,
-  though they keep nothing (not in `AUDIT.md`).
+  though they keep nothing (`AUDIT.md`, finding 10).
 - `Main.qml` and `LookSample.qml` import Kante directly; services branch by
-  platform in four places (not in `AUDIT.md`).
+  platform in four places (`AUDIT.md`, finding 10).
