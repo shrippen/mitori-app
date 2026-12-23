@@ -4,6 +4,7 @@
 
 #include <QDateTime>
 #include <QHash>
+#include <QList>
 #include <QString>
 
 // Everything the user wrote: the practice log and the course book, always copied and merged
@@ -34,6 +35,9 @@ public:
         int received() const;
     };
 
+    // What a conflict's row keeps: "Both" adds the other text as a new note or entry beside it.
+    enum class Keep { Mine, Theirs, Both };
+
     explicit UserData(const Files &files)
         : m_files(files)
     {
@@ -43,6 +47,14 @@ public:
     bool merge(const Files &other, TableMerge::Mode mode, Merged *merged, const TableMerge::Watch &watch = {});
     // Each note's and entry's `changed` (TableMerge::Watch::base); empty with an error.
     QHash<QString, QDateTime> versions();
+
+    // Whether a conflict is about a note of a technique (else about a notebook's entry).
+    static bool aboutNote(const TableMerge::Conflict &c);
+    // The conflicts with "mine" as each row is now: changed again after the sync, that is what a
+    // choice keeps or drops. Unchanged when the files cannot be read.
+    QList<TableMerge::Conflict> current(QList<TableMerge::Conflict> conflicts) const;
+    // The choice as a new change (`at`): it wins on every device at the next sync.
+    bool resolve(const TableMerge::Conflict &c, Keep keep, const QDateTime &at, const QString &device);
 
     QString errorString() const { return m_error; }
 

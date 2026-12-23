@@ -10,6 +10,7 @@
 #include <optional>
 
 #include "tablemerge.h"
+#include "userdb.h"
 
 // Course notebooks and the user's grades in SQLite (a file of their own next to the practice log):
 // a notebook per course with its entries, each with a time stamp and the device it came from, so that devices can later
@@ -81,7 +82,6 @@ public:
     };
 
     CourseBook();
-    ~CourseBook();
     CourseBook(const CourseBook &) = delete;
     CourseBook &operator=(const CourseBook &) = delete;
 
@@ -157,9 +157,9 @@ public:
     static constexpr int schemaVersion = 5;
 
 private:
-    bool migrate();
+    static QList<UserDb::Step> steps();
     bool mark(const QString &table, const QString &uid, const QDateTime &at);
 
-    QString m_connection;
+    UserDb m_db;
     QString m_error;
 };
