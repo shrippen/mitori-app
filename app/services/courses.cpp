@@ -418,8 +418,7 @@ QList<CourseBook::Entry> Courses::namedEntries(const QString &course) const
     const Programme programme(m_catalog);
     for (CourseBook::Entry &e : entries) {
         for (const QString &id : tags.value(e.uid)) {
-            const QString label = programme.techniqueLabel(id);
-            e.techniques << (label.isEmpty() ? tr("Technique no longer in the programme") : label);
+            e.techniques << programme.labelOrGone(id);
         }
     }
     return entries;

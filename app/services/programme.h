@@ -92,6 +92,13 @@ public:
     // One entry by id (the same map as in entries()), or an empty map. An id "lern/<package>/…" is a
     // technique of a Lernpaket (Lessons, also one that was removed since); the label ends with its title.
     Q_INVOKABLE QVariantMap entry(const QString &id) const;
+    // For a page that shows a technique no longer in the programme (a newer catalogue) all the
+    // same: techniqueLabel() and entry(), in their place goneTitle() and {id, title: goneTitle(),
+    // disciplineName: "", gradeName: ""}.
+    Q_INVOKABLE QString labelOrGone(const QString &id) const;
+    Q_INVOKABLE QVariantMap entryOrGone(const QString &id) const;
+    // The words that stand for such a technique.
+    static QString goneTitle();
     // The technique map (clickdummy "Landkarte") of every grade up to `grade`: a grid per group
     // with attacks, in the order of the discipline's groups; groups of the same title (kyu and dan
     // grades) are one.

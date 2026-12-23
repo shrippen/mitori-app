@@ -498,15 +498,11 @@ Kirigami.Page {
         if (row.kind !== "note") {
             return ""
         }
-        const technique = page.noteEntry(found.entry)
+        // Appearance.language is read so that the binding follows a new language, which
+        // entryOrGone() alone would not; it changes once every catalog is in place.
+        const technique = Appearance.language >= 0 ? Programme.entryOrGone(found.entry) : ({})
         return [Technique.name(technique), Technique.attack(technique), Technique.addition(technique),
                 found.created.toLocaleDateString(Qt.locale(), Locale.ShortFormat)].filter(x => x).join(" · ")
-    }
-
-    // A note's technique; one no longer in the programme (a newer catalogue) keeps its notes.
-    function noteEntry(id) {
-        const found = Programme.entry(id)
-        return found.id ? found : { id: id, title: qsTr("Technique no longer in the programme") }
     }
 
     // A word is said, a technique opens its sheet, a note its technique's notes, a comment hit the
@@ -526,7 +522,7 @@ Kirigami.Page {
         } else if (row.kind === "courseEntry") {
             page.Kirigami.PageStack.push(Qt.resolvedUrl("CoursePage.qml"), { uid: row.data.course, entryUid: row.data.uid })
         } else if (row.kind === "note") {
-            page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: page.noteEntry(row.data.entry) })
+            page.Kirigami.PageStack.push(Qt.resolvedUrl("NotesPage.qml"), { entry: Programme.entryOrGone(row.data.entry) })
         }
     }
 

@@ -2,13 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de" sourcelanguage="en">
 <context>
-    <name>AllNotes</name>
-    <message>
-        <source>Technique no longer in the programme</source>
-        <translation>Technik nicht mehr im Programm</translation>
-    </message>
-</context>
-<context>
     <name>AllNotesPage</name>
     <message>
         <source>All notes</source>
@@ -17,10 +10,6 @@
     <message>
         <source>Today</source>
         <translation>Heute</translation>
-    </message>
-    <message>
-        <source>Technique no longer in the programme</source>
-        <translation>Technik nicht mehr im Programm</translation>
     </message>
     <message>
         <source>All</source>
@@ -883,10 +872,6 @@
         <translation>Ändern oder löschen</translation>
     </message>
     <message>
-        <source>Technique no longer in the programme</source>
-        <translation>Technik nicht mehr im Programm</translation>
-    </message>
-    <message>
         <source>Link technique</source>
         <translation>Technik verbinden</translation>
     </message>
@@ -976,10 +961,6 @@
     <message>
         <source>The link could not be removed: %1</source>
         <translation>Die Verbindung konnte nicht entfernt werden: %1</translation>
-    </message>
-    <message>
-        <source>Technique no longer in the programme</source>
-        <translation>Technik nicht mehr im Programm</translation>
     </message>
     <message>
         <source>The notebook could not be exported: %1</source>
@@ -2160,6 +2141,13 @@
     </message>
 </context>
 <context>
+    <name>Programme</name>
+    <message>
+        <source>Technique no longer in the programme</source>
+        <translation>Technik nicht mehr im Programm</translation>
+    </message>
+</context>
+<context>
     <name>ProgrammePage</name>
     <message>
         <source>Programme</source>
@@ -2359,10 +2347,6 @@
     <message>
         <source>Notes</source>
         <translation>Notizen</translation>
-    </message>
-    <message>
-        <source>Technique no longer in the programme</source>
-        <translation>Technik nicht mehr im Programm</translation>
     </message>
     <message>
         <source>More than %1 notes found. Add a word to narrow the search.</source>
@@ -2946,10 +2930,6 @@
     <message>
         <source>Linked</source>
         <translation>Verbunden</translation>
-    </message>
-    <message>
-        <source>Technique no longer in the programme</source>
-        <translation>Technik nicht mehr im Programm</translation>
     </message>
     <message>
         <source>Named in this entry</source>
