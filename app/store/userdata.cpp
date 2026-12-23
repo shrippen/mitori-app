@@ -66,6 +66,12 @@ bool UserData::merge(const Files &other, TableMerge::Mode mode, Merged *merged, 
     return true;
 }
 
+bool UserData::replace(const Files &other)
+{
+    return TableMerge::replace({{m_files.practice, other.practice, PracticeLog::tables()},
+                                {m_files.courses, other.courses, CourseBook::tables()}}, &m_error);
+}
+
 QHash<QString, QDateTime> UserData::versions()
 {
     PracticeLog log;
