@@ -19,14 +19,6 @@
         <translation>Heute</translation>
     </message>
     <message>
-        <source>Photo</source>
-        <translation>Foto</translation>
-    </message>
-    <message>
-        <source>Voice note</source>
-        <translation>Sprachnotiz</translation>
-    </message>
-    <message>
         <source>Technique no longer in the programme</source>
         <translation>Technik nicht mehr im Programm</translation>
     </message>
@@ -808,10 +800,6 @@
         <translation>Eintrag speichern?</translation>
     </message>
     <message>
-        <source>“%1” is not saved yet.</source>
-        <translation>„%1“ ist noch nicht gespeichert.</translation>
-    </message>
-    <message>
         <source>from the calendar</source>
         <translation>aus dem Kalender</translation>
     </message>
@@ -917,14 +905,6 @@
     <message>
         <source>Export notebook</source>
         <translation>Notizbuch exportieren</translation>
-    </message>
-    <message>
-        <source>Photo</source>
-        <translation>Foto</translation>
-    </message>
-    <message>
-        <source>Voice note</source>
-        <translation>Sprachnotiz</translation>
     </message>
     <message>
         <source>Entry</source>
@@ -1478,6 +1458,13 @@
     </message>
 </context>
 <context>
+    <name>LeaveBegun</name>
+    <message>
+        <source>“%1” is not saved yet.</source>
+        <translation>„%1“ ist noch nicht gespeichert.</translation>
+    </message>
+</context>
+<context>
     <name>LeaveDialog</name>
     <message>
         <source>Save</source>
@@ -1669,14 +1656,6 @@
 <context>
     <name>NoteRow</name>
     <message>
-        <source>Photo</source>
-        <translation>Foto</translation>
-    </message>
-    <message>
-        <source>Voice note</source>
-        <translation>Sprachnotiz</translation>
-    </message>
-    <message>
         <source>Noted today: %1</source>
         <translation>Heute notiert: %1</translation>
     </message>
@@ -1754,10 +1733,6 @@
         <translation>Notiz speichern?</translation>
     </message>
     <message>
-        <source>“%1” is not saved yet.</source>
-        <translation>„%1“ ist noch nicht gespeichert.</translation>
-    </message>
-    <message>
         <source>No notes on this technique yet.</source>
         <translation>Noch keine Notizen zu dieser Technik.</translation>
     </message>
@@ -1784,14 +1759,6 @@
     <message>
         <source>Add</source>
         <translation>Hinzufügen</translation>
-    </message>
-    <message>
-        <source>Photo</source>
-        <translation>Foto</translation>
-    </message>
-    <message>
-        <source>Voice note</source>
-        <translation>Sprachnotiz</translation>
     </message>
 </context>
 <context>
@@ -2737,14 +2704,6 @@
         <translation>Offene Frage: Die Vorlagen sind sich hier nicht einig, das ist noch nicht geklärt.</translation>
     </message>
     <message>
-        <source>Photo</source>
-        <translation>Foto</translation>
-    </message>
-    <message>
-        <source>Voice note</source>
-        <translation>Sprachnotiz</translation>
-    </message>
-    <message>
         <source>Last note, %1: %2</source>
         <translation>Letzte Notiz, %1: %2</translation>
     </message>
@@ -3514,6 +3473,17 @@
     <message>
         <source>Discipline</source>
         <translation>Sparte</translation>
+    </message>
+</context>
+<context>
+    <name>notes</name>
+    <message>
+        <source>Photo</source>
+        <translation>Foto</translation>
+    </message>
+    <message>
+        <source>Voice note</source>
+        <translation>Sprachnotiz</translation>
     </message>
 </context>
 </TS>

@@ -10,18 +10,14 @@ app/qml/ProgrammePage.qml	-	lines=945
 app/qml/ProgrammePage.qml	scrollKey	nesting=5
 app/qml/SearchPage.qml	openRow	nesting=6
 app/services/backup.cpp	Backup::merge	ccn=19
-app/services/bundles.cpp	Bundles::bundles	ccn=20
-app/services/bundles.cpp	Bundles::next	ccn=45 length=149
+app/services/bundles.cpp	Bundles::bundles	ccn=19
 app/services/programme.cpp	-	lines=842
 app/services/programme.cpp	Programme::entry	nesting=5
+app/services/searchkey.h	NamedIn::endsClause	ccn=20
+app/services/searchkey.h	searchExcerpt	ccn=22
+app/services/searchkey.h	searchKey	ccn=19 nesting=5
 app/services/startboard.cpp	programmeTile	ccn=17
-app/services/sync.cpp	Sync::resolve	ccn=19
-app/store/coursebook.cpp	CourseBook::migrate	ccn=29 length=86
 app/store/icsreader.cpp	IcsReader::read	ccn=24 nesting=7
-app/store/practicelog.cpp	PracticeLog::migrate	ccn=24
-app/store/searchkey.h	NamedIn::endsClause	ccn=20
-app/store/searchkey.h	searchExcerpt	ccn=22
-app/store/searchkey.h	searchKey	ccn=19 nesting=5
 app/store/tablemerge.cpp	TableMerge::run	ccn=23
 app/store/webdav.cpp	WebDav::list	ccn=18 nesting=7
 app/tests/qml/tst_ui.qml	-	lines=9563

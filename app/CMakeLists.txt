@@ -97,6 +97,9 @@ qt_add_qml_module(mitori_app
         qml/NotesPage.qml
         qml/NoteEditor.qml
         qml/LeaveDialog.qml
+        qml/LeaveBegun.qml
+        qml/DayList.qml
+        qml/DayNote.qml
         qml/NoteRow.qml
         qml/AllNotesPage.qml
         qml/SearchPage.qml
@@ -119,6 +122,7 @@ qt_add_qml_module(mitori_app
         qml/coursedays.js
         qml/playlists.js
         qml/technique.js
+        qml/notes.js
         qml/comment.js
         qml/scrollkeys.js
         qml/practicedays.js
@@ -157,6 +161,7 @@ qt_add_qml_module(mitori_app
         qml/Look/LookHint.qml
         qml/Look/LookButton.qml
         qml/Look/LookScope.qml
+        qml/Look/LookTheme.qml
         qml/Look/LookWindowScope.qml
         qml/Look/LookSegmented.qml
         qml/Look/LookChip.qml
@@ -225,9 +230,9 @@ qt_add_qml_module(mitori_app
         services/exam.cpp
         store/practicelog.h
         store/practicelog.cpp
-        store/schedule.h
-        store/schedule.cpp
-        store/searchkey.h
+        services/schedule.h
+        services/schedule.cpp
+        services/searchkey.h
         store/icsreader.h
         store/icsreader.cpp
         store/coursebook.h
@@ -262,12 +267,17 @@ qt_add_qml_module(mitori_app
         store/bundlecrypto.cpp
         store/bundleshelf.h
         store/bundleshelf.cpp
+        store/bundleload.h
+        store/bundleload.cpp
+        store/diskspace.h
         store/webvtt.h
         store/webvtt.cpp
         services/subtitletrack.h
         services/subtitletrack.cpp
         store/videomove.h
         store/videomove.cpp
+        platform/appbuild.h
+        platform/appbuild.cpp
         platform/storageplaces.h
         platform/storageplaces.cpp
         services/storage.h
@@ -300,6 +310,8 @@ qt_add_qml_module(mitori_app
         store/tablemerge.cpp
         store/storeddownload.h
         store/storeddownload.cpp
+        store/userdb.h
+        store/userdb.cpp
         store/userdata.h
         store/userdata.cpp
         store/backuparchive.h
@@ -532,7 +544,7 @@ if(MITORI_BUILD_TESTS AND NOT ANDROID)
     endfunction()
     foreach(name allnotes appearance backup bundlecrypto bundles catalog codescanner courses exam export
                  filedialog glossary ics keyedlistmodel lessons levels localtime media practice programme
-                 schedule startboard storage sync syncfolder updates webvtt)
+                 schedule startboard storage sync syncfolder updates userdb webvtt)
         mitori_test(${name})
     endforeach()
     if(MITORI_SHINKI)

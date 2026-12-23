@@ -45,6 +45,7 @@ class Sync : public QObject
     Q_PROPERTY(QString errorString READ errorString NOTIFY stateChanged)
 
 public:
+    // As UserData::Keep, for QML.
     enum class Choice { Mine, Theirs, Both };
     Q_ENUM(Choice)
 

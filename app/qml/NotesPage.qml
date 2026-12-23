@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mitori
 import "coursedays.js" as CourseDays
+import "notes.js" as Notes
 import "technique.js" as Technique
 
 // Notes on a technique (clickdummy "Notizen"): by day, newest day first; a field at the foot
@@ -32,20 +33,8 @@ Kirigami.ScrollablePage {
     property bool fromAllNotes: false
     readonly property var notes: Practice.notesRevision >= 0 ? Practice.notes(entry.id) : []
     readonly property var courseNotes: Courses.revision >= 0 ? Courses.linkedEntries(entry.id) : []
-    // [{day: Date, notes: [...]}], newest day first; within a day in the order written.
-    readonly property var days: {
-        const result = []
-        for (const n of notes) {
-            const key = n.created.toDateString()
-            let day = result.find(d => d.key === key)
-            if (!day) {
-                day = { key: key, day: n.created, notes: [] }
-                result.push(day)
-            }
-            day.notes.push(n)
-        }
-        return result.reverse()
-    }
+    // Newest day first (DayList).
+    readonly property alias days: dayList.days
 
     title: qsTr("Notes")
 
@@ -89,18 +78,13 @@ Kirigami.ScrollablePage {
     readonly property LeaveDialog leaveAsk: leaveDialog
     // A changed note in the open editor (Main.mayClose).
     readonly property LeaveDialog editAsk: editor.leaveAsk
-    LeaveDialog {
+    LeaveBegun {
         id: leaveDialog
 
         objectName: "leaveNote"
         stackPage: page
-        asking: compose.text.trim() !== ""
-        busy: page.busy
-        finish: () => page.finishBusy()
+        field: compose
         title: qsTr("Save the note?")
-        text: qsTr("“%1” is not saved yet.").arg(compose.text.trim())
-        save: () => page.add()
-        discard: () => compose.clear()
     }
 
     ColumnLayout {
@@ -150,73 +134,16 @@ Kirigami.ScrollablePage {
             wrapMode: Text.Wrap
         }
 
-        Repeater {
-            model: page.days
+        DayList {
+            id: dayList
 
-            ColumnLayout {
-                id: dayBlock
-
-                required property var modelData
-
-                Layout.fillWidth: true
-                spacing: Kirigami.Units.smallSpacing
-
-                LookSectionLabel {
-                    objectName: "dayName"
-                    text: page.dayName(dayBlock.modelData.day)
-                }
-                Repeater {
-                    model: dayBlock.modelData.notes
-
-                    ColumnLayout {
-                        id: noteItem
-
-                        required property var modelData
-
-                        Layout.fillWidth: true
-                        spacing: Kirigami.Units.smallSpacing
-
-                        LookLabel {
-                            id: noteItemLabel
-
-                            // The note, also for tests that find the label.
-                            readonly property var modelData: noteItem.modelData
-
-                            objectName: "note"
-                            Layout.fillWidth: true
-                            text: noteItem.modelData.text || page.mediaWord(noteItem.modelData.media)
-                            wrapMode: Text.Wrap
-                            padding: Kirigami.Units.smallSpacing
-                            // Keyboard and screen readers: Tab to the note, Enter (or the press action)
-                            // opens the editor.
-                            activeFocusOnTab: true
-                            background: Rectangle {
-                                color: Look.cardColor
-                                border.width: noteItemLabel.activeFocus ? Look.focusWidth : 0
-                                border.color: Look.focusColor
-                            }
-                            Accessible.role: Accessible.Button
-                            Accessible.name: text
-                            Accessible.description: qsTr("Change or delete")
-                            Accessible.onPressAction: editor.edit(noteItem.modelData)
-                            Keys.onReturnPressed: editor.edit(noteItem.modelData)
-                            Keys.onEnterPressed: editor.edit(noteItem.modelData)
-
-                            TapHandler {
-                                acceptedButtons: Qt.LeftButton
-                                onLongPressed: editor.edit(noteItem.modelData)
-                            }
-                            TapHandler {
-                                acceptedButtons: Qt.RightButton
-                                onTapped: editor.edit(noteItem.modelData)
-                            }
-                        }
-                        MediaView {
-                            Layout.fillWidth: true
-                            media: noteItem.modelData.media || ""
-                        }
-                    }
-                }
+            Layout.fillWidth: true
+            items: page.notes
+            order: DayList.Order.NewestFirst
+            dayName: day => page.dayName(day)
+            delegate: DayNote {
+                hint: qsTr("Change or delete")
+                onEditRequested: editor.edit(modelData)
             }
         }
 
@@ -264,7 +191,7 @@ Kirigami.ScrollablePage {
 
                     objectName: "courseNote"
                     Layout.fillWidth: true
-                    text: courseNote.modelData.text || page.mediaWord(courseNote.modelData.media)
+                    text: Notes.shownText(courseNote.modelData)
                     wrapMode: Text.Wrap
                     padding: Kirigami.Units.smallSpacing
                     activeFocusOnTab: true
@@ -325,12 +252,6 @@ Kirigami.ScrollablePage {
                 onClicked: page.add()
             }
         }
-    }
-
-    // A note without text says what it holds.
-    function mediaWord(name) {
-        const kind = Media.kind(name || "")
-        return kind === Media.Kind.Photo ? qsTr("Photo") : kind === Media.Kind.Voice ? qsTr("Voice note") : ""
     }
 
     NoteEditor {
