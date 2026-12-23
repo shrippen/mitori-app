@@ -14,6 +14,10 @@ TestCase {
     readonly property string gone: "gone-from-catalogue"
     readonly property string english: "Technique no longer in the programme"
     readonly property string german: "Technik nicht mehr im Programm"
+    // A technique of a Lernpaket this device never had.
+    readonly property string away: "lern/never-here/irimi"
+    readonly property string awayEnglish: "Package not on this device"
+    readonly property string awayGerman: "Lernpaket nicht auf diesem Gerät"
     property var window: null
     property string course: ""
     property string entry: ""
@@ -115,5 +119,25 @@ TestCase {
         Appearance.setLanguage(Appearance.Language.English)
         says("Notes", "More than 50 notes found. Add a word to narrow the search.")
         popPage()
+    }
+
+    // A conflict's heading names its technique, one no longer there by the same words, one of a
+    // package that is not here by its own.
+    function test_conflict_gone_technique() {
+        const known = Programme.entries("aikido", "k5").find(r => r.kind === "entry").id
+        verify(uiCatalog.setNoteConflicts([gone, known, away]))
+        const page = push("ConflictsPage")
+        const titles = () => allNamed(page, "conflictTitle").map(t => t.text)
+
+        tryCompare(allNamed(page, "conflictTitle"), "length", 3)
+        compare(titles(), ["Note · " + english, "Note · " + Programme.techniqueLabel(known), "Note · " + awayEnglish])
+        Appearance.setLanguage(Appearance.Language.German)
+        tryCompare(allNamed(page, "conflictTitle")[0], "text", "Notiz · " + german)
+        compare(titles()[1], "Notiz · " + Programme.techniqueLabel(known))
+        compare(titles()[2], "Notiz · " + awayGerman)
+
+        Appearance.setLanguage(Appearance.Language.English)
+        popPage()
+        verify(uiCatalog.setNoteConflicts([]))
     }
 }

@@ -107,9 +107,13 @@ Backup::Backup(const QString &practice, const QString &courses, const QString &m
 {
 }
 
+// Only what this object read: the work folder is shared with a second Mitori, whose inspected
+// backup stays. (save() and a failed inspect() tidy up themselves.)
 Backup::~Backup()
 {
-    discard();
+    if (m_inspected) {
+        discard();
+    }
 }
 
 bool Backup::setError(const QString &error)
@@ -204,6 +208,7 @@ bool Backup::replace()
     discard();
     if (ok) {
         emit restored();
+        emit replaced();
     }
     return ok;
 }

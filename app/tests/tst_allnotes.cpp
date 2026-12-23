@@ -155,14 +155,15 @@ private slots:
         QVERIFY2(title.endsWith(attack), qPrintable(title + u" / "_s + attack));
     }
 
-    // A note on a Lernpaket's technique: titled with its package, in the "lern" discipline, never "no
-    // longer in the programme"; the title follows the package coming and going (its name stays).
+    // A note on a Lernpaket's technique: without the package it says so, then it is titled with its
+    // package, in the "lern" discipline; the title follows the package coming and going (its name
+    // stays). Only a technique the known package lacks is "no longer in the programme".
     void lessonNotes()
     {
         auto s = made(u"lesson"_s);
         const QString id = u"lern/note-lesson/irimi"_s;
         QVERIFY(s.practice->addNote(id, u"Eintritt"_s));
-        QCOMPARE(row(*s.notes, 0).value(u"title"_s).toString(), u"Technique no longer in the programme"_s);
+        QCOMPARE(row(*s.notes, 0).value(u"title"_s).toString(), u"Package not on this device"_s);
 
         const QJsonObject technique{{u"id"_s, id}, {u"name"_s, u"Irimi-nage"_s}, {u"angriff"_s, QJsonObject{{u"name"_s, u"Shomen-uchi"_s}}}};
         const QJsonObject content{{u"id"_s, u"note-lesson"_s}, {u"titel"_s, u"Lernpaket"_s},
@@ -174,6 +175,10 @@ private slots:
         QVERIFY(BundleShelf::shared().remove(u"note-lesson"_s));
         QCOMPARE(row(*s.notes, 0).value(u"title"_s).toString(), u"Lernpaket · Irimi-nage · Shomen-uchi"_s);
         QCOMPARE(row(*s.notes, 0).value(u"discipline"_s).toString(), u"lern"_s);
+
+        auto other = made(u"lesson-dropped"_s);
+        QVERIFY(other.practice->addNote(u"lern/note-lesson/dropped"_s, u"Alt"_s));
+        QCOMPARE(row(*other.notes, 0).value(u"title"_s).toString(), u"Technique no longer in the programme"_s);
     }
 
     // A technique's title names its grade in the data's language of now: a LanguageChange reads

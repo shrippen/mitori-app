@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import Mitori
 
-// The sync's part of "Backup and sync" on its own, without the app's window (tst_ui.qml).
+// "Backup and sync" on its own, without the app's window (tst_ui.qml).
 TestCase {
     id: test
 
@@ -66,5 +66,22 @@ TestCase {
         shot(page, "4f-sync-unreadable")
         Sync.enabled = false
         verify(!open.visible)
+    }
+
+    // Every kind of rows the summary counts is named by the preview.
+    function test_3c_backup_kinds() {
+        const page = made()
+        const url = "file://" + uiShotsDir + "/sicherung-arten.zip"
+        verify(Backup.save(url), Backup.errorString)
+        const summary = Backup.inspect(url)
+        const kinds = Object.keys(summary).filter(key => summary[key].added !== undefined)
+        verify(kinds.length > 0)
+
+        for (const kind of kinds) {
+            const one = { [kind]: { "added": 1, "holds": 1 } }
+            verify(page.changes(one).indexOf("1 new") >= 0, kind + " not in the changes")
+            compare(page.amounts(one, "holds", 0).length, 1, kind + " not in the amounts")
+        }
+        Backup.discard()
     }
 }

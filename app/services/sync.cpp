@@ -1,5 +1,6 @@
 #include "sync.h"
 
+#include "backup.h"
 #include "courses.h"
 #include "device.h"
 #include "mediastore.h"
@@ -8,6 +9,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QQmlEngine>
 #include <QSysInfo>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -16,6 +18,15 @@
 
 namespace {
 const QString kLocalHost = QStringLiteral("localhost");
+}
+
+Sync *Sync::create(QQmlEngine *engine, QJSEngine *)
+{
+    auto *sync = new Sync(nullptr);
+    sync->connectData(engine->singletonInstance<Backup *>("Mitori", "Backup"),
+                      engine->singletonInstance<Practice *>("Mitori", "Practice"),
+                      engine->singletonInstance<Courses *>("Mitori", "Courses"));
+    return sync;
 }
 
 Sync::Sync(QObject *parent)
@@ -45,6 +56,16 @@ Sync::Sync(const QString &practice, const QString &courses, const QString &media
     connect(&m_watcher, &QFutureWatcher<SyncJob::Output>::finished, this, &Sync::finished);
     connect(&m_account, &SyncAccount::secretChanged, this, &Sync::secretFound);
     m_account.loadSecret();
+}
+
+// Before any page connects to merged(): the services have read anew when a page reacts.
+void Sync::connectData(Backup *backup, Practice *practice, Courses *courses)
+{
+    connect(this, &Sync::merged, practice, &Practice::refresh);
+    connect(this, &Sync::merged, courses, &Courses::refresh);
+    connect(backup, &Backup::restored, practice, &Practice::refresh);
+    connect(backup, &Backup::restored, courses, &Courses::refresh);
+    connect(backup, &Backup::replaced, this, &Sync::dataReplaced);
 }
 
 Sync::~Sync()

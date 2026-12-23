@@ -29,6 +29,8 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 - "All notes", the technique map and the exam grade of a course: a tap on the chosen one no longer makes it look unchosen.
 - A phone at twice the display size: no text or button runs past the edge any more. The disciplines become a drop-down there, fields and figures stand below each other, and previous and next show their icon only.
 - Practice today: the line on how many techniques have no video on the device follows at once when videos finish loading or are removed while the page is open.
+- Sync: a conflict in a note on a technique no longer in the programme showed its internal id; now it says "Technique no longer in the programme".
+- A note that came by sync for a technique of a package this device never had said "Technique no longer in the programme"; now "Package not on this device".
 
 ### Deutsch
 
@@ -57,6 +59,8 @@ Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten f�
 - „Alle Notizen“, Technik-Landkarte und Prüfungsgrad eines Lehrgangs: Ein Tipp auf das schon Gewählte lässt es nicht mehr abgewählt aussehen.
 - Telefon bei doppelter Anzeigegröße: Kein Text und kein Knopf läuft mehr über den Rand. Die Sparten werden dort zur Auswahlliste, Felder und Zahlen stehen untereinander, und Zurück und Weiter zeigen nur ihr Symbol.
 - Heute üben: Die Zeile, wie viele Techniken ohne Video auf dem Gerät sind, stimmt sofort, wenn Videos bei offener Seite fertig laden oder gelöscht werden.
+- Abgleich: Ein Konflikt in einer Notiz zu einer Technik, die nicht mehr im Programm ist, zeigte deren interne Kennung; jetzt steht dort „Technik nicht mehr im Programm“.
+- Eine per Abgleich gekommene Notiz zu einer Technik eines Lernpakets, das nie auf diesem Gerät war, hieß „Technik nicht mehr im Programm“; jetzt „Lernpaket nicht auf diesem Gerät“.
 
 ## [0.4.1] — 2026-11-14
 
