@@ -2,9 +2,7 @@
 
 ## Urteil
 
-Das Repo ist gut wartbar, und es ist seit dem letzten Audit vom selben Tag noch etwas besser geworden: Alle sieben Funde sind am Code als behoben bestätigt, und die Bestandsliste ist von 44 auf 41 Einträge gesunken. Die Schichten halten ihre Richtung ein, die Funktionen sind kurz. Was bleibt, sind einzelne Regeln, die an zwei bis vier Stellen stehen, obwohl es an anderer Stelle schon die bessere Form gibt.
-
-Ein Fund hat eine Folge für Nutzer: Wer das Fenster während einer Prüfungsrunde schließt, verliert die Einschätzungen ohne Nachfrage (Fund 1). Die übrigen sind nicht dringend. Das Audit hat den Code gelesen und die Strukturprüfung laufen lassen; die Tests liefen dabei nicht.
+Das Repo ist gut wartbar und seit dem letzten Audit vom selben Tag etwas besser geworden: Alle sieben Funde sind behoben, und die Bestandsliste ist von 44 auf 41 Einträge gesunken. Was bleibt, sind einzelne Regeln, die an zwei bis vier Stellen stehen, obwohl es anderswo schon die bessere Form gibt. Ein Fund trifft Nutzer: Wer das Fenster während einer Prüfungsrunde schließt, verliert die Einschätzungen ohne Nachfrage (Fund 1). Das Audit hat den Code gelesen und die Strukturprüfung laufen lassen, nicht die Tests.
 
 ## Kennzahlen
 
@@ -31,11 +29,11 @@ Beleg: `app/qml/ExamRoundPage.qml:39-80`, `app/qml/ExamEndPage.qml:31-42`, `app/
 
 Vorschlag: Der Baustein kann neben „kopieren“ und „zusammenführen“ auch „ersetzen“. Aufwand klein. Risiko gering, Tests vorhanden.
 
-Beleg: `app/services/backup.cpp:294-295`, `app/store/userdata.h` (Kommentar über `class UserData`)
+Beleg: `app/services/backup.cpp:294-295`, `app/store/userdata.h:10-17`
 
-### 3. Dieselben Zahlen werden für das Startmenü und für die Seite dahinter getrennt berechnet.
+### 3. Dieselben Zahlen werden an zwei Stellen berechnet oder verschieden geschrieben.
 
-Das betrifft die Aufteilung der fälligen Techniken in „unsicher“ und „neu“, die Übungstage der letzten 30 Tage und den Durchschnitt einer Prüfungsrunde. Ein glatter Durchschnitt heißt in der Statistik „3“, im Prüfungsmodus „3,0“. Wer eine der Regeln ändert, bekommt sonst im Menü eine andere Zahl als auf der Seite.
+Die Aufteilung der fälligen Techniken in „unsicher“ und „neu“ und die Übungstage der letzten 30 Tage rechnen das Startmenü und die Seite dahinter je selbst aus. Wer eine der Regeln ändert, bekommt sonst im Menü eine andere Zahl als auf der Seite. Der Durchschnitt einer Prüfungsrunde wird einmal berechnet, aber verschieden geschrieben: Ein glatter Wert heißt in der Statistik „3“, im Prüfungsmodus „3,0“.
 
 Vorschlag: Die Zählregeln stehen einmal in einem Dienst, den Menü und Seiten fragen; der Durchschnitt bekommt eine gemeinsame Schreibweise. Welche gilt, ist eine kleine sichtbare Änderung und zu entscheiden. Aufwand klein bis mittel. Risiko gering; für die Aufteilung auf „Heute üben“ fehlt ein Test.
 
@@ -55,11 +53,11 @@ Einschätzung, Notiz und Prüfungsrunde setzen, melden und löschen ihren Fehler
 
 Vorschlag: Je eine Funktion für „gespeichert oder Fehler“, „Einschätzung übernehmen“ und „Übersicht lesen“, nach dem Vorbild des Kursbuchs. Aufwand klein. Risiko gering, Tests vorhanden.
 
-Beleg: `app/services/practice.cpp:98,110,432,440,519,534`, `app/services/practice.cpp:103-109,525-533`, `app/services/practice.cpp:51-54,57-74`, `app/services/practice.h:25`, `app/services/coursedata.cpp`
+Beleg: `app/services/practice.cpp:98,110,432,440,519,534`, `app/services/practice.cpp:103-109,525-533`, `app/services/practice.cpp:51-54,57-74`, `app/services/practice.h:25`, `app/services/coursedata.cpp:23-34`
 
 ### 6. Einige Teile benutzt die App nicht mehr.
 
-Vier Funktionen ruft nur noch ein Test auf, eine davon hat ein eigenes Zeitbudget im Leistungstest. Zwei Bausteine der Oberfläche ruft nichts auf. Dazu kommen fünfzehn Einstellungen der aus Kante übernommenen Diagramme im Stil Shinki, die niemand setzt.
+Vier Funktionen ruft nur noch ein Test auf, eine davon hat ein eigenes Zeitbudget im Leistungstest. Zwei Bausteine der Oberfläche ruft nichts auf. Dazu kommen 22 Einstellungen der aus Kante übernommenen Diagramme im Stil Shinki, die niemand setzt.
 
 Vorschlag: Funktionen und Bausteine entfernen und die Tests auf die Wege der App umstellen. Die Einstellungen der Diagramme nur, wenn der Eigentümer zustimmt: Beide Stile sollen dieselbe Schnittstelle haben, und ob die Kopien so bleiben, ist noch offen. Aufwand klein, Diagramme mittel. Risiko gering.
 
