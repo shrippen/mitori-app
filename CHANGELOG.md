@@ -28,6 +28,7 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 - A technique is written the same in the lists of techniques, in the technique map and in the hits of the search: with a number its variant stands in the line below, and the attack reads "Attack (variant)". In some lists, and in the search's hits in notes, two techniques with different attacks looked alike before.
 - "All notes", the technique map and the exam grade of a course: a tap on the chosen one no longer makes it look unchosen.
 - A phone at twice the display size: no text or button runs past the edge any more. The disciplines become a drop-down there, fields and figures stand below each other, and previous and next show their icon only.
+- Practice today: the line on how many techniques have no video on the device follows at once when videos finish loading or are removed while the page is open.
 
 ### Deutsch
 
@@ -55,6 +56,7 @@ Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten f�
 - Eine Technik steht in den Listen der Techniken, auf der Technik-Landkarte und in den Treffern der Suche gleich da: Mit Nummer steht ihr Zusatz in der Zeile darunter, und der Angriff heißt „Angriff (Zusatz)“. In manchen Listen und bei Treffern in Notizen sahen vorher zwei Techniken mit verschiedenem Angriff gleich aus.
 - „Alle Notizen“, Technik-Landkarte und Prüfungsgrad eines Lehrgangs: Ein Tipp auf das schon Gewählte lässt es nicht mehr abgewählt aussehen.
 - Telefon bei doppelter Anzeigegröße: Kein Text und kein Knopf läuft mehr über den Rand. Die Sparten werden dort zur Auswahlliste, Felder und Zahlen stehen untereinander, und Zurück und Weiter zeigen nur ihr Symbol.
+- Heute üben: Die Zeile, wie viele Techniken ohne Video auf dem Gerät sind, stimmt sofort, wenn Videos bei offener Seite fertig laden oder gelöscht werden.
 
 ## [0.4.1] — 2026-11-14
 
