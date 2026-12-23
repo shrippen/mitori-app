@@ -46,8 +46,8 @@ Vorschlag: Die Liste steht einmal, und Folgeschritte wie das Neuladen werden an 
 Beleg: `app/qml/BackupPage.qml:346-359`, `app/qml/BackupPage.qml:376-378`, `app/qml/BackupPage.qml:408-410`, `app/qml/BackupPage.qml:570-576`, `app/qml/Main.qml:267-273`, `app/services/backup.cpp:316-323`
 
 ### 4. Notizen zu Techniken und zu Lehrgängen teilen sich noch nicht alles.
-Behoben: #207
 
+Erster Teil (Eingabezeile) behoben: #207. Zweiter Teil (Techniken nicht mehr im Programm) offen.
 
 Zwei Reste sind vom letzten Aufräumen geblieben. Die Eingabezeile mit Textfeld, Foto und Hinzufügen steht auf beiden Seiten fast gleich. Eine Verbesserung am Eingeben muss also zweimal gemacht werden.
 
