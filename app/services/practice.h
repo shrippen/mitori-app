@@ -108,9 +108,7 @@ public:
     Q_INVOKABLE QVariantList notesToday(const QString &entry) const;
     // The newest note of an entry ({uid, text, created, changed}), or an empty map.
     Q_INVOKABLE QVariantMap lastNote(const QString &entry) const;
-    // Every note ({uid, entry, text, created, changed}), newest first.
-    Q_INVOKABLE QVariantList allNotes() const;
-    // The same as records, newest first (C++ only: AllNotes builds its rows without maps).
+    // Every note as records, newest first (C++ only: AllNotes builds its rows without maps).
     QList<PracticeLog::Note> noteRecords() const;
     // The number of notes and the newest one, from two small queries (C++ only: StartBoard).
     int noteCount() const;

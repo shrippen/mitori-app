@@ -220,7 +220,6 @@ qt_add_qml_module(mitori_app
         qml/Look/LookToggle.qml
         qml/Look/LookFormRow.qml
         qml/Look/LookEmptyState.qml
-        qml/Look/LookTextArea.qml
         qml/Look/LookMenu.qml
         qml/Look/LookMenuItem.qml
         qml/Look/LookScrollView.qml

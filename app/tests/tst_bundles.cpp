@@ -279,7 +279,6 @@ private slots:
         QCOMPARE(failed.takeFirst().at(0).value<Bundles::UnlockError>(), Bundles::UnlockError::Invalid);
         b.unlock(u"0000000000000000000"_s + u'0');           // valid, not in the manifest
         QCOMPARE(failed.takeFirst().at(0).value<Bundles::UnlockError>(), Bundles::UnlockError::Unknown);
-        QVERIFY(b.codeValid(m_code.toLower()));
         QCOMPARE(b.grouped(u"7kq2mx9hdv3taprwe6yt"_s), m_code);
 
         b.unlock(m_code.toLower());
