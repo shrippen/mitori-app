@@ -15,10 +15,6 @@ ColumnLayout {
     // The note field, null while it is not built.
     readonly property alias noteRow: kinoNote.item
 
-    function keepDraft() {
-        kinoNote.item?.keepDraft()
-    }
-
     spacing: 0
 
     // Upright, below the picture: the timeline with its marks, where the technique stands, the time.
@@ -131,14 +127,14 @@ ColumnLayout {
                         focusPolicy: Qt.TabFocus
                         icon.name: "view-pim-notes"
                         // A note begun in the field (the middle got short): it goes on in the notes.
-                        text: upright.view.kinoDraft.text !== "" ? qsTr("Continue note …") : qsTr("Add note")
+                        text: upright.view.noteDraft.text !== "" ? qsTr("Continue note …") : qsTr("Add note")
                         onClicked: {
-                            const draft = upright.view.kinoDraft
+                            const draft = upright.view.noteDraft
                             if (draft.text.trim() === "") {
                                 upright.view.notesRequested(upright.view.current)
                                 return
                             }
-                            upright.view.kinoDraft = { entry: "", text: "" }
+                            upright.view.noteDraft = upright.view.noDraft
                             upright.view.noteDraftRequested(upright.view.current, draft.text)
                         }
                     }
@@ -152,39 +148,17 @@ ColumnLayout {
                 Layout.fillWidth: true
                 active: upright.view.upright && !middle.tight
                 visible: active
-                // Gone with the technique (the next has no video): its draft is saved for it. A
-                // turn or a short middle keeps the same technique, and the draft stays.
-                onActiveChanged: {
-                    if (!active && upright.view.kinoDraft.entry !== "" && upright.view.kinoDraft.entry !== upright.view.current.id) {
-                        upright.view.keepKinoDraft()
-                    }
-                }
 
                 sourceComponent: NoteRow {
                     fieldOnly: true
                     touchHeight: upright.view.touch
-                    // Built anew by a turn: the draft goes to the view, not into a note.
-                    saveOnDestroy: false
                     entry: upright.view.current
+                    draft: upright.view.noteDraft.text
+                    onEdited: text => upright.view.editDraft(text)
+                    onAddRequested: upright.view.saveDraft()
                     onFieldFocused: field => {
                         middle.focusedField = field
                         Qt.callLater(middle.showFocusedField)
-                    }
-                    // Not while it takes the draft back: that would write the view's draft
-                    // while the Loader that builds this still depends on it.
-                    property bool restored: false
-                    onTextChanged: syncDraft()
-                    onDraftForChanged: syncDraft()
-                    function syncDraft() {
-                        if (restored) {
-                            upright.view.kinoDraft = { entry: draftFor, text: text }
-                        }
-                    }
-                    Component.onCompleted: {
-                        const draft = upright.view.kinoDraft
-                        draftFor = draft.entry
-                        text = draft.text
-                        restored = true
                     }
                 }
             }
