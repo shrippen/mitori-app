@@ -1,10 +1,29 @@
 #pragma once
 
+#include <QObject>
 #include <QString>
 #include <QVariant>
 #include <QVariantList>
 
 class QLocale;
+
+// Tells of a change of the app's language (QEvent::LanguageChange, sent by Appearance): the
+// catalog answers in it by then, so whoever keeps texts reads them anew. One per app.
+//
+//   Appearance: Catalog::setLanguage ──► translators ──LanguageChange──► languageChanged()
+class CatalogNotifier : public QObject
+{
+    Q_OBJECT
+
+public:
+    CatalogNotifier();
+
+signals:
+    void languageChanged();
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+};
 
 // The programme data of all disciplines (mitori-daten.json, built by tools/daten.py from daten/).
 // Read by services only, never by QML (agent.md, layers).
@@ -12,7 +31,7 @@ class QLocale;
 // The data's texts in two languages: beside a field x the data carry x_en where the English
 // differs ("zusatz": "2 Arten", "zusatz_en": "2 variants"). In English every x reads as its x_en;
 // ids and keys stay German. The language is the app's (Appearance sets it with its catalogs), the
-// same for every Catalog; services read the texts anew on QEvent::LanguageChange.
+// same for every Catalog; services read the texts anew on notifier().
 class Catalog
 {
 public:
@@ -23,6 +42,7 @@ public:
     // German until Appearance sets the app's language (tests that do not).
     static Language language();
     static void setLanguage(Language language);
+    static CatalogNotifier &notifier();
     // The language of a locale's texts, as the app's catalogs choose: the first of its languages
     // that has one (de, en), English (the code's) without.
     static Language languageOf(const QLocale &locale);
@@ -42,6 +62,25 @@ public:
     enum class Grades { All, Examinable };
     QVariantList grades(const QString &discipline, Grades which = Grades::All) const;
     QVariantMap grade(const QString &discipline, const QString &grade) const;
+    // A discipline's short name: "Aikido".
+    QString shortName(const QString &discipline) const;
+    // The groups of its techniques in programme order: {id, titel, jp, art}.
+    QVariantList groups(const QString &discipline) const;
+    // A grade's techniques, in programme order.
+    QVariantList techniques(const QString &discipline, const QString &grade) const;
+    // The wait before a grade: `years` (0: none) after the previous grade or after the start of training.
+    enum class After { PreviousGrade, TrainingStart };
+    struct WaitingTime {
+        int years = 0;
+        After after = After::PreviousGrade;
+    };
+    WaitingTime waitingTime(const QString &discipline, const QString &grade) const;
+    // The Ô-dachi numbers a Shinki Toho grade adds (Chûden: 12 to 22); `to` 0: none.
+    struct FormRange {
+        int from = 0;
+        int to = 0;
+    };
+    FormRange formRange(const QString &discipline, const QString &grade) const;
     // "Aikido 5. Kyu".
     QString gradeTitle(const QString &discipline, const QString &grade) const;
     // Per video key ("aikido/k5"): datei (path in the video folder), beschnitt {hoehe, y, h, verhaeltnis}.

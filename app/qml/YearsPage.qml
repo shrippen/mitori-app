@@ -63,7 +63,7 @@ Kirigami.ScrollablePage {
             objectName: "yearsDiscipline"
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            model: [qsTr("All")].concat(Programme.disciplines.map(d => d.kurzname))
+            model: [qsTr("All")].concat(Programme.disciplines.map(d => Programme.shortName(d.id)))
             currentIndex: page.discipline === "" ? 0 : 1 + Programme.disciplines.findIndex(d => d.id === page.discipline)
             onActivated: index => page.discipline = index === 0 ? "" : Programme.disciplines[index - 1].id
         }
@@ -124,7 +124,7 @@ Kirigami.ScrollablePage {
                     text: [String(yearBlock.modelData),
                            qsTr("%n practice day(s)", "", yearBlock.days.length),
                            qsTr("%n technique(s)", "", yearBlock.days.reduce((sum, d) => sum + yearBlock.perDay[d], 0))]
-                          .concat(yearBlock.grades.map(g => (Programme.disciplines.find(d => d.id === g.discipline) || {}).kurzname + " " + g.name))
+                          .concat(yearBlock.grades.map(g => Programme.shortName(g.discipline) + " " + g.name))
                           .join(" · ")
                 }
                 // The whole year in the width on a wide window. Where its cells would be smaller than

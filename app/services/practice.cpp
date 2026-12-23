@@ -2,15 +2,14 @@
 
 #include "mediastore.h"
 
+#include "catalog.h"
 #include "device.h"
 #include "searchkey.h"
 #include "schedule.h"
 
 #include <algorithm>
 
-#include <QCoreApplication>
 #include <QDir>
-#include <QEvent>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QUuid>
@@ -34,18 +33,8 @@ Practice::Practice(const QString &path, QObject *parent)
         }
     });
     m_dayTimer.start();
-    // A new catalog (Appearance::setLanguage): the level names are read anew.
-    if (auto *app = QCoreApplication::instance()) {
-        app->installEventFilter(this);
-    }
-}
-
-bool Practice::eventFilter(QObject *watched, QEvent *event)
-{
-    if (event->type() == QEvent::LanguageChange && watched == QCoreApplication::instance()) {
-        emit levelNamesChanged();
-    }
-    return QObject::eventFilter(watched, event);
+    // The level names are translated: read anew.
+    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, &Practice::levelNamesChanged);
 }
 
 Practice::~Practice() = default;

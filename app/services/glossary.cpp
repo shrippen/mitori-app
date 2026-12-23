@@ -1,8 +1,5 @@
 #include "glossary.h"
 
-#include <QCoreApplication>
-#include <QEvent>
-
 #include "speaker.h"
 
 namespace {
@@ -39,21 +36,15 @@ Glossary::Glossary(const Catalog &catalog, const QString &engine, QObject *paren
 {
     load();
     connect(m_speaker, &Speaker::stateChanged, this, &Glossary::speechChanged);
-    // A new catalog (Appearance::setLanguage) may bring the data's other language.
-    if (auto *app = QCoreApplication::instance()) {
-        app->installEventFilter(this);
-    }
-}
-
-bool Glossary::eventFilter(QObject *watched, QEvent *event)
-{
-    if (event->type() == QEvent::LanguageChange && watched == QCoreApplication::instance()
-        && m_language != Catalog::language()) {
+    // A new language may bring the data's other one.
+    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, [this] {
+        if (m_language == Catalog::language()) {
+            return;
+        }
         m_language = Catalog::language();
         load();
         emit wordsChanged();
-    }
-    return QObject::eventFilter(watched, event);
+    });
 }
 
 // From the catalog's fields (tools/daten.py) to the rows QML shows, in the catalog's language:

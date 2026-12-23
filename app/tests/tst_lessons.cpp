@@ -245,6 +245,16 @@ private slots:
         QVERIFY(library.packages().isEmpty());
     }
 
+    // The player's and the lessons' pages read their texts anew on a LanguageChange.
+    void libraryFollowsLanguage()
+    {
+        const Library library;
+        QSignalSpy changed(&library, &Library::changed);
+        QEvent event(QEvent::LanguageChange);
+        QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
+        QCOMPARE(changed.count(), 1);
+    }
+
     // The picture area of a lesson video: the content's, whole frame when the file is cropped, none
     // (the player takes 16:9) where the content names none.
     void videosCrop()

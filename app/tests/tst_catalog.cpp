@@ -54,6 +54,39 @@ private slots:
         QVERIFY(examinable < all);
     }
 
+    // The questions about a discipline's and a grade's fields; unknown ids are empty.
+    void answersFields()
+    {
+        Catalog catalog;
+        QVERIFY(catalog.load(QStringLiteral(MITORI_DATEN_JSON)));
+        const QString aikido = QStringLiteral("aikido");
+        const QString toho = QStringLiteral("shinkitoho");
+        QCOMPARE(catalog.shortName(aikido), QStringLiteral("Aikido"));
+        QVERIFY(catalog.shortName(QStringLiteral("kendo")).isEmpty());
+        QVERIFY(!catalog.groups(aikido).isEmpty());
+
+        const QVariantList techniques = catalog.techniques(aikido, QStringLiteral("k5"));
+        QVERIFY(!techniques.isEmpty());
+        for (const QVariant &t : techniques) {
+            QCOMPARE(t.toMap().value(QStringLiteral("grad")).toString(), QStringLiteral("k5"));
+        }
+        QVERIFY(catalog.techniques(aikido, QStringLiteral("k99")).isEmpty());
+
+        const Catalog::WaitingTime k4 = catalog.waitingTime(aikido, QStringLiteral("k4"));
+        QVERIFY(k4.years > 0);
+        QCOMPARE(k4.after, Catalog::After::PreviousGrade);
+        QCOMPARE(catalog.waitingTime(toho, QStringLiteral("shoden")).after, Catalog::After::TrainingStart);
+        QCOMPARE(catalog.waitingTime(aikido, QStringLiteral("k99")).years, 0);
+
+        // The forms of a grade follow those of the grade before.
+        const Catalog::FormRange shoden = catalog.formRange(toho, QStringLiteral("shoden"));
+        const Catalog::FormRange chuden = catalog.formRange(toho, QStringLiteral("chuden"));
+        QCOMPARE(shoden.from, 1);
+        QCOMPARE(chuden.from, shoden.to + 1);
+        QVERIFY(chuden.to >= chuden.from);
+        QCOMPARE(catalog.formRange(toho, QStringLiteral("k99")).to, 0);
+    }
+
     void dataVersionIsThere()
     {
         Catalog catalog;

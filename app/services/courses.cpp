@@ -8,10 +8,8 @@
 #include "devicecalendar.h"
 #include "programme.h"
 
-#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
-#include <QEvent>
 #include <QFileInfo>
 #include <QLocale>
 #include <QRegularExpression>
@@ -72,9 +70,15 @@ Courses::Courses(const QString &path, const QUrl &calendar, const QString &cache
     , m_book(std::make_unique<CourseBook>())
     , m_calendar(calendar, cache, kFreshSeconds, [this](const QByteArray &data) { return takeCalendar(data); })
 {
-    if (auto *app = QCoreApplication::instance()) {
-        app->installEventFilter(this);
-    }
+    // The grades' names follow the data's language: a change of it is a change here.
+    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, [this] {
+        if (m_language == Catalog::language()) {
+            return;
+        }
+        m_language = Catalog::language();
+        ++m_revision;
+        emit changed();
+    });
 
     QDir().mkpath(QFileInfo(path).absolutePath());
     m_open = m_book->open(path);
@@ -87,17 +91,6 @@ Courses::Courses(const QString &path, const QUrl &calendar, const QString &cache
 }
 
 Courses::~Courses() = default;
-
-bool Courses::eventFilter(QObject *watched, QEvent *event)
-{
-    if (event->type() == QEvent::LanguageChange && watched == QCoreApplication::instance()
-        && m_language != Catalog::language()) {
-        m_language = Catalog::language();
-        ++m_revision;
-        emit changed();
-    }
-    return QObject::eventFilter(watched, event);
-}
 
 QString Courses::defaultPath()
 {
@@ -432,16 +425,15 @@ QList<CourseBook::Entry> Courses::namedEntries(const QString &course) const
     return entries;
 }
 
-// The grades one can take, with their waiting times (`wartezeit`, tools/daten.py).
+// The grades one can take, with their waiting times.
 QList<Courses::Step> Courses::steps(const QString &discipline) const
 {
     QList<Step> list;
     for (const QVariant &gv : m_catalog.grades(discipline, Catalog::Grades::Examinable)) {
         const QVariantMap g = gv.toMap();
-        const QVariantMap wait = g.value(QStringLiteral("wartezeit")).toMap();
-        list << Step{g.value(QStringLiteral("id")).toString(), g.value(QStringLiteral("name")).toString(),
-                     wait.value(QStringLiteral("jahre")).toInt(),
-                     wait.value(QStringLiteral("nach")).toString() == QLatin1String("beginn")};
+        const QString id = g.value(QStringLiteral("id")).toString();
+        const Catalog::WaitingTime wait = m_catalog.waitingTime(discipline, id);
+        list << Step{id, g.value(QStringLiteral("name")).toString(), wait.years, wait.after == Catalog::After::TrainingStart};
     }
     return list;
 }

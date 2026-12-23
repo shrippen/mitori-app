@@ -694,6 +694,6 @@ Kirigami.ScrollablePage {
         }
         const gradeId = PracticeGrade.revision >= 0 ? PracticeGrade.grade(id) : ""
         const g = d.grade.find(x => x.id === gradeId)
-        return { title: d.kurzname, grade: g ? g.name : "" }
+        return { title: Programme.shortName(id), grade: g ? g.name : "" }
     }
 }

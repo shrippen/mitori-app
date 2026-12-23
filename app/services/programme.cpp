@@ -2,16 +2,16 @@
 
 #include "lessons.h"
 #include "searchkey.h"
+#include "suggestion.h"
+#include "techniquemap.h"
 #include "techniquename.h"
 
-#include <QCoreApplication>
-#include <QEvent>
 #include <QSet>
 #include <QSettings>
 
-#include <algorithm>
-
 namespace {
+
+constexpr QLatin1StringView kShinkiToho("shinkitoho");
 
 QVariantMap row(const QString &kind, const QString &title, const QString &jp)
 {
@@ -46,87 +46,6 @@ QVariantMap entryRow(const QVariantMap &item, const QString &title, const QStrin
     return r;
 }
 
-// A place on the technique map: every entry there, the first one's row and grade, and the grades
-// of all of them (5. Kyu, 4. Kyu for Ikkyo and its variant ura).
-struct MapCell
-{
-    QStringList ids;
-    QVariantMap entry;
-    QString gradeName;
-    QStringList gradeNames;
-
-    QVariantMap toMap() const
-    {
-        return {{QStringLiteral("ids"), ids}, {QStringLiteral("entry"), entry}, {QStringLiteral("gradeName"), gradeName},
-                {QStringLiteral("gradeNames"), gradeNames}};
-    }
-};
-
-// One grid of the technique map while it is collected: techniques (rows) by name and attacks
-// (columns) by name and addition, each in order of appearance.
-//
-//               Katate-dori  Shomen-uchi …     columns: "Katate-dori|Gyaku-hanmi" …
-//   Ikkyo          [k5]         [k4]
-//   Irimi-nage     [k5]          —             — : no entry, an empty cell
-struct MapGrid
-{
-    QString title;
-    QString jp;
-    QStringList columns;
-    QVariantList columnInfo;
-    QStringList rows;
-    QStringList rowJp;
-    QHash<QString, MapCell> cells;      // by "row\ncolumn"
-
-    void add(const QVariantMap &entry, const QString &gradeName)
-    {
-        const QString attack = entry.value(QStringLiteral("attack")).toString();
-        const QString extra = entry.value(QStringLiteral("attackExtra")).toString();
-        const QString column = attack + QLatin1Char('|') + extra;
-        if (!columns.contains(column)) {
-            columns << column;
-            columnInfo << QVariantMap{{QStringLiteral("title"), attack},
-                                      {QStringLiteral("extra"), extra},
-                                      {QStringLiteral("jp"), entry.value(QStringLiteral("attackJp"))}};
-        }
-
-        const QString technique = entry.value(QStringLiteral("title")).toString();
-        if (!rows.contains(technique)) {
-            rows << technique;
-            rowJp << entry.value(QStringLiteral("jp")).toString();
-        }
-
-        // The first entry stands for the place (its sheet opens); later ones are variants or
-        // the same in a higher grade.
-        MapCell &cell = cells[technique + QLatin1Char('\n') + column];
-        if (cell.ids.isEmpty()) {
-            cell.entry = entry;
-            cell.gradeName = gradeName;
-        }
-        cell.ids << entry.value(QStringLiteral("id")).toString();
-        if (!cell.gradeNames.contains(gradeName)) {
-            cell.gradeNames << gradeName;
-        }
-    }
-
-    QVariantMap toMap() const
-    {
-        QVariantList rowList;
-        for (qsizetype r = 0; r < rows.size(); ++r) {
-            QVariantList rowCells;
-            for (const QString &column : columns) {
-                const auto it = cells.constFind(rows.at(r) + QLatin1Char('\n') + column);
-                rowCells << (it == cells.cend() ? QVariantMap() : it->toMap());
-            }
-            rowList << QVariantMap{{QStringLiteral("title"), rows.at(r)},
-                                   {QStringLiteral("jp"), rowJp.at(r)},
-                                   {QStringLiteral("cells"), rowCells}};
-        }
-        return {{QStringLiteral("kind"), QStringLiteral("matrix")}, {QStringLiteral("title"), title},
-                {QStringLiteral("jp"), jp}, {QStringLiteral("columns"), columnInfo}, {QStringLiteral("rows"), rowList}};
-    }
-};
-
 } // namespace
 
 Programme::Programme(QObject *parent)
@@ -139,26 +58,20 @@ Programme::Programme(const Catalog &catalog, QObject *parent)
     , m_catalog(catalog)
     , m_language(Catalog::language())
 {
-    // A new catalog (Appearance::setLanguage) may bring the data's other language.
-    if (auto *app = QCoreApplication::instance()) {
-        app->installEventFilter(this);
-    }
+    // A new language may bring the data's other one.
+    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, [this] {
+        if (m_language == Catalog::language()) {
+            return;
+        }
+        m_language = Catalog::language();
+        ++m_revision;
+        emit textsChanged();
+    });
     // A Lernpaket came or went: its techniques are in search(), suggest() and entry().
     connect(&Lessons::shared(), &Lessons::changed, this, [this] {
         ++m_revision;
         emit textsChanged();
     });
-}
-
-bool Programme::eventFilter(QObject *watched, QEvent *event)
-{
-    if (event->type() == QEvent::LanguageChange && watched == QCoreApplication::instance()
-        && m_language != Catalog::language()) {
-        m_language = Catalog::language();
-        ++m_revision;
-        emit textsChanged();
-    }
-    return QObject::eventFilter(watched, event);
 }
 
 QString Programme::discipline() const
@@ -256,22 +169,18 @@ QVariantList Programme::entries(const QString &disciplineId, const QString &grad
 
 QVariantList Programme::gradeRows(const QString &disciplineId, const QString &grade) const
 {
-    const QVariantMap d = m_catalog.discipline(disciplineId);
-    if (disciplineId == QLatin1String("shinkitoho")) {
-        return shinkiTohoEntries(d, grade);
+    if (disciplineId == kShinkiToho) {
+        return shinkiTohoEntries(grade);
     }
     QHash<QString, QVariantMap> groups;
-    for (const QVariant &g : d.value(QStringLiteral("gruppen")).toList()) {
+    for (const QVariant &g : m_catalog.groups(disciplineId)) {
         groups.insert(g.toMap().value(QStringLiteral("id")).toString(), g.toMap());
     }
     QVariantList result;
     QString lastGroup;
     QString lastAttack;
-    for (const QVariant &t : d.value(QStringLiteral("techniken")).toList()) {
+    for (const QVariant &t : m_catalog.techniques(disciplineId, grade)) {
         const QVariantMap technique = t.toMap();
-        if (technique.value(QStringLiteral("grad")).toString() != grade) {
-            continue;
-        }
         const QString group = technique.value(QStringLiteral("gruppe")).toString();
         if (group != lastGroup) {
             const QVariantMap g = groups.value(group);
@@ -299,21 +208,10 @@ QVariantList Programme::gradeRows(const QString &disciplineId, const QString &gr
     return result;
 }
 
-QVariantList Programme::shinkiTohoEntries(const QVariantMap &d, const QString &grade) const
+QVariantList Programme::shinkiTohoEntries(const QString &grade) const
 {
-    int from = 0;
-    int to = 0;
-    int previous = 0;
-    for (const QVariant &g : d.value(QStringLiteral("grade")).toList()) {
-        const QVariantMap map = g.toMap();
-        const int upTo = map.value(QStringLiteral("bis")).toInt();
-        if (map.value(QStringLiteral("id")).toString() == grade) {
-            from = previous + 1;
-            to = upTo;
-            break;
-        }
-        previous = upTo > 0 ? upTo : previous;
-    }
+    const QVariantMap d = m_catalog.discipline(kShinkiToho);
+    const auto [from, to] = m_catalog.formRange(kShinkiToho, grade);
     const QVariantMap sections = d.value(QStringLiteral("abschnitte")).toMap();
     auto section = [&sections](const QString &key) {
         const QVariantMap s = sections.value(key).toMap();
@@ -366,36 +264,49 @@ QVariantList Programme::shinkiTohoEntries(const QVariantMap &d, const QString &g
     return result;
 }
 
+void Programme::eachGrade(const std::function<bool(const QString &, const QVariantMap &)> &visit) const
+{
+    for (const QVariant &d : m_catalog.disciplines()) {
+        const QString disciplineId = d.toMap().value(QStringLiteral("id")).toString();
+        for (const QVariant &g : m_catalog.grades(disciplineId)) {
+            if (!visit(disciplineId, g.toMap())) {
+                return;
+            }
+        }
+    }
+}
+
 void Programme::eachTechnique(const std::function<bool(const QVariantMap &)> &visit) const
 {
     QSet<QString> seen;
-    for (const QVariant &d : m_catalog.disciplines()) {
-        const QVariantMap discipline = d.toMap();
-        const QString disciplineId = discipline.value(QStringLiteral("id")).toString();
-        for (const QVariant &g : grades(disciplineId)) {
-            const QVariantMap grade = g.toMap();
-            QString group;
-            for (const QVariant &e : entries(disciplineId, grade.value(QStringLiteral("id")).toString())) {
-                QVariantMap row = e.toMap();
-                if (row.value(QStringLiteral("kind")) == QLatin1String("group")) {
-                    group = row.value(QStringLiteral("title")).toString();
-                    continue;
-                }
-                const QString id = row.value(QStringLiteral("id")).toString();
-                if (row.value(QStringLiteral("kind")) != QLatin1String("entry") || seen.contains(id)) {
-                    continue;
-                }
-                seen.insert(id);
-                row[QStringLiteral("discipline")] = disciplineId;
-                row[QStringLiteral("disciplineName")] = discipline.value(QStringLiteral("kurzname"));
-                row[QStringLiteral("grade")] = grade.value(QStringLiteral("id"));
-                row[QStringLiteral("gradeName")] = grade.value(QStringLiteral("name"));
-                row[QStringLiteral("groupName")] = group;
-                if (!visit(row)) {
-                    return;
-                }
+    bool more = true;
+    eachGrade([&](const QString &disciplineId, const QVariantMap &grade) {
+        QString group;
+        for (const QVariant &e : entries(disciplineId, grade.value(QStringLiteral("id")).toString())) {
+            QVariantMap row = e.toMap();
+            if (row.value(QStringLiteral("kind")) == QLatin1String("group")) {
+                group = row.value(QStringLiteral("title")).toString();
+                continue;
+            }
+            const QString id = row.value(QStringLiteral("id")).toString();
+            if (row.value(QStringLiteral("kind")) != QLatin1String("entry") || seen.contains(id)) {
+                continue;
+            }
+            seen.insert(id);
+            row[QStringLiteral("discipline")] = disciplineId;
+            row[QStringLiteral("disciplineName")] = m_catalog.shortName(disciplineId);
+            row[QStringLiteral("grade")] = grade.value(QStringLiteral("id"));
+            row[QStringLiteral("gradeName")] = grade.value(QStringLiteral("name"));
+            row[QStringLiteral("groupName")] = group;
+            more = visit(row);
+            if (!more) {
+                break;
             }
         }
+        return more;
+    });
+    if (!more) {
+        return;
     }
 
     // The installed Lernpakete after the programme: rows as Lessons has them.
@@ -534,166 +445,14 @@ const QList<Programme::SearchRow> &Programme::searchRows() const
     return m_searchRows;
 }
 
-namespace {
-
-// How much of a technique a text names; 0 for none. Its name counts most, then attack and addition.
-constexpr int kNamed = 4;
-constexpr int kAttackNamed = 2;
-constexpr int kAttackPartNamed = 1;
-constexpr int kExtraNamed = 1;
-constexpr int kGroupNamed = 1;
-
-// The names of the programme a text holds. The longest whole name wins: in "Uchi-kaiten-nage" that
-// is the only name, not also Kaiten-nage; named apart, each counts.
-class Mentions
-{
-public:
-    explicit Mentions(const QString &text)
-        : m_text(text)
-    {
-    }
-
-    void add(const QString &name) { m_taken += m_text.spans(name); }
-
-    bool names(const QString &name) const
-    {
-        const QList<NamedIn::Span> places = m_text.spans(name);
-        if (places.isEmpty()) {
-            return m_text.names(name);     // kanji
-        }
-        return std::any_of(places.cbegin(), places.cend(), [this](const NamedIn::Span &place) {
-            return std::none_of(m_taken.cbegin(), m_taken.cend(), [&](const NamedIn::Span &t) { return place.inside(t); });
-        });
-    }
-
-private:
-    NamedIn m_text;
-    QList<NamedIn::Span> m_taken;
-};
-
-QStringList titleParts(const QVariantMap &row)
-{
-    return row.value(QStringLiteral("title")).toString().split(QStringLiteral(" · "));
-}
-
-// An attack by its end: "Katate-dori" names Ryote-katate-dori less than the whole name does.
-int attackScore(const Mentions &text, const QString &attack)
-{
-    if (text.names(attack)) {
-        return kAttackNamed;
-    }
-    const QStringList parts = attack.split(u'-');
-    for (qsizetype from = 1; from + 1 < parts.size(); ++from) {
-        if (text.names(parts.sliced(from).join(u'-'))) {
-            return kAttackPartNamed;
-        }
-    }
-    return 0;
-}
-
-// The group of a numbered form without its range: "Ô-dachi" of the heading "Ô-dachi 1–11".
-QString groupWord(const QVariantMap &row)
-{
-    return row.value(QStringLiteral("groupName")).toString().section(u' ', 0, 0);
-}
-
-int namedScore(const Mentions &text, const QVariantMap &row)
-{
-    int score = 0;
-
-    // A form's name has two parts ("Ippon-me · Hitotsu-gachi"), each names it.
-    const QStringList parts = titleParts(row) << row.value(QStringLiteral("jp")).toString();
-    if (std::any_of(parts.cbegin(), parts.cend(), [&](const QString &p) { return text.names(p); })) {
-        score = kNamed;
-    }
-
-    // A numbered form by its group ("Ô-dachi 5", "O-dachi Nr. 5").
-    const int nr = row.value(QStringLiteral("nr")).toInt();
-    if (score == 0 && nr > 0) {
-        const QString group = groupWord(row);
-        if (text.names(group + u' ' + QString::number(nr)) || text.names(group + QStringLiteral(" Nr ") + QString::number(nr))) {
-            score = kNamed;
-        } else if (text.names(group)) {
-            score = kGroupNamed;
-        }
-    }
-    if (score == 0) {
-        return 0;
-    }
-
-    score += attackScore(text, row.value(QStringLiteral("attack")).toString());
-    if (text.names(row.value(QStringLiteral("extra")).toString())) {
-        score += kExtraNamed;
-    }
-    return score;
-}
-
-} // namespace
-
 QVariantList Programme::suggest(const QString &text, int limit, const QStringList &without) const
 {
-    struct Hit {
-        int score;
-        bool chosen;    // of the discipline chosen last
-        int turn;       // the how-manieth of its name
-        QVariantMap row;
-    };
     QVariantList rows;
     eachTechnique([&rows](const QVariantMap &row) {
         rows << row;
         return true;
     });
-
-    // Every name in the text first: only then a part of a longer one shows.
-    Mentions named(text);
-    for (const QVariant &v : std::as_const(rows)) {
-        const QVariantMap row = v.toMap();
-        for (const QString &part : titleParts(row)) {
-            named.add(part);
-        }
-        named.add(row.value(QStringLiteral("attack")).toString());
-    }
-
-    const QString chosen = discipline();
-    QList<Hit> hits;
-    for (const QVariant &v : std::as_const(rows)) {
-        const QVariantMap row = v.toMap();
-        const int score = namedScore(named, row);
-        if (score > 0) {
-            hits << Hit{score, row.value(QStringLiteral("discipline")).toString() == chosen, 0, row};
-        }
-    }
-
-    // A form named by its number leaves out the group's other forms: "Ô-dachi 5" is only that one.
-    QSet<QString> formNamed;
-    for (const Hit &h : std::as_const(hits)) {
-        if (h.score >= kNamed && h.row.value(QStringLiteral("nr")).toInt() > 0) {
-            formNamed.insert(groupWord(h.row));
-        }
-    }
-    hits.removeIf([&](const Hit &h) { return h.score < kNamed && formNamed.contains(groupWord(h.row)); });
-
-    // Left out before the cut, so that the next ones move up.
-    hits.removeIf([&](const Hit &h) { return without.contains(h.row.value(QStringLiteral("id")).toString()); });
-
-    // Best first within a name, then the names in turns: "Ikkyo, Ô-dachi 5" shows both. The forms
-    // of a group named alone count as one name.
-    std::stable_sort(hits.begin(), hits.end(), [](const Hit &a, const Hit &b) {
-        return a.score != b.score ? a.score > b.score : a.chosen && !b.chosen;
-    });
-    QHash<QString, int> turns;
-    for (Hit &h : hits) {
-        const QString name = h.score < kNamed ? groupWord(h.row)
-                                              : h.row.value(QStringLiteral("title")).toString();
-        h.turn = turns[searchKey(name)]++;
-    }
-    std::stable_sort(hits.begin(), hits.end(), [](const Hit &a, const Hit &b) { return a.turn < b.turn; });
-
-    QVariantList result;
-    for (qsizetype i = 0; i < hits.size() && i < limit; ++i) {
-        result << hits.at(i).row;
-    }
-    return result;
+    return suggestTechniques(rows, text, discipline(), limit, without);
 }
 
 QString Programme::techniqueLabel(const QString &id) const
@@ -716,127 +475,44 @@ QVariantMap Programme::entry(const QString &id) const
     }
 
     // Built once per language: the search page asks for one entry per note found. The language is
-    // checked here, not on LanguageChange: other services ask while that event goes round.
+    // checked here, not by the notifier: other services may ask before this one heard of it.
     if (m_indexLanguage != Catalog::language()) {
         m_entryIndex.clear();
         m_indexLanguage = Catalog::language();
     }
     if (m_entryIndex.isEmpty()) {
-        for (const QVariant &d : m_catalog.disciplines()) {
-            const QVariantMap map = d.toMap();
-            const QString disciplineId = map.value(QStringLiteral("id")).toString();
-            for (const QVariant &g : map.value(QStringLiteral("grade")).toList()) {
-                for (const QVariant &e : entries(disciplineId, g.toMap().value(QStringLiteral("id")).toString())) {
-                    QVariantMap found = e.toMap();
-                    const QString entryId = found.value(QStringLiteral("id")).toString();
-                    if (entryId.isEmpty() || m_entryIndex.contains(entryId)) {
-                        continue;
-                    }
-                    found[QStringLiteral("discipline")] = disciplineId;
-                    found[QStringLiteral("disciplineName")] = map.value(QStringLiteral("kurzname"));
-                    found[QStringLiteral("grade")] = g.toMap().value(QStringLiteral("id"));
-                    m_entryIndex.insert(entryId, found);
+        eachGrade([this](const QString &disciplineId, const QVariantMap &grade) {
+            const QString gradeId = grade.value(QStringLiteral("id")).toString();
+            for (const QVariant &e : entries(disciplineId, gradeId)) {
+                QVariantMap found = e.toMap();
+                const QString entryId = found.value(QStringLiteral("id")).toString();
+                if (entryId.isEmpty() || m_entryIndex.contains(entryId)) {
+                    continue;
                 }
+                found[QStringLiteral("discipline")] = disciplineId;
+                found[QStringLiteral("disciplineName")] = m_catalog.shortName(disciplineId);
+                found[QStringLiteral("grade")] = gradeId;
+                m_entryIndex.insert(entryId, found);
             }
-        }
+            return true;
+        });
     }
     return m_entryIndex.value(id);
 }
 
 QVariantList Programme::techniqueMap(const QString &disciplineId, const QString &grade) const
 {
-    if (disciplineId == QLatin1String("shinkitoho")) {
-        return formMap(grade);
-    }
-
-    // Every technique with an attack of each grade up to the chosen one, in programme order,
-    // into the grid of its group's title.
-    QList<MapGrid> grids;
-    QHash<QString, qsizetype> gridByTitle;
+    QList<TechniqueMap::Grade> covered;
     for (const QVariant &g : grades(disciplineId)) {
         const QVariantMap gradeMap = g.toMap();
         const QString gradeId = gradeMap.value(QStringLiteral("id")).toString();
-        QVariantMap group;
-        for (const QVariant &e : entries(disciplineId, gradeId)) {
-            const QVariantMap row = e.toMap();
-            const QString kind = row.value(QStringLiteral("kind")).toString();
-            if (kind == QLatin1String("group")) {
-                group = row;
-                continue;
-            }
-            if (kind != QLatin1String("entry") || row.value(QStringLiteral("attack")).toString().isEmpty()) {
-                continue;
-            }
-
-            const QString title = group.value(QStringLiteral("title")).toString();
-            if (!gridByTitle.contains(title)) {
-                gridByTitle.insert(title, grids.size());
-                grids.append(MapGrid{title, group.value(QStringLiteral("jp")).toString(), {}, {}, {}, {}, {}});
-            }
-            grids[gridByTitle.value(title)].add(row, gradeMap.value(QStringLiteral("name")).toString());
-        }
+        covered << TechniqueMap::Grade{gradeMap.value(QStringLiteral("name")).toString(), entries(disciplineId, gradeId)};
         if (gradeId == grade) {
             break;
         }
     }
-
-    // In the order of the discipline's groups: a title comes where its first group stands
-    // (Daitoryu's "Zatori · Yoko-seme" of the kyu grades before "Sonstige Techniken", which came
-    // first in a dan grade).
-    QStringList order;
-    for (const QVariant &g : m_catalog.discipline(disciplineId).value(QStringLiteral("gruppen")).toList()) {
-        const QString title = g.toMap().value(QStringLiteral("titel")).toString();
-        if (!order.contains(title)) {
-            order << title;
-        }
+    if (disciplineId == kShinkiToho) {
+        return TechniqueMap::forms(covered, m_catalog.discipline(disciplineId));
     }
-    std::stable_sort(grids.begin(), grids.end(), [&order](const MapGrid &a, const MapGrid &b) {
-        return order.indexOf(a.title) < order.indexOf(b.title);
-    });
-
-    QVariantList result;
-    for (const MapGrid &grid : grids) {
-        result << grid.toMap();
-    }
-    return result;
-}
-
-QVariantList Programme::formMap(const QString &grade) const
-{
-    const QString disciplineId = QStringLiteral("shinkitoho");
-    const QVariantMap d = m_catalog.discipline(disciplineId);
-    QSet<QString> forms;
-    for (const QVariant &o : d.value(QStringLiteral("odachi")).toList()) {
-        forms.insert(o.toMap().value(QStringLiteral("id")).toString());
-    }
-
-    // The Ô-dachi forms of each grade up to the chosen one, in order.
-    QVariantList cells;
-    for (const QVariant &g : grades(disciplineId)) {
-        const QVariantMap gradeMap = g.toMap();
-        const QString gradeId = gradeMap.value(QStringLiteral("id")).toString();
-        for (const QVariant &e : entries(disciplineId, gradeId)) {
-            const QVariantMap row = e.toMap();
-            const QString id = row.value(QStringLiteral("id")).toString();
-            if (row.value(QStringLiteral("kind")) != QLatin1String("entry") || !forms.contains(id)) {
-                continue;
-            }
-            const QString gradeName = gradeMap.value(QStringLiteral("name")).toString();
-            cells << MapCell{{id}, row, gradeName, {gradeName}}.toMap();
-        }
-        if (gradeId == grade) {
-            break;
-        }
-    }
-    if (cells.isEmpty()) {
-        return {};
-    }
-
-    const QVariantMap section = d.value(QStringLiteral("abschnitte")).toMap().value(QStringLiteral("odachi")).toMap();
-    const int last = cells.last().toMap().value(QStringLiteral("entry")).toMap().value(QStringLiteral("nr")).toInt();
-    const QVariantMap grid{{QStringLiteral("kind"), QStringLiteral("forms")},
-                           {QStringLiteral("title"), QStringLiteral("%1 1–%2").arg(name(section)).arg(last)},
-                           {QStringLiteral("jp"), kanji(section)},
-                           {QStringLiteral("cells"), cells}};
-    return {grid};
+    return TechniqueMap::matrices(covered, m_catalog.groups(disciplineId));
 }
