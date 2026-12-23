@@ -102,6 +102,25 @@ TestCase {
         popPage()
     }
 
+    // The search's headings and hints follow the language while the hits show (SearchPage); here, not
+    // in tst_searchrows.qml, as the language stays for the rest of a run.
+    function test_search_headings() {
+        for (let i = 0; i <= 50; i++) {
+            verify(Practice.addNote(gone, "zqx " + i))
+        }
+        const search = push("SearchPage")
+        search.query = "zqx"
+        const texts = () => search.rows.map(r => r.section + (r.kind === "hint" ? ": " + r.data.text : ""))
+        const says = (heading, hint) => tryVerify(() => texts()[0] === heading && texts()[50] === heading + ": " + hint,
+                                                  2000, texts()[0] + " / " + texts()[50])
+        says("Notes", "More than 50 notes found. Add a word to narrow the search.")
+        Appearance.setLanguage(Appearance.Language.German)
+        says("Notizen", "Mehr als 50 Notizen gefunden. Ein weiteres Wort grenzt die Suche ein.")
+        Appearance.setLanguage(Appearance.Language.English)
+        says("Notes", "More than 50 notes found. Add a word to narrow the search.")
+        popPage()
+    }
+
     // A conflict's heading names its technique, one no longer there by the same words, one of a
     // package that is not here by its own.
     function test_conflict_gone_technique() {
