@@ -37,6 +37,8 @@ Beleg: `app/services/storage.cpp:191-200`, `app/store/bundleload.cpp:24`, `app/t
 
 ### 3. Was nach einer Wiederherstellung geschehen muss, wissen die Seiten, und die Liste der Datenarten steht dort doppelt.
 
+Behoben: #211
+
 Nach dem Ersetzen aller Daten durch eine Sicherung muss dem Abgleich zwischen Geräten gesagt werden, dass die Daten neu sind. Diesen Schritt macht die Seite für Sicherungen. Eine zweite Stelle, die Daten ersetzt, könnte ihn vergessen, und er schützt die Daten des Nutzers. Auch das Neuladen von Übungen und Lehrgängen ist zweimal verdrahtet, einmal nach dem Abgleich und einmal nach der Wiederherstellung.
 
 Kommt eine neue Art von Daten dazu, muss sie außerdem in zwei gleichen Listen derselben Seite und in der Zusammenfassung des Dienstes ergänzt werden. Fehlt sie in einer Liste, nennt die Vorschau sie nicht.
