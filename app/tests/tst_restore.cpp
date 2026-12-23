@@ -137,6 +137,25 @@ private slots:
         QCOMPARE(courses.count(), 0);
     }
 
+    // A second Mitori that ends leaves what the first has read; the first takes its own along.
+    void otherEndingKeepsInspected()
+    {
+        const QUrl zip = backupFile(u"quelle-zweite"_s);
+        const Device d = device(u"app-zweite"_s);
+        const QString inspected = work(d) + u"/eingelesen.zip"_s;
+        {
+            Backup first(d.practice, d.courses, d.media, work(d));
+            QVERIFY(!first.inspect(zip).isEmpty());
+            {
+                Backup second(d.practice, d.courses, d.media, work(d));
+            }
+            QVERIFY2(first.restore(), qPrintable(first.errorString()));
+
+            QVERIFY(!first.inspect(zip).isEmpty());
+        }
+        QVERIFY(!QFile::exists(inspected));
+    }
+
     // What a sync brought, the services read anew.
     void mergedReloadsServices()
     {

@@ -68,8 +68,8 @@ public:
     Q_ENUM(Reload)
     Q_INVOKABLE void reload(Reload when = Reload::Always);
 
-    // Shows the notebooks anew (a backup was merged into them).
-    Q_INVOKABLE void refresh();
+    // Shows the notebooks anew (a backup or a sync brought rows: Sync::connectData).
+    void refresh();
 
     // The notebook of a calendar event, made on first use; its uid ("" on failure).
     Q_INVOKABLE QString notebookFor(const QString &eventUid);
