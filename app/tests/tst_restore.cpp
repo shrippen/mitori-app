@@ -106,7 +106,9 @@ private slots:
 
         QSignalSpy replaced(&app.backup, &Backup::replaced);
         QSignalSpy courses(&app.courses, &Courses::changed);
+        const int notes = app.practice.notesRevision();
         QVERIFY2(app.backup.restore(), qPrintable(app.backup.errorString()));
+        QCOMPARE(app.practice.notesRevision(), notes + 1);
         QCOMPARE(replaced.count(), 0);
         QVERIFY(app.sync.enabled());
         QVERIFY(!app.sync.afterReplace());
@@ -171,7 +173,9 @@ private slots:
         tablet.turnOn(dav.url());
         QSignalSpy courses(&tablet.courses, &Courses::changed);
         QCOMPARE(tablet.practice.level(kRated), 0);
+        const int notes = tablet.practice.notesRevision();
         QVERIFY2(synced(tablet.sync), qPrintable(tablet.sync.errorString()));
+        QCOMPARE(tablet.practice.notesRevision(), notes + 1);
         QCOMPARE(tablet.practice.level(kRated), 3);
         QCOMPARE(courses.count(), 1);
     }

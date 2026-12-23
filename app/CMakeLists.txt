@@ -569,7 +569,7 @@ if(MITORI_BUILD_TESTS AND NOT ANDROID)
         set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     endfunction()
     foreach(name allnotes appearance backup backupmedia bundlecrypto bundles catalog codescanner courses entries exam export
-                 filedialog glossary ics keyedlistmodel lessons levels localtime media practice programme
+                 filedialog glossary ics keyedlistmodel lessons levels localtime media practice practicesave programme
                  restore schedule startboard storage sync syncfolder updates userdb webvtt)
         mitori_test(${name})
     endforeach()

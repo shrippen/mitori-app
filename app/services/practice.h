@@ -154,12 +154,21 @@ signals:
 
 private:
     void load(const QString &path);
-    void noteSaved(bool ok);
+    // Latest and first ratings and the last notes, from the log.
+    void readSummary();
+    // What a write changed, and so which counter grows.
+    enum class Change { Ratings, Notes };
+    // The end of every write: on success counts and tells the change and drops the old error; else
+    // reports `what` (with %1 for the log's error).
+    bool saved(bool ok, const QString &what, Change change);
+    // Sets the error and tells it.
+    void fail(const QString &error);
     // Who was rated on each local day of a year (levels 1..4): read from the log once, then kept
-    // up to date by counted(). The calendars ask on every change, which touches only today.
+    // up to date by takeRating(). The calendars ask on every change, which touches only today.
     using DayEntries = QHash<QDate, QSet<QString>>;
     const DayEntries &yearDays(int year) const;
-    void counted(const PracticeLog::Rating &r);
+    // A rating just written joins what was read from the log.
+    void takeRating(const PracticeLog::Rating &r);
     // Every note with what searchNotes() compares, newest first: read once, until a note changes
     // (the search asks on every keystroke, 3000 notes in five years).
     struct NoteText {
