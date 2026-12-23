@@ -17,7 +17,7 @@ Das Repo ist gut wartbar und seit dem letzten Audit vom selben Tag etwas besser 
 
 ### 1. Die Prüfungsrunde baut die Frage „Verwerfen?“ selbst, und beim Schließen des Fensters fehlt sie.
 
-Behoben: #229
+Behoben: #229, #230
 
 Für „vor dem Verlassen fragen“ gibt es einen gemeinsamen Baustein. Die Prüfungsrunde und ihre Bewertungsseite haben stattdessen je einen eigenen Dialog. Das Fenster fragt beim Schließen nur Seiten mit dem gemeinsamen Baustein, es schließt also ohne Frage, auch wenn schon Techniken eingeschätzt sind. Wer das Verhalten beim Verlassen ändert, muss drei Stellen kennen.
 

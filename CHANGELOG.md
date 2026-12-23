@@ -31,6 +31,7 @@ One device no longer stops the sync of all others, and the arrow keys move betwe
 - Practice today: the line on how many techniques have no video on the device follows at once when videos finish loading or are removed while the page is open.
 - Sync: a conflict in a note on a technique no longer in the programme showed its internal id; now it says "Technique no longer in the programme".
 - A note that came by sync for a technique of a package this device never had said "Technique no longer in the programme"; now "Package not on this device".
+- Closing the window during an exam round, or with techniques rated at its end, dropped the round without asking; now it asks first, as Back does.
 
 ### Deutsch
 
@@ -61,6 +62,7 @@ Ein Gerät hält den Abgleich der anderen nicht mehr auf, und die Pfeiltasten f�
 - Heute üben: Die Zeile, wie viele Techniken ohne Video auf dem Gerät sind, stimmt sofort, wenn Videos bei offener Seite fertig laden oder gelöscht werden.
 - Abgleich: Ein Konflikt in einer Notiz zu einer Technik, die nicht mehr im Programm ist, zeigte deren interne Kennung; jetzt steht dort „Technik nicht mehr im Programm“.
 - Eine per Abgleich gekommene Notiz zu einer Technik eines Lernpakets, das nie auf diesem Gerät war, hieß „Technik nicht mehr im Programm“; jetzt „Lernpaket nicht auf diesem Gerät“.
+- Wer das Fenster während einer Prüfungsrunde oder mit eingeschätzten Techniken an ihrem Ende schloss, verlor die Runde ohne Nachfrage; jetzt fragt Mitori zuerst, wie bei Zurück.
 
 ## [0.4.1] — 2026-11-14
 
