@@ -61,9 +61,6 @@ signals:
     void sourcesChanged();
     void filterChanged();
 
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
-
 private:
     void collect();
     void show();

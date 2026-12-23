@@ -761,6 +761,17 @@ private slots:
         QSqlDatabase::removeDatabase(QStringLiteral("v4"));
     }
 
+    // The level names are translated: read anew on every LanguageChange.
+    void levelNamesFollowLanguage()
+    {
+        QTemporaryDir dir;
+        const Practice practice(dir.filePath(QStringLiteral("mitori.sqlite")));
+        QSignalSpy spy(&practice, &Practice::levelNamesChanged);
+        QEvent event(QEvent::LanguageChange);
+        QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
+        QCOMPARE(spy.count(), 1);
+    }
+
     void deviceIdStays()
     {
         const QString id = Practice::deviceId();

@@ -6,9 +6,7 @@
 #include "programme.h"
 #include "techniquename.h"
 
-#include <QCoreApplication>
 #include <QDateTime>
-#include <QEvent>
 #include <QSettings>
 
 namespace {
@@ -39,24 +37,13 @@ AllNotes::AllNotes(QObject *parent)
     : KeyedListModel(parent)
     , m_filter(QSettings().value(QLatin1String(kFilterKey)).toString())
 {
-    // A new catalog (Appearance::setLanguage): a row's texts are read anew.
-    if (auto *app = QCoreApplication::instance()) {
-        app->installEventFilter(this);
-    }
-    // A Lernpaket came or went: its notes' titles are read anew.
-    connect(&Lessons::shared(), &Lessons::changed, this, [this] {
+    // A new language, or a Lernpaket came or went: the rows' texts are read anew.
+    const auto reread = [this] {
         m_techniques.clear();
         rebuild();
-    });
-}
-
-bool AllNotes::eventFilter(QObject *watched, QEvent *event)
-{
-    if (event->type() == QEvent::LanguageChange && watched == QCoreApplication::instance()) {
-        m_techniques.clear();
-        rebuild();
-    }
-    return KeyedListModel::eventFilter(watched, event);
+    };
+    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, reread);
+    connect(&Lessons::shared(), &Lessons::changed, this, reread);
 }
 
 void AllNotes::setCourses(Courses *courses)

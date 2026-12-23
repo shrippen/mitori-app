@@ -489,7 +489,7 @@ StartSnapshot StartBoard::snapshot()
     }
     s.grade = m_grade;
 
-    s.disciplineName = text(m_programme->catalog().discipline(s.discipline), u"kurzname"_s);
+    s.disciplineName = m_programme->catalog().shortName(s.discipline);
     s.gradeName = text(m_programme->catalog().grade(s.discipline, s.grade), u"name"_s);
     s.ladder = m_courses->ladder(s.discipline);
 

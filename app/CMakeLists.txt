@@ -206,6 +206,10 @@ qt_add_qml_module(mitori_app
         services/programme.h
         services/techniquename.h
         services/programme.cpp
+        services/suggestion.h
+        services/suggestion.cpp
+        services/techniquemap.h
+        services/techniquemap.cpp
         services/practicegrade.h
         services/practicegrade.cpp
         services/glossary.h
@@ -527,7 +531,7 @@ if(MITORI_BUILD_TESTS AND NOT ANDROID)
         add_test(NAME ${name} COMMAND tst_${name})
         set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     endfunction()
-    foreach(name allnotes appearance backup bundlecrypto bundles catalog codescanner courses exam export
+    foreach(name allnotes appearance backup bundlecrypto bundles catalog codescanner courses entries exam export
                  filedialog glossary ics keyedlistmodel lessons levels localtime media practice programme
                  schedule startboard storage sync syncfolder updates webvtt)
         mitori_test(${name})

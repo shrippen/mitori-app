@@ -41,6 +41,8 @@ public:
     QString discipline() const;
     void setDiscipline(const QString &discipline);
 
+    // "Aikido", or "" for an unknown id.
+    Q_INVOKABLE QString shortName(const QString &discipline) const { return m_catalog.shortName(discipline); }
     // Grades of a discipline that have their own material: {id, name, jp, count}.
     Q_INVOKABLE QVariantList grades(const QString &discipline) const;
     // The programme page's chips, in catalog order: grades(), and with count 0 a grade without
@@ -107,13 +109,12 @@ signals:
     void selectionChanged();
     void textsChanged();
 
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
-
 private:
     // The rows of a grade without the grade's name (entries() adds it).
     QVariantList gradeRows(const QString &disciplineId, const QString &grade) const;
     int entryCount(const QString &disciplineId, const QString &grade) const;
+    // Every grade of every discipline in programme order; a visitor that returns false ends the walk.
+    void eachGrade(const std::function<bool(const QString &discipline, const QVariantMap &grade)> &visit) const;
     // Every technique once, in programme order, with `discipline`, `disciplineName`, `grade`,
     // `gradeName` and `groupName`; a visitor that returns false ends the walk.
     void eachTechnique(const std::function<bool(const QVariantMap &)> &visit) const;
@@ -127,8 +128,7 @@ private:
         QStringList attackWords;
     };
     const QList<SearchRow> &searchRows() const;
-    QVariantList shinkiTohoEntries(const QVariantMap &discipline, const QString &grade) const;
-    QVariantList formMap(const QString &grade) const;
+    QVariantList shinkiTohoEntries(const QString &grade) const;
 
     Catalog m_catalog;
     Catalog::Language m_language;

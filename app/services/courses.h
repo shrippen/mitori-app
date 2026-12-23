@@ -174,10 +174,6 @@ signals:
     void calendarChanged();
     void errorChanged();
 
-protected:
-    // The grades' names follow the data's language (Catalog): a change of it is a change here.
-    bool eventFilter(QObject *watched, QEvent *event) override;
-
 private:
     bool takeCalendar(const QByteArray &data);
     bool saved(bool ok, const QString &what);

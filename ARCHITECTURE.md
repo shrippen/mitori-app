@@ -19,8 +19,8 @@ uses too.
 | `app/qml/` | The pages and their components: display only. Small display helpers without state in `*.js`. |
 | `app/qml/Look/` | The one way from a page to a style: one component per element, with a Kante and a Shinki form (`+shinki/`). |
 | `app/qml/Kante/`, `shinki/` | The two styles. Kante is a synced copy, never edited here. Shinki is this project's own: values in `tokens.json`, components in `qml/Shinki`, rules in `README.md`. |
-| `app/services/` | What QML talks to: one C++ object per topic (programme, practice, notes, exam, courses, glossary, videos and bundles, backup, sync, appearance, storage). The logic of the app. |
-| `app/catalog/` | The programme data, read from the built-in `mitori-daten.json`, and the questions about them (discipline, grade, lesson). |
+| `app/services/` | What QML talks to: one C++ object per topic (programme, practice, notes, exam, courses, glossary, videos and bundles, backup, sync, appearance, storage). The logic of the app. Apart from `programme`, its suggestion search (`suggestion`) and technique map (`techniquemap`). |
+| `app/catalog/` | The programme data, read from the built-in `mitori-daten.json`, and the questions about them (discipline, grade, lesson); it tells of a change of language. |
 | `app/store/` | Everything kept or exchanged: the two databases (practice log, course book), files and archives, the bundle shelf with its decryption, secrets, the WebDAV client, readers and writers of formats (calendar, subtitles, zip). No logic of the app. |
 | `app/player/` | Playing: which decoders exist, speaking a word. |
 | `app/platform/` | What differs by platform, one name with a form per platform: device calendar, brightness and volume, share, storage places, system bars, QR reader. |
@@ -88,11 +88,9 @@ uses too.
 
 ## Known deviations
 
-- `programme`, `courses`, `exam` and `startboard` still read fields of a discipline or
-  grade by name (among them `kurzname`, `bis`, `wartezeit`), and `programme` looks up
-  the grade of its rows itself, instead of asking the catalog (`AUDIT.md`, finding 7).
-- Seven services listen for a change of language themselves, instead of being told by
-  the catalog (`AUDIT.md`, finding 7).
+- Services and pages still read other fields of the catalog's maps by name: `id` and
+  `name` of disciplines and grades, the fields of a group and a technique, Shinki Toho's
+  sections, the glossary's words.
 - Seven services write, move or delete files and folders themselves: `backup`,
   `bundles` (which also downloads the videos), `courses`, `media`, `practice`,
   `storage`, `syncjob`; `videos`, `saveplace` and `appearance` check or read

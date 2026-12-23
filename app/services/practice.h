@@ -133,9 +133,6 @@ signals:
     void notesChanged();
     void historyChanged();
 
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
-
 private:
     void load(const QString &path);
     void noteSaved(bool ok);
