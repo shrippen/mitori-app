@@ -65,6 +65,8 @@ Beleg: `app/qml/CoursePage.qml:428-461`, `app/qml/NotesPage.qml:219-252`, `app/q
 
 ### 5. In der Suche ist jede Art von Treffer an vielen Stellen einzeln ausgeschrieben.
 
+Behoben: #224
+
 Die Suche findet Wörter, Techniken, Notizen, Kommentare und Einträge aus Lehrgängen. Jede Art kommt beim Sammeln, beim Bauen der Liste, bei der Meldung „nichts gefunden“, bei Text und Untertitel und beim Öffnen eigens vor. Vier Blöcke beim Bauen der Liste sind fast gleich. Wer eine sechste Art hinzufügt, etwa Lernpakete, muss die ganze Seite lesen und an all diesen Stellen ergänzen.
 
 Vorschlag: Je Art eine Beschreibung mit Überschrift, Text, Untertitel und dem, was beim Antippen geschieht; die Seite geht nur noch diese Beschreibungen durch. Aufwand mittel. Risiko gering, der Oberflächentest und ein eigener Test für die Trefferzeilen sind vorhanden.
