@@ -899,10 +899,6 @@
         <translation>Neuer Eintrag</translation>
     </message>
     <message>
-        <source>Add</source>
-        <translation>Hinzufügen</translation>
-    </message>
-    <message>
         <source>Export notebook</source>
         <translation>Notizbuch exportieren</translation>
     </message>
@@ -1634,6 +1630,13 @@
     </message>
 </context>
 <context>
+    <name>NoteCompose</name>
+    <message>
+        <source>Add</source>
+        <translation>Hinzufügen</translation>
+    </message>
+</context>
+<context>
     <name>NoteEditor</name>
     <message>
         <source>Note</source>
@@ -1758,10 +1761,6 @@
     <message>
         <source>New note</source>
         <translation>Neue Notiz</translation>
-    </message>
-    <message>
-        <source>Add</source>
-        <translation>Hinzufügen</translation>
     </message>
 </context>
 <context>
