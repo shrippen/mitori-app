@@ -71,6 +71,8 @@ Beleg: `app/store/practicelog.cpp:172,177`, `app/services/practice.cpp:352`, `ap
 
 ### 7. Seiten kennen die Sonderfälle einzelner Sparten beim Namen.
 
+Behoben: #234
+
 Dass bei Shinki Toho nur die Technik gefragt wird, entscheidet die Seite der Prüfungsrunde, die übrigen Prüfungsregeln dieser Sparte stehen im Dienst. Auch woran man ein Lernpaket erkennt, steht in zwei Dateien der Oberfläche und im Katalog. Nach `ARCHITECTURE.md` enthält eine Seite keine Regel. Eine weitere Sparte mit eigener Prüfungsform müsste man auch in der Seite suchen.
 
 Vorschlag: Der Prüfungsdienst sagt, ob nur die Technik gezeigt wird; der Dienst für Lernpakete sagt, ob ein Eintrag aus einem Paket stammt. Aufwand klein. Risiko gering, Tests vorhanden.
