@@ -23,7 +23,7 @@ uses too.
 | `app/catalog/` | The programme data, read from the built-in `mitori-daten.json`, and the questions about them (discipline, grade, lesson); it tells of a change of language. |
 | `app/store/` | Everything kept or exchanged: the two databases (practice log, course book), files and archives, the bundle shelf with its decryption, secrets, the WebDAV client, readers and writers of formats (calendar, subtitles, zip). No logic of the app. |
 | `app/player/` | Playing: which decoders exist, speaking a word. |
-| `app/platform/` | What differs by platform, one name with a form per platform: device calendar, brightness and volume, share, storage places, system bars, QR reader. |
+| `app/platform/` | What differs by platform, one name with a form per platform: device calendar, brightness and volume, share, storage places, system bars, QR reader; what this build contains (`appbuild`). |
 | `app/main.cpp`, `app/demo/` | Start of the app; the demo mode for screenshots (build option, off). |
 | `app/tests/`, `tests/`, `qa/` | C++ tests per service and store, the interface test that loads every page, the style test; Python checks of packages, texts, icons and licences; test sessions with personas. |
 | `app/android/`, `packaging/`, `scripts/`, `app/icons/`, `app/i18n/` | The Android package; Flatpak and AppImage; build, check and sync scripts; the icons the app brings along; translations. |
@@ -88,8 +88,9 @@ uses too.
 
 ## Known deviations
 
-- Services and pages still read other fields of the catalog's maps by name: `id` and
-  `name` of disciplines and grades, the fields of a group and a technique, Shinki Toho's
+- Services and pages still read other fields of the catalog's maps by name: `id`,
+  `name`, `inhalt`, `abstand` and `bedeutung` of disciplines and grades, a discipline's
+  list `grade`, the fields of a group and a technique, Shinki Toho's
   sections, the glossary's words.
 - Six services write, move or delete files and folders themselves: `backup`,
   `courses`, `media`, `practice`, `storage`, `syncjob`; `bundles`, `videos`,
