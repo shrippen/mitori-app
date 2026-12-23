@@ -65,6 +65,8 @@ Beleg: `app/qml/SearchPage.qml:55`, `app/qml/SearchPage.qml:80-104`, `app/qml/Se
 
 ### 6. Die eigenen Grade haben eine eigene Datei, hängen aber weiter am Inneren der Lehrgänge.
 
+Behoben: #209
+
 Beim letzten Aufräumen kamen die eigenen Grade aus der Datei der Lehrgänge heraus. Sie greifen aber durch eine Ausnahme direkt auf deren private Daten zu. Wer die Lehrgänge umbaut, muss deshalb weiter beide Dateien lesen. Die Liste der Grade mit Name und Wartezeit bauen zudem die Lehrgänge zusammen, obwohl alles darin aus dem Katalog kommt und sie dort fast nur für die eigenen Grade gebraucht wird.
 
 Vorschlag: Die Liste der Grade mit Name und Wartezeit wandert in den Katalog, und beide Dienste bekommen dieselbe geöffnete Datenbank, statt dass einer in den anderen greift. Aufwand mittel. Risiko gering bis mittel, der Test für Lehrgänge deckt auch die Wartezeiten der Grade ab.
