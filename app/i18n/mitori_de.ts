@@ -1063,10 +1063,6 @@
         <translation>Runde verwerfen?</translation>
     </message>
     <message>
-        <source>Discard</source>
-        <translation>Verwerfen</translation>
-    </message>
-    <message>
         <source>Keep the round</source>
         <translation>Runde behalten</translation>
     </message>
@@ -1177,10 +1173,6 @@
     <message>
         <source>Discard the round?</source>
         <translation>Runde verwerfen?</translation>
-    </message>
-    <message>
-        <source>Discard</source>
-        <translation>Verwerfen</translation>
     </message>
     <message>
         <source>Keep the round</source>
