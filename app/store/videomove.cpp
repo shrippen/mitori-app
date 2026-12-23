@@ -1,23 +1,14 @@
 #include "videomove.h"
 
+#include "diskspace.h"
+
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
-#include <QStorageInfo>
 
 namespace {
 constexpr qint64 kPiece = 4 * 1024 * 1024;
-
-// The nearest folder of a path that exists (a new place may not exist yet).
-QString existing(const QString &path)
-{
-    QString p = QDir::cleanPath(path);
-    while (!QFileInfo::exists(p) && QFileInfo(p).absolutePath() != p) {
-        p = QFileInfo(p).absolutePath();
-    }
-    return p;
-}
 }
 
 VideoMove::VideoMove(const QString &from, const QString &to, const QStringList &folders, Way way)
@@ -61,7 +52,7 @@ VideoMove::Result VideoMove::run(const std::function<void(qint64)> &progress, co
 
 bool VideoMove::sameDisk() const
 {
-    return QStorageInfo(existing(m_from)).device() == QStorageInfo(existing(m_to)).device();
+    return DiskSpace::sameDisk(m_from, m_to);
 }
 
 // The same disk: a rename each, at once. One that fails puts the others back.

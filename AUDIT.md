@@ -85,6 +85,8 @@ Aufwand mittel, zwei bis drei PRs. Risiko gering, für Katalog, Programm, Lehrg�
 Beleg: `app/services/courses.cpp:441`, `app/services/programme.cpp:264-317`, `app/services/programme.cpp:369`, `app/services/programme.cpp:724`, `app/services/programme.cpp:787`, `app/services/startboard.cpp:492`, `app/qml/ChoiceBar.qml:10`, `app/qml/AllNotesPage.qml:69`, `app/qml/CoursesPage.qml:46`, `app/qml/GradesPage.qml:78`, `app/qml/StartPage.qml:697`, `app/qml/YearsPage.qml:71`, `app/services/glossary.cpp:50`, `app/services/courses.cpp:93`, `app/services/library.cpp:28`, `app/services/practice.cpp:45`, `app/services/bundles.cpp:199`, `app/services/allnotes.cpp:55`, `app/services/programme.cpp:155`.
 
 ### 8. Das Laden der Videopakete steckt in einer einzigen langen Funktion im Dienst.
+Behoben: #198
+
 Diese Funktion setzt ein fertiges Paket ein, prüft und fordert die nächste Datei an und wertet die Antwort aus. Sie ist mit 149 Zeilen die längste außerhalb der Tests und hat dreimal so viele Verzweigungen, wie die Strukturprüfung erlaubt. Die Schritte nach einer geladenen Datei stehen darin dreimal, je einmal für Inhalt, Untertitel und Video. Wer eine neue Dateiart oder das Fortsetzen eines abgebrochenen Downloads einbaut, muss das Ganze verstehen. Netz und Dateien gehören nach dem Bauplan in die Speicherschicht. Die Suche nach dem nächsten vorhandenen Ordner für den freien Platz ist außerdem doppelt gebaut.
 
 Vorschlag: Zuerst die Funktion in ihre drei Schritte teilen, danach Laden und Einsetzen als eigenen Baustein in die Speicherschicht legen.
