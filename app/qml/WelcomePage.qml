@@ -44,7 +44,7 @@ Kirigami.ScrollablePage {
     }
     Component.onDestruction: Appearance.welcome()
 
-    // Back goes a step, as the button below does. As on ExamEndPage: Qt 6.12 hands `event` over as
+    // Back goes a step, as the button below does. As in LeaveDialog: Qt 6.12 hands `event` over as
     // a copy, so the page takes the stack back right after Kirigami's step.
     onBackRequested: event => {
         if (page.step === 0) {

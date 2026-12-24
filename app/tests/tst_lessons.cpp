@@ -294,9 +294,21 @@ private slots:
     {
         const Library library;
         QSignalSpy changed(&library, &Library::changed);
-        QEvent event(QEvent::LanguageChange);
-        QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
+        const Catalog::Language before = Catalog::language();
+        const auto send = [] {
+            QEvent event(QEvent::LanguageChange);
+            QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
+        };
+
+        // One switch sends several events: the texts, all from the data, change once.
+        Catalog::setLanguage(before == Catalog::Language::German ? Catalog::Language::English : Catalog::Language::German);
+        send();
+        send();
         QCOMPARE(changed.count(), 1);
+
+        Catalog::setLanguage(before);
+        send();
+        QCOMPARE(changed.count(), 2);
     }
 
     // The picture area of a lesson video: the content's, whole frame when the file is cropped, none

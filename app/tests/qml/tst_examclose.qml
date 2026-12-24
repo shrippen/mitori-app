@@ -2,7 +2,8 @@ import QtQuick
 import QtTest
 import Mitori
 
-// Closing the window during an exam round or its rating asks first, under the same condition as Back.
+// Closing the window or swiping the page away during an exam round or its rating asks first, under
+// the same condition as Back.
 PageCase {
     id: test
 
@@ -62,5 +63,34 @@ PageCase {
         verify(window.mayClose(() => {}), "nothing rated")
         end.rate(0, 3)
         closeTwice(end, "discardDialog", () => compare(end.levels[0], 3))
+    }
+
+    // A swipe steps the stack back without backRequested: it asks too.
+    function test_swipe_data() {
+        return [
+            { tag: "round", dialog: "cancelRoundDialog",
+              start: () => { const round = startRound(); round.next(); return round } },
+            { tag: "rating", dialog: "discardDialog",
+              start: () => { const end = startRating(); end.rate(0, 3); return end } }
+        ]
+    }
+    function test_swipe(data) {
+        const page = data.start()
+        const dialog = findChild(page, data.dialog)
+        const swipe = () => {
+            tryVerify(() => !window.pageStack.columnView.moving, 5000, "the slide ends")
+            window.pageStack.currentIndex = window.pageStack.currentIndex - 1
+            tryVerify(() => window.pageStack.currentItem === page, 3000, "the page stays")
+            tryVerify(() => dialog.opened, 3000, "it asks")
+        }
+
+        swipe()
+        dialog.reject()
+        tryVerify(() => !dialog.visible)
+        compare(window.pageStack.currentItem, page)
+
+        swipe()
+        dialog.accept()
+        tryCompare(window.pageStack, "depth", 1)
     }
 }

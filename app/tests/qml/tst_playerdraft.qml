@@ -178,12 +178,50 @@ PageCase {
         compare(noteTexts(next), ["for B"])
     }
 
+    // Undo and redo in the next technique's field bring back nothing of the one before: what was
+    // typed there was added, is saved on the way on, or was erased again.
+    function test_undo_after_next_data() {
+        return [
+            { tag: "added", before: page => findChild(page, "addNote").clicked(), kept: ["for A"] },
+            { tag: "typed", before: () => {}, kept: ["for A"] },
+            { tag: "erased", before: () => Array.from("for A", () => keyClick(Qt.Key_Backspace)), kept: [] }
+        ]
+    }
+    function test_undo_after_next(data) {
+        const page = push("PlayerPage", { playlist: rows, index: 0 })
+        // Typed by key: a text set from code leaves nothing to undo.
+        window.requestActivate()
+        fieldOf(page).forceActiveFocus()
+        tryVerify(() => window.active, 5000, "active")
+        // Each try anew: the first player still swaps its field.
+        tryVerify(() => {
+            fieldOf(page).forceActiveFocus()
+            return fieldOf(page).activeFocus
+        }, 5000, "focus")
+        Array.from("for A", c => keyClick(c))
+        compare(fieldOf(page).text, "for A")
+        data.before(page)
+        page.go(1)
+        tryVerify(() => page.current.id === rows[1].id, 3000)
+        tryCompare(fieldOf(page), "text", "")
+        fieldOf(page).forceActiveFocus()
+        const redo = Qt.ControlModifier | Qt.ShiftModifier
+        for (const modifiers of [Qt.ControlModifier, Qt.ControlModifier, redo, redo]) {
+            keyClick(Qt.Key_Z, modifiers)
+            compare(fieldOf(page).text, "")
+        }
+        page.go(1)
+        compare(noteTexts(rows[0]), data.kept)
+        compare(noteTexts(rows[1]), [])
+    }
+
     // A word the on-screen keyboard has not committed yet belongs to the technique on screen: each
     // way on saves it there and leaves the field empty.
     function test_composing_word_data() {
         return [
             { tag: "next", text: "", move: page => page.go(1) },
             { tag: "after typed text", text: "für die ", move: page => page.go(1) },
+            { tag: "inside typed text", text: "für  links", at: 4, move: page => page.go(1) },
             { tag: "rating", text: "", training: true, move: page => findChild(page, "kinoRating").rated(3) },
             { tag: "add", text: "", stays: true, move: page => findChild(page, "addNote").clicked() },
             { tag: "turned, next", text: "", move: page => {
@@ -202,14 +240,15 @@ PageCase {
         const field = fieldOf(page)
         field.forceActiveFocus()
         field.text = data.text
-        field.cursorPosition = field.text.length
+        const at = data.at ?? data.text.length
+        field.cursorPosition = at
         uiCatalog.compose(field, "Hüfte")
         compare(field.preeditText, "Hüfte")
 
         data.move(page)
         const moved = data.stays ? rows[0] : rows[1]
         tryVerify(() => page.current.id === moved.id, 3000)
-        compare(noteTexts(rows[0]), [data.text + "Hüfte"])
+        compare(noteTexts(rows[0]), [data.text.slice(0, at) + "Hüfte" + data.text.slice(at)])
         tryCompare(fieldOf(page), "text", "")
         compare(fieldOf(page).preeditText, "")
         if (!data.stays) {

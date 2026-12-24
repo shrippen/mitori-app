@@ -48,6 +48,11 @@ void Practice::load(const QString &path)
         return;
     }
     m_open = true;
+    readSummary();
+}
+
+void Practice::readSummary()
+{
     PracticeLog::Summary summary = m_log->summary();
     m_latest = std::move(summary.latest);
     m_first = std::move(summary.firstRated);
@@ -59,14 +64,12 @@ void Practice::refresh()
     if (!m_open) {
         return;
     }
-    PracticeLog::Summary summary = m_log->summary();
-    m_latest = std::move(summary.latest);
-    m_first = std::move(summary.firstRated);
-    m_lastNotes = m_log->lastNotes();
+    readSummary();
     m_days.clear();
     m_firstRating.reset();
     m_noteTexts.reset();
     ++m_revision;
+    ++m_notesRevision;
     ++m_historyRevision;
     emit changed();
     emit historyChanged();
@@ -94,24 +97,11 @@ bool Practice::rate(const QString &entry, int level)
         return false;
     }
     const PracticeLog::Rating r = m_log->add(entry, level, QDateTime::currentDateTimeUtc(), deviceId());
-    if (r.uid.isEmpty()) {
-        m_error = tr("The rating could not be saved: %1").arg(m_log->errorString());
-        qWarning("Practice: %s", qPrintable(m_error));
-        emit errorChanged();
-        return false;
+    const bool ok = !r.uid.isEmpty();
+    if (ok) {
+        takeRating(r);
     }
-    m_latest.insert(entry, r);
-    if (!m_first.contains(entry)) {
-        m_first.insert(entry, r.at.toLocalTime().date());
-    }
-    counted(r);
-    ++m_revision;
-    emit changed();
-    if (!m_error.isEmpty()) {
-        m_error.clear();
-        emit errorChanged();
-    }
-    return true;
+    return saved(ok, tr("The rating could not be saved: %1"), Change::Ratings);
 }
 
 int Practice::level(const QString &entry) const
@@ -182,14 +172,19 @@ const Practice::DayEntries &Practice::yearDays(int year) const
     // The whole year from the log (one read), its days in local time.
     const QDate first(year, 1, 1);
     DayEntries &days = m_days[year];
-    days = m_log->practisedOn(first.startOfDay().toUTC(), {}, first.addYears(1).startOfDay().toUTC());
+    days = m_log->practisedOn(first.startOfDay().toUTC(), first.addYears(1).startOfDay().toUTC());
     days.removeIf([year](const DayEntries::iterator &it) { return it.key().year() != year; });
     return days;
 }
 
-void Practice::counted(const PracticeLog::Rating &r)
+void Practice::takeRating(const PracticeLog::Rating &r)
 {
     const QDate day = r.at.toLocalTime().date();
+    m_latest.insert(r.entry, r);
+    if (!m_first.contains(r.entry)) {
+        m_first.insert(r.entry, day);
+    }
+
     const auto year = m_days.find(day.year());
     if (year != m_days.end()) {
         (*year)[day].insert(m_latest.constFind(r.entry).key());
@@ -457,21 +452,35 @@ QVariantMap Practice::lastNote(const QString &entry) const
     return it == m_lastNotes.constEnd() ? QVariantMap() : noteMap(*it);
 }
 
-void Practice::noteSaved(bool ok)
+void Practice::fail(const QString &error)
+{
+    m_error = error;
+    emit errorChanged();
+}
+
+bool Practice::saved(bool ok, const QString &what, Change change)
 {
     if (!ok) {
-        m_error = tr("The note could not be saved: %1").arg(m_log->errorString());
-        qWarning("Practice: %s", qPrintable(m_error));
-        emit errorChanged();
-        return;
+        const QString error = what.arg(m_log->errorString());
+        qWarning("Practice: %s", qPrintable(error));
+        fail(error);
+        return false;
     }
-    m_noteTexts.reset();
-    ++m_notesRevision;
-    emit notesChanged();
+
+    if (change == Change::Ratings) {
+        ++m_revision;
+        emit changed();
+    } else {
+        m_noteTexts.reset();
+        ++m_notesRevision;
+        emit notesChanged();
+    }
+
     if (!m_error.isEmpty()) {
         m_error.clear();
         emit errorChanged();
     }
+    return true;
 }
 
 bool Practice::addNote(const QString &entry, const QString &text, const QString &media)
@@ -483,8 +492,7 @@ bool Practice::addNote(const QString &entry, const QString &text, const QString 
     if (!n.uid.isEmpty()) {
         m_lastNotes.insert(entry, n);
     }
-    noteSaved(!n.uid.isEmpty());
-    return !n.uid.isEmpty();
+    return saved(!n.uid.isEmpty(), tr("The note could not be saved: %1"), Change::Notes);
 }
 
 bool Practice::changeNote(const QString &uid, const QString &text)
@@ -496,8 +504,7 @@ bool Practice::changeNote(const QString &uid, const QString &text)
     if (ok) {
         m_lastNotes = m_log->lastNotes();
     }
-    noteSaved(ok);
-    return ok;
+    return saved(ok, tr("The note could not be saved: %1"), Change::Notes);
 }
 
 bool Practice::deleteNote(const QString &uid)
@@ -510,8 +517,7 @@ bool Practice::deleteNote(const QString &uid)
         MediaStore::shared().remove(m_log->noteMedia(uid));     // the note stays as a mark, its file goes
         m_lastNotes = m_log->lastNotes();
     }
-    noteSaved(ok);
-    return ok;
+    return saved(ok, tr("The note could not be saved: %1"), Change::Notes);
 }
 
 bool Practice::saveRound(const QString &discipline, const QString &grade, const QVariantList &results)
@@ -526,8 +532,7 @@ bool Practice::saveRound(const QString &discipline, const QString &grade, const 
         const QVariantMap point = r.toMap();
         const int level = point.value(QStringLiteral("level")).toInt();
         if (level < 1 || level > 4) {
-            m_error = tr("Not every point of the exam round is rated.");
-            emit errorChanged();
+            fail(tr("Not every point of the exam round is rated."));
             return false;
         }
         sum += level;
@@ -545,28 +550,14 @@ bool Practice::saveRound(const QString &discipline, const QString &grade, const 
     round.count = int(results.size());
     round.average = double(sum) / results.size();
     round.device = deviceId();
-    const PracticeLog::SavedRound saved = m_log->addRound(round, ratings);
-    if (saved.round.uid.isEmpty()) {
-        m_error = tr("The exam round could not be saved: %1").arg(m_log->errorString());
-        qWarning("Practice: %s", qPrintable(m_error));
-        emit errorChanged();
-        return false;
-    }
-
-    for (const PracticeLog::Rating &r : saved.ratings) {
-        m_latest.insert(r.entry, r);
-        if (!m_first.contains(r.entry)) {
-            m_first.insert(r.entry, r.at.toLocalTime().date());
+    const PracticeLog::SavedRound written = m_log->addRound(round, ratings);
+    const bool ok = !written.round.uid.isEmpty();
+    if (ok) {
+        for (const PracticeLog::Rating &r : written.ratings) {
+            takeRating(r);
         }
-        counted(r);
     }
-    ++m_revision;
-    emit changed();
-    if (!m_error.isEmpty()) {
-        m_error.clear();
-        emit errorChanged();
-    }
-    return true;
+    return saved(ok, tr("The exam round could not be saved: %1"), Change::Ratings);
 }
 
 QVariantList Practice::rounds(const QString &discipline, int limit) const

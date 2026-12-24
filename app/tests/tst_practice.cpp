@@ -94,11 +94,10 @@ private slots:
         QCOMPARE(map.size(), 1);
         QCOMPARE(map.value(QDate::currentDate().toString(Qt::ISODate)).toInt(), 2);
 
-        // A discipline's entries only ("aikido/"), and a calendar year (All years).
-        QCOMPARE(log.practisedOn(t.addDays(-30), QStringLiteral("a")).value(t.toLocalTime().date()).size(), 1);
         // Up to a day: what came later is not read at all (All years asks per year).
-        QCOMPARE(log.practisedOn(t.addDays(-30), {}, t.addDays(1)).size(), 1);
+        QCOMPARE(log.practisedOn(t.addDays(-30), t.addDays(1)).size(), 1);
         QCOMPARE(log.firstRating(), t.addDays(-40));
+        // A calendar year (All years), a discipline's entries only.
         practice.rate(QStringLiteral("aikido/k5/x"), 3);
         const int year = QDate::currentDate().year();
         QCOMPARE(practice.practisedInYear(year, QStringLiteral("aikido")).size(), 1);

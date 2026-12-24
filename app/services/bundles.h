@@ -9,7 +9,6 @@
 
 #include "bundleload.h"
 #include "bundleshelf.h"
-#include "catalog.h"
 #include "storeddownload.h"
 
 class QNetworkAccessManager;
@@ -86,7 +85,6 @@ public:
     // Checks the code (length, check character) at once, then opens its bundle's key (Argon2id,
     // in the background): unlocked(id) or unlockFailed(reason).
     Q_INVOKABLE void unlock(const QString &code);
-    Q_INVOKABLE QString grouped(const QString &code) const;
     // Loads the newest version of an unlocked bundle; with WifiOnly and no Wi-Fi it waits (State::Waiting).
     Q_INVOKABLE void load(const QString &id, Network network = Network::WifiOnly);
     Q_INVOKABLE void cancel(const QString &id);
