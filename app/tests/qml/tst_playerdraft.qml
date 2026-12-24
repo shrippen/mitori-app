@@ -4,25 +4,19 @@ import Mitori
 
 // The note begun in the video player (PlayerView): what keeps it in the field and what makes it a
 // note. Turning, "Next" and Back: tst_ui.qml (4u, 8b).
-TestCase {
+PageCase {
     id: test
 
     name: "PlayerDraft"
-    when: windowShown
+    startHeight: 960
 
-    property var window: null
     property var rows: []
     // The first small player of a run compiles PlayerView: the limit only tells a hang.
     readonly property int paneLoads: 20000
     // What the run had before: the cases of tst_ui.qml follow in the same process.
     property var before: ({})
 
-    function initTestCase() {
-        const component = Qt.createComponent("Mitori", "Main")
-        verify(component.status === Component.Ready, component.errorString())
-        window = component.createObject(null, { width: 420, height: 960 })
-        window.show()
-        tryVerify(() => window.pageStack.currentItem !== null)
+    function setUp() {
         before = { folder: Videos.folder, discipline: Programme.discipline,
                    aikido: PracticeGrade.grade("aikido"), shinkitoho: PracticeGrade.grade("shinkitoho") }
         Videos.folder = standInVideos
@@ -30,8 +24,7 @@ TestCase {
         PracticeGrade.setGrade("aikido", "k5")
         rows = Programme.entries("aikido", "k5").filter(r => r.kind === "entry" && r.video)
     }
-    function cleanupTestCase() {
-        window.destroy()
+    function afterClose() {
         PracticeGrade.setGrade("aikido", before.aikido)
         PracticeGrade.setGrade("shinkitoho", before.shinkitoho)
         Programme.discipline = before.discipline
@@ -44,11 +37,7 @@ TestCase {
     function cleanup() {
         window.width = 420
         window.height = 960
-        while (window.pageStack.depth > 1) {
-            slidIn()
-            window.pageStack.pop()
-        }
-        slidIn()
+        popAll()
         Programme.discipline = "aikido"
         PracticeGrade.setGrade("aikido", "k5")
         removeNotes()
@@ -63,14 +52,6 @@ TestCase {
     }
     function noteTexts(row) {
         return Practice.notes(row.id).map(n => n.text)
-    }
-    function slidIn() {
-        tryVerify(() => !window.pageStack.columnView.moving && window.pageStack.currentItem.enabled, 15000, "slid in")
-    }
-    function push(name, properties) {
-        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/" + name + ".qml"), properties || {})
-        slidIn()
-        return window.pageStack.currentItem
     }
     function fieldOf(item) {
         tryVerify(() => !!findChild(item, "noteField"), 5000, "the field")

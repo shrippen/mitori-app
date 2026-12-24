@@ -4,27 +4,15 @@ import Mitori
 
 // Numbers the start menu and its pages both show: the split of the due techniques, the practice
 // days of the last 30, the average of an exam round.
-TestCase {
+PageCase {
     id: test
 
     name: "Counts"
-    when: windowShown
 
-    property var window: null
     // What a case changes, put back after it: the cases of tst_ui.qml run in the same process.
     property string discipline
     property string grade
 
-    function initTestCase() {
-        const component = Qt.createComponent("Mitori", "Main")
-        verify(component.status === Component.Ready, component.errorString())
-        window = component.createObject(null, { width: 420, height: 800 })
-        window.show()
-        tryVerify(() => window.pageStack.currentItem !== null)
-    }
-    function cleanupTestCase() {
-        window.destroy()
-    }
     function init() {
         discipline = Programme.discipline
         grade = PracticeGrade.grade("aikido")
@@ -34,11 +22,6 @@ TestCase {
         PracticeGrade.setGrade("aikido", grade)
         uiCatalog.setLocale("")
         verify(uiCatalog.forgetPast(Practice))
-    }
-
-    function push(name) {
-        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/" + name + ".qml"))
-        return window.pageStack.currentItem
     }
 
     // Entries of Aikido 5. Kyu not rated today: a past rating decides whether they are due.
@@ -69,7 +52,7 @@ TestCase {
         // Practised today: not due, the split follows. Written as test data, so cleanup() takes it out.
         verify(uiCatalog.ratePast(Practice, ids[0], 2, 0))
         compare(page.unsure, 1)
-        window.pageStack.pop()
+        popPage()
     }
 
     function test_last_30_days() {
@@ -86,7 +69,7 @@ TestCase {
         tryVerify(() => StartBoard.ready && StartBoard.tiles.stats.cells[0] === 1)
         compare(StartBoard.tiles.stats.days, page.last30.days)
         compare(StartBoard.tiles.stats.techniques, page.last30.techniques)
-        window.pageStack.pop()
+        popPage()
     }
 
     // One decimal everywhere, with the language's separator.
@@ -100,7 +83,7 @@ TestCase {
             const page = push(name)
             compare(page.averageText(3), data.whole, name)
             compare(page.averageText(2.34), data.part, name)
-            window.pageStack.pop()
+            popPage()
         }
     }
 }

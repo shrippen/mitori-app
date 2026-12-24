@@ -2,15 +2,16 @@ import QtQuick
 import QtTest
 import org.kde.kirigami as Kirigami
 import Mitori
+import "../qml"
 
 // How long the pages take with five years of use (tst_perf.cpp). "PERF <name> <ms> cpu <ms> budget
 // <ms>" for the record. Budgets hold CPU time: the time on the wall also counts who else runs (Player
 // 5597 ms with 40 busy processes, 1312 ms CPU), and says nothing about the page.
-TestCase {
+PageCase {
     id: test
 
     name: "Perf"
-    when: windowShown
+    startLimit: 10000
 
     // Each case its own budget, ms CPU in a release build: 1.5 times the most measured alone (here
     // and on the GitHub runner), 1.3 times the most with 40 busy processes on 24 threads (35 runs;
@@ -67,45 +68,32 @@ TestCase {
     readonly property int debugFactor: perfClock.debugBuild() ? 4 : 1
     // A query until its list is drawn: SearchPage's typing pause (100 ms) is not in it.
     readonly property int listDrawn: 500
-    property var window: null
     property var times: []
     // Rows built when scrolling over what was scrolled before: the pool (reuseItems) serves them.
     readonly property int maxNewRows: 10
 
-    function initTestCase() {
-        const component = Qt.createComponent("Mitori", "Main")
-        verify(component.status === Component.Ready, component.errorString())
+    // The start is a case of its own, with its budget.
+    function openWindow() {
+        const component = mainComponent()
         check("start menu", () => {
-            window = component.createObject(null, { width: 420, height: 800 })
-            window.show()
-            tryVerify(() => window.pageStack.currentItem !== null, 10000)
+            window = showMain(component)
             waitForRendering(window.contentItem)
         })
+    }
+
+    function setUp() {
         // The video decoders, tried in the background after the start: not in a page's time.
         tryVerify(() => Videos.decodersReady, 15000, "the video decoders are tried")
     }
 
-    function cleanupTestCase() {
+    function tearDown() {
         console.log("PERF slowest " + times.sort((a, b) => b.ms - a.ms).slice(0, 5).map(t => t.name + " " + t.ms).join(", "))
-        window.destroy()
-    }
-
-    // Kirigami 6.31 crashes on a pop in the last moments of a slide: ColumnView::setCurrentIndex
-    // hands the focus to the page below, a Behavior on that makes Qt run the slide's end there and
-    // then, which takes the current item away (SIGSEGV in QQuickItem::size). A tap does not get
-    // here, a page does not take taps while it slides; a test does.
-    function popPage() {
-        tryVerify(() => !window.pageStack.columnView.moving, 5000, "the slide ends")
-        // A page may have gone during the wait (TrainingEndPage): the start menu stays.
-        if (window.pageStack.depth > 1) {
-            window.pageStack.pop()
-        }
     }
 
     // A failed budget must not leave its page in the stack (it would slow what comes next).
     function cleanup() {
         while (window.pageStack.depth > 1) {
-            popPage()
+            startPop()
         }
         wait(50)
     }
@@ -138,7 +126,7 @@ TestCase {
 
     // A page from the push until it is drawn; once more after a pop when over budget.
     function page(name, file, properties) {
-        check(name, () => push(file, properties), back)
+        check(name, () => pushDrawn(file, properties), back)
         const shown = window.pageStack.currentItem
         wait(350)   // the slide, not part of the time
         // What a page makes after it is drawn (TodayPage's rows), not in the next case's time.
@@ -148,17 +136,20 @@ TestCase {
 
     // The first player of the run, once: Qt probes the decoders only then (a second is no retry).
     function firstPlayer(name, properties) {
-        check(name, () => push("PlayerPage", properties))
+        check(name, () => pushDrawn("PlayerPage", properties))
         wait(350)
     }
 
-    function push(file, properties) {
-        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/" + file + ".qml"), properties || {})
+    // Without push()'s waits: the time ends when the page is drawn.
+    function pushDrawn(file, properties) {
+        window.pageStack.push(Qt.resolvedUrl(pages + file + ".qml"), properties || {})
         waitForRendering(window.contentItem)
     }
 
+    // Not popPage(): the budgets were measured without waiting for the slide's end (StatsPage
+    // took twice the CPU time with it).
     function back() {
-        popPage()
+        startPop()
         wait(50)
     }
 

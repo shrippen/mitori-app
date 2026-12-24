@@ -2,23 +2,22 @@ import QtQuick
 import QtTest
 import org.kde.kirigami as Kirigami
 import Mitori
+import "../qml"
 
 // Style and language change while the app runs (Appearance): the window built anew, the texts
 // retranslated, nothing lost. Run by tst_ui from Leinen (ctest look) and from Shinki (look_shinki),
 // in a file of its own: tst_ui.qml holds page types of the start's style through its own uses.
 // The CPU time of a change: look_cpu and look_cpu_shinki, each a process of its own.
-TestCase {
+PageCase {
     id: test
 
     name: "Look"
-    when: windowShown
+    ending: PageCase.Ending.Kept
 
-    property var window: null
     readonly property int startStyle: uiShinki ? Appearance.Style.Shinki : Appearance.Style.Leinen
     readonly property int otherStyle: uiShinki ? Appearance.Style.Kante : Appearance.Style.Shinki
     readonly property string startName: uiShinki ? "Shinki" : "Leinen"
     readonly property string otherName: uiShinki ? "Kante" : "Shinki"
-    readonly property string pages: "qrc:/qt/qml/Mitori/qml/"
     // ms CPU of the fastest of `switchRuns` changes, as tst_allnotes: the machine's other work only
     // adds, so the fastest is the app's own cost. Most measured on a busy machine (load 9–17),
     // debug build: Leinen to Shinki 584 (budget 1.3 times), Shinki to Kante 1618 (mostly 856–916;
@@ -29,13 +28,10 @@ TestCase {
     readonly property int scrolled: 200
     readonly property int startScrolled: 50
 
-    function initTestCase() {
+    function beforeWindow() {
         Appearance.setLanguage(Appearance.Language.English)
-        const component = Qt.createComponent("Mitori", "Main")
-        verify(component.status === Component.Ready, component.errorString())
-        window = component.createObject(null, { width: 420, height: 800 })
-        window.show()
-        tryVerify(() => window.pageStack.currentItem !== null)
+    }
+    function setUp() {
         compare(Appearance.window, window)
     }
 
@@ -46,25 +42,12 @@ TestCase {
         failOnWarning(/is not a type/)
     }
 
-    // Kirigami 6.31 crashes on a pop in the last moments of a slide: ColumnView::setCurrentIndex
-    // hands the focus to the page below, a Behavior on that makes Qt run the slide's end there and
-    // then, which takes the current item away (SIGSEGV in QQuickItem::size). A tap does not get
-    // here, a page does not take taps while it slides; a test does.
-    function popPage() {
-        tryVerify(() => !window.pageStack.columnView.moving, 5000, "the slide ends")
-        // A page may have gone during the wait (TrainingEndPage): the start menu stays.
-        if (window.pageStack.depth > 1) {
-            window.pageStack.pop()
-        }
-    }
-
     function cleanup() {
         Appearance.setLanguage(Appearance.Language.English)
         toStyle(startStyle)
         window.width = 420
         window.height = 800
-        while (window.pageStack.depth > 1)
-            popPage()
+        popAll()
     }
 
     function allChildren(item) {
@@ -100,14 +83,6 @@ TestCase {
             done = true
         })
         tryVerify(() => done)
-    }
-
-    function push(page, properties) {
-        window.pageStack.push(Qt.resolvedUrl(pages + page + ".qml"), properties || {})
-        tryVerify(() => window.pageStack.currentItem && window.pageStack.currentItem.title !== undefined)
-        // A page that makes a part after it is drawn (TodayPage): with it.
-        tryVerify(() => window.pageStack.currentItem.built !== false)
-        return window.pageStack.currentItem
     }
 
     function openAppearance() {
@@ -474,24 +449,22 @@ TestCase {
         return [{ tag: "as it is", height: 800 }, { tag: "new height during the slide", height: 700 }]
     }
     function test_popped_page_goes(data) {
-        const slidIn = page => () => page.mapToItem(window.contentItem, 0, 0).x === 0
         const id = "popped-entry-" + data.height
         const count = Practice.notes(id).length
         const draft = window.pageStack.push(Qt.resolvedUrl("DraftPage.qml"), { entryId: id })
-        tryVerify(slidIn(draft), 5000, "slid in")
+        slidIn()
         findChild(draft, "noteField").text = "Entwurf beim Zurück"
 
-        popPage()
+        startPop()
         window.height = data.height
         tryVerify(() => Practice.notes(id).length === count + 1, 5000, "the draft is saved")
         window.height = 800
 
         const grades = push("GradesPage")
-        tryVerify(slidIn(grades), 5000, "slid in")
         let gone = false
         grades.Component.destruction.connect(() => { gone = true })
 
-        popPage()
+        startPop()
         window.height = data.height
         tryVerify(() => gone, 5000, "GradesPage destroyed")
     }

@@ -4,49 +4,24 @@ import Mitori
 
 // The technique sheet opens notes, comment and player itself, from the page it is given: over every
 // page and, but for the player, beside the two lists. (The videos page: Ui, test_9_search_sheet_code.)
-TestCase {
+PageCase {
     id: test
 
     name: "SheetHost"
-    when: windowShown
+    startWidth: 1280
 
-    property var window: null
     property var realFolder: null
     readonly property var entry: Programme.entries("aikido", "k5").find(r => r.kind === "entry")
 
-    function initTestCase() {
-        const component = Qt.createComponent("Mitori", "Main")
-        verify(component.status === Component.Ready, component.errorString())
-        window = component.createObject(null, { width: 1280, height: 800 })
-        window.show()
-        tryVerify(() => window.pageStack.currentItem !== null)
+    function setUp() {
         Programme.discipline = "aikido"
         PracticeGrade.setGrade("aikido", "k5")
         realFolder = Videos.folder
     }
-    function cleanupTestCase() {
-        window.destroy()
-    }
     function cleanup() {
-        while (window.pageStack.depth > 1) {
-            pop()
-        }
+        popAll()
         Videos.folder = realFolder
         window.width = 1280
-    }
-
-    function slidIn() {
-        tryVerify(() => !window.pageStack.columnView.moving && window.pageStack.currentItem.enabled, 15000, "the page has slid in")
-    }
-    function push(name, properties) {
-        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/" + name + ".qml"), properties || {})
-        slidIn()
-        return window.pageStack.currentItem
-    }
-    function pop() {
-        slidIn()
-        window.pageStack.pop()
-        slidIn()
     }
 
     // The two buttons open the technique's own pages, and lead back.
@@ -57,7 +32,7 @@ TestCase {
             tryVerify(() => String(window.pageStack.currentItem).startsWith(name), 5000, name)
             compare(window.pageStack.currentItem.entry.id, test.entry.id)
             tryVerify(() => !sheet || !sheet.visible, 5000, "the sheet has closed")
-            pop()
+            popPage()
         }
     }
 

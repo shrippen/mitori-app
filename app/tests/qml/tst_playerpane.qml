@@ -3,25 +3,15 @@ import QtTest
 import Mitori
 
 // The small player beside the programme's list, with a clip that really plays (tst_ui.cpp).
-TestCase {
+PageCase {
     name: "PlayerPane"
-    when: windowShown
+    startWidth: 1280
+    activation: PageCase.Activation.Requested
 
-    property var window: null
     // The limit only tells a hang from a slow machine.
     readonly property int mediaLoads: 30000
 
-    function initTestCase() {
-        const component = Qt.createComponent("Mitori", "Main")
-        verify(component.status === Component.Ready, component.errorString())
-        window = component.createObject(null, { width: 1280, height: 800 })
-        window.show()
-        tryVerify(() => window.pageStack.currentItem !== null)
-        window.requestActivate()
-        tryVerify(() => window.active)
-    }
-    function cleanupTestCase() {
-        window.destroy()
+    function afterClose() {
         Videos.folder = ""
     }
 
@@ -38,8 +28,7 @@ TestCase {
         Videos.folder = uiDataDir + "/played-long"
         Programme.discipline = "aikido"
         PracticeGrade.setGrade("aikido", "k5")
-        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/ProgrammePage.qml"))
-        const page = window.pageStack.currentItem
+        const page = push("ProgrammePage")
         tryVerify(() => page.split && page.player && page.player.duration > 0, mediaLoads)
         const player = page.player
         const bar = findChild(player, "transportBar")
