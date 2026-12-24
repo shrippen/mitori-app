@@ -172,17 +172,15 @@ PracticeLog::Summary PracticeLog::summary() const
     return result;
 }
 
-QHash<QDate, QSet<QString>> PracticeLog::practisedOn(const QDateTime &from, const QString &prefix, const QDateTime &to) const
+QHash<QDate, QSet<QString>> PracticeLog::practisedOn(const QDateTime &from, const QDateTime &to) const
 {
     QHash<QDate, QSet<QString>> entries;
     QSet<QString> ids;      // one copy of each id's text for all days
     QSqlQuery q(m_db.connection());
     q.setForwardOnly(true);
-    q.prepare(QStringLiteral("SELECT entry, at FROM ratings WHERE level BETWEEN 1 AND 4 AND at >= ? AND at < ? AND substr(entry, 1, ?) = ? ORDER BY at"));
+    q.prepare(QStringLiteral("SELECT entry, at FROM ratings WHERE level BETWEEN 1 AND 4 AND at >= ? AND at < ? ORDER BY at"));
     q.addBindValue(from.toMSecsSinceEpoch());
     q.addBindValue(to.isValid() ? to.toMSecsSinceEpoch() : std::numeric_limits<qint64>::max());
-    q.addBindValue(prefix.size());
-    q.addBindValue(prefix.isNull() ? QStringLiteral("") : prefix);     // a null string binds NULL
     q.exec();
 
     // In time order, a local day's end found once per day, not a time zone conversion per rating

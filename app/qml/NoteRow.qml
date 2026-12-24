@@ -28,20 +28,15 @@ ColumnLayout {
     signal edited(string text)
     signal addRequested()
 
-    // A draft of "" also drops the word the keyboard is still composing.
     onDraftChanged: {
-        if (draft === field.typed) {
-            return
+        if (draft !== field.typed) {
+            field.put(draft)
         }
-        // Not typing: clear() drops the preedit first, while the old text still stands.
-        field.writing = true
-        if (draft === "") {
-            field.clear()
-        } else {
-            field.text = draft
-        }
-        field.writing = false
     }
+    // Another technique starts without the undo history of the one before, also where the draft
+    // stays "" (typed and erased again).
+    readonly property string entryId: entry.id || ""
+    onEntryIdChanged: field.put(draft)
     Component.onCompleted: field.text = draft
 
     spacing: Look.unit(6)
@@ -75,6 +70,18 @@ ColumnLayout {
             objectName: "noteField"
             // While the holder's draft is put into the field.
             property bool writing: false
+
+            // Puts the holder's text there: not typing, nothing to undo.
+            function put(draft: string) {
+                writing = true
+                // Drops the word the keyboard is still composing, while the old text stands.
+                clear()
+                // Only another text makes the field forget its undo history, so not "" at once.
+                text = " "
+                text = draft
+                writing = false
+            }
+
             // With the word the keyboard has not committed yet (preedit): it belongs to the
             // technique on screen, so the holder has it before that changes.
             readonly property string typed: text.slice(0, cursorPosition) + preeditText + text.slice(cursorPosition)

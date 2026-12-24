@@ -276,12 +276,6 @@ int Bundles::updates() const
     return n;
 }
 
-QString Bundles::grouped(const QString &code) const
-{
-    const QString n = BundleCrypto::normalized(code);
-    return n.isEmpty() ? code : BundleCrypto::grouped(n);
-}
-
 void Bundles::unlock(const QString &input)
 {
     const QString code = BundleCrypto::normalized(input);

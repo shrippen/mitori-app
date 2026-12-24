@@ -3860,7 +3860,7 @@ TestCase {
         showUntil(unknown, () => !onScanPage())
         tryVerify(() => window.pageStack.currentItem === page)
         tryCompare(message, "text", qsTr("This code is not known (or no longer valid)."))
-        compare(field.text, Bundles.grouped(unknown))
+        compare(field.text, "00000-00000-00000-00000")
         verify(!page.codeOk)
         wait(800)
 

@@ -182,7 +182,7 @@ const Practice::DayEntries &Practice::yearDays(int year) const
     // The whole year from the log (one read), its days in local time.
     const QDate first(year, 1, 1);
     DayEntries &days = m_days[year];
-    days = m_log->practisedOn(first.startOfDay().toUTC(), {}, first.addYears(1).startOfDay().toUTC());
+    days = m_log->practisedOn(first.startOfDay().toUTC(), first.addYears(1).startOfDay().toUTC());
     days.removeIf([year](const DayEntries::iterator &it) { return it.key().year() != year; });
     return days;
 }
