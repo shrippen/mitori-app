@@ -1,15 +1,16 @@
 import QtQuick
 import QtTest
 import Mitori
+import "../qml"
 
 // A technique no longer in the programme (a newer catalogue): every page puts the same words in its
 // place, and they follow the language. Run by ctest look_gone and look_gone_shinki, each a process of
 // its own: a change of language stays for the rest of a run.
-TestCase {
+PageCase {
     id: test
 
     name: "Gone"
-    when: windowShown
+    startHeight: 900
 
     readonly property string gone: "gone-from-catalogue"
     readonly property string english: "Technique no longer in the programme"
@@ -18,44 +19,26 @@ TestCase {
     readonly property string away: "lern/never-here/irimi"
     readonly property string awayEnglish: "Package not on this device"
     readonly property string awayGerman: "Lernpaket nicht auf diesem Gerät"
-    property var window: null
     property string course: ""
     property string entry: ""
 
-    function initTestCase() {
+    function beforeWindow() {
         Appearance.setLanguage(Appearance.Language.English)
-        const component = Qt.createComponent("Mitori", "Main")
-        verify(component.status === Component.Ready, component.errorString())
-        window = component.createObject(null, { width: 420, height: 900 })
-        window.show()
-        tryVerify(() => window.pageStack.currentItem !== null)
+    }
+    function setUp() {
         course = Courses.create("Alter Lehrgang", "2030-02-05", "2030-02-06", "", "")
         verify(Courses.addEntry(course, "Form"))
         entry = Courses.entries(course)[0].uid
         verify(Courses.linkTechnique(entry, gone))
         verify(Practice.addNote(gone, "Kreis weiter"))
     }
-    function cleanupTestCase() {
+    function tearDown() {
         for (const n of Practice.notes(gone)) {
             Practice.deleteNote(n.uid)
         }
         Courses.remove(course)
-        window.destroy()
     }
 
-    function slidIn() {
-        tryVerify(() => !window.pageStack.columnView.moving && window.pageStack.currentItem.enabled, 15000, "the page has slid in")
-    }
-    function push(name, properties) {
-        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/" + name + ".qml"), properties || {})
-        slidIn()
-        return window.pageStack.currentItem
-    }
-    function popPage() {
-        slidIn()
-        window.pageStack.pop()
-        slidIn()
-    }
     function allNamed(item, name) {
         let found = item.objectName === name ? [item] : []
         for (const child of item.children) {

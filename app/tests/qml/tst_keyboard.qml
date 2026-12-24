@@ -4,43 +4,17 @@ import Mitori
 
 // The way through the app with the keys alone: few stops to the player beside the list, and the
 // focus back where it was after a page has gone.
-TestCase {
+PageCase {
     id: test
 
     name: "Keyboard"
-    when: windowShown
+    startWidth: 1280
+    activation: PageCase.Activation.Requested
 
-    property var window: null
-
-    function initTestCase() {
-        const component = Qt.createComponent("Mitori", "Main")
-        verify(component.status === Component.Ready, component.errorString())
-        window = component.createObject(null, { width: 1280, height: 800 })
-        window.show()
-        tryVerify(() => window.pageStack.currentItem !== null)
-        window.requestActivate()
-        tryVerify(() => window.active)
-    }
-    function cleanupTestCase() {
-        window.destroy()
-    }
     function cleanup() {
-        while (window.pageStack.depth > 1) {
-            slidIn()
-            window.pageStack.pop()
-        }
+        popAll()
     }
 
-    function slidIn() {
-        const page = window.pageStack.currentItem
-        tryVerify(() => !window.pageStack.columnView.moving && page.enabled
-                        && Math.abs(page.mapToItem(window.contentItem, 0, 0).x) < 1, 15000, "the page has slid in")
-    }
-    function push(name) {
-        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/" + name + ".qml"))
-        slidIn()
-        return window.pageStack.currentItem
-    }
     function inside(item, ancestor) {
         for (let p = item; p; p = p.parent) {
             if (p === ancestor) {
@@ -117,9 +91,7 @@ TestCase {
     // The grades of an exam in a course: one stop, and the chosen one stays chosen.
     function test_exam_grades() {
         const uid = Courses.create("Lehrgang", "2027-05-01", "", "", "")
-        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/CoursePage.qml"), { uid: uid })
-        slidIn()
-        const page = window.pageStack.currentItem
+        const page = push("CoursePage", { uid: uid })
         findChild(page, "planExam").clicked()
         const grades = () => chips(page).filter(c => c.objectName.startsWith("examGrade_"))
         tryVerify(() => grades().length > 2)
@@ -233,9 +205,7 @@ TestCase {
         for (let i = 0; i < 40; i++) {
             verify(Courses.addEntry(course, "Tenkan " + i))
         }
-        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/CoursePage.qml"), { uid: course })
-        slidIn()
-        const sheet = findChild(window.pageStack.currentItem, "exportSheet")
+        const sheet = findChild(push("CoursePage", { uid: course }), "exportSheet")
         sheet.show()
         tryVerify(() => sheet.opened)
         wait(500)
