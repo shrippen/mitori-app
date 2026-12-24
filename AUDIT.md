@@ -1,140 +1,80 @@
-# Code-Audit mitori-app, 23.12.2026, Stand 06cde66
+# Code-Audit mitori-app, 24.12.2026, Stand 532725c
 
 ## Urteil
 
-Das Repo ist gut wartbar und seit dem letzten Audit vom selben Tag etwas besser geworden: Alle sieben Funde sind behoben, und die Bestandsliste ist von 44 auf 41 Einträge gesunken. Was bleibt, sind einzelne Regeln, die an zwei bis vier Stellen stehen, obwohl es anderswo schon die bessere Form gibt. Ein Fund trifft Nutzer: Wer das Fenster während einer Prüfungsrunde schließt, verliert die Einschätzungen ohne Nachfrage (Fund 1). Das Audit hat den Code gelesen und die Strukturprüfung laufen lassen, nicht die Tests.
+Das Repo ist gut wartbar und seit dem letzten Audit etwas besser geworden: Alle zehn Funde von damals sind am Code behoben, einer bis auf einen bewusst offenen Rest (die ungenutzten Einstellungen der Diagramme), und die Bestandsliste ist nicht gewachsen. Die neuen Funde sind weniger und kleiner als beim letzten Mal; keiner spricht vom Aufbau her gegen das Release. Fund 2 trifft Nutzer, aber nur, wenn eine Seite über Mitternacht offen bleibt.
+
+Das Audit hat den Code gelesen, nicht gebaut und keine Tests laufen lassen. Vollständig gelesen sind die meisten Dienste und Seiten. Nur überflogen oder nicht gelesen sind Teile der Speicherschicht, das Abspielen von Videos, die Demo, die meisten Shinki-Bausteine und die meisten Testinhalte.
 
 ## Kennzahlen
 
 | | letztes Audit | jetzt |
 |---|---|---|
-| Quelldateien | 448 | 456 |
-| Einträge in der Bestandsliste | 44 | 41 |
-| größte Datei (Zeilen) | 9563 (Oberflächentest); ohne Tests 950 (Raster-Diagramm im Stil Shinki) | unverändert |
-| längste Funktion (Zeilen) | 253 (ein Testfall); ohne Tests 91 (Einlesen der Lernpakete) | 253 (derselbe Testfall); ohne Tests 64 (Einlesen der Kalenderdatei) |
+| Quelldateien | 456 | 461 |
+| Einträge in der Bestandsliste | 41 | 41 |
+| größte Datei (Zeilen) | 9563, ohne Tests 950 | 9562, ohne Tests 950 |
+| längste Funktion (Zeilen) | 253, ohne Tests 64 | 253, ohne Tests 64 |
+
+Die Strukturprüfung meldet keinen Verstoß. Von den 41 Einträgen der Bestandsliste liegen 30 in Tests, davon 19 im großen Oberflächentest. Fremdcode und die in der Bestandsliste ausgenommenen Kante-Dateien zählen bei den Größen nicht mit.
 
 ## Funde
 
-### 1. Die Prüfungsrunde baut die Frage „Verwerfen?“ selbst, und beim Schließen des Fensters fehlt sie.
+### 1. Welche Angaben Abgleich und Sicherung mitnehmen, steht in einer eigenen Liste, die kein Test mit der Datenbank vergleicht
 
-Behoben: #229, #230
+Bekommt eine Notiz oder ein Kurs später eine neue Angabe, muss sie in der Datenbank und noch einmal in dieser Liste eingetragen werden. Wird die Liste vergessen, geht die Angabe beim Abgleich zwischen Geräten und beim Einspielen einer Sicherung verloren, ohne Meldung. Der Test der Sicherung würde es nicht bemerken, weil er mit derselben Liste vergleicht. Im heutigen Stand ist kein solcher Fehler aufgefallen; teurer wird jede Erweiterung der gespeicherten Daten.
 
-Für „vor dem Verlassen fragen“ gibt es einen gemeinsamen Baustein. Die Prüfungsrunde und ihre Bewertungsseite haben stattdessen je einen eigenen Dialog. Das Fenster fragt beim Schließen nur Seiten mit dem gemeinsamen Baustein, es schließt also ohne Frage, auch wenn schon Techniken eingeschätzt sind. Wer das Verhalten beim Verlassen ändert, muss drei Stellen kennen.
+Vorschlag: ein Test, der die Spalten der echten Datenbank mit der Liste vergleicht und bei einer Abweichung fehlschlägt. Aufwand klein. Risiko gering, es kommt nur ein Test dazu.
 
-Vorschlag: Beide Seiten benutzen den Baustein. Die Frage beim Schließen ist neues Verhalten und bekommt mit ihrem Testfall einen eigenen PR. Aufwand klein. Risiko gering; Tests für Zurück und Verwerfen gibt es, für das Schließen während einer Runde nicht.
+Beleg: Listen `app/store/practicelog.cpp:448`, `app/store/coursebook.cpp:671`; Datenbank `app/store/practicelog.cpp:74-99`, `app/store/coursebook.cpp:109-141`; Vergleich im Test `app/tests/tst_backup.cpp:131-150`
 
-Beleg: `app/qml/ExamRoundPage.qml:39-80`, `app/qml/ExamEndPage.qml:31-42`, `app/qml/ExamEndPage.qml:73-97`, `app/qml/LeaveDialog.qml:110-134`, `app/qml/CourseNewPage.qml:32-42`, `app/qml/Main.qml:86-105`
+### 2. Welcher Tag heute ist, fragen mehrere Stellen selbst, und nicht alle bemerken den Tageswechsel
 
-### 2. Das Ersetzen aller Daten umgeht die Stelle, die beide Datenbanken zusammenhält.
+Eine Stelle der App meldet, wenn ein neuer Tag beginnt. Die Tage bis zur nächsten Prüfung und bis zu einem Kurs hängen aber nicht daran. Bleibt eine dieser Seiten über Mitternacht offen, zeigt sie nach dem Code weiter die Zahl von gestern oder einen Termin, der schon vorbei ist, bis sich Kurse oder Grade ändern oder die Seite neu geöffnet wird; das Startmenü rechnet dagegen neu. Das ist aus dem Code gelesen, nicht ausprobiert. Einen Test für diesen Fall habe ich nicht gefunden. Jede neue Anzeige mit „in 5 Tagen“ kann denselben Fehler wieder bekommen.
 
-Behoben: #227
+Vorschlag: Alle Berechnungen bekommen den heutigen Tag von der einen Stelle, die den Wechsel meldet, mit einem Test für den Tageswechsel. Aufwand klein bis mittel. Risiko gering bis mittel: Die Berechnungen haben Tests, der Wechsel über Mitternacht bei Prüfungen und Kursen nach meiner Suche nicht.
 
-Übungsbuch und Kursbuch sollen immer gemeinsam über einen Baustein kopiert und zusammengeführt werden. Beim Ersetzen durch eine Sicherung zählt der Sicherungsdienst die beiden Datenbanken und ihre Tabellen selbst auf. Käme eine dritte dazu und würde hier vergessen, bliebe beim Ersetzen ein Teil der alten Daten stehen.
+Beleg: Meldung `app/services/practice.cpp:29-34`; eigene Abfragen `app/services/mygrades.cpp:181`, `app/services/courses.cpp:140`, `app/qml/coursedays.js:21`; Anzeigen `app/qml/TodayPage.qml:43`, `app/qml/ExamPage.qml:33`, `app/qml/StatsPage.qml:36`, `app/qml/GradesPage.qml:66`, `app/qml/CourseRow.qml:16`, `app/qml/CoursesPage.qml:30-33`, `app/qml/CoursePage.qml:108`; Startmenü `app/services/startboard.cpp:402`
 
-Vorschlag: Der Baustein kann neben „kopieren“ und „zusammenführen“ auch „ersetzen“. Aufwand klein. Risiko gering, Tests vorhanden.
+### 3. Jede Seite baut ihren Rahmen und ihre Fehlerzeile selbst
 
-Beleg: `app/services/backup.cpp:294-295`, `app/store/userdata.h:10-17`
+Den Anschluss an den gewählten Stil schreiben 30 Dateien einzeln hin, den Hintergrund 31 und die Lesebreite auf dem Tablet 16. Die rote Fehlerzeile steht neunmal gleich da und unterscheidet sich nur darin, wessen Fehler sie zeigt. Soll sich daran etwas ändern, etwa Fehler auffälliger werden, sind viele Dateien anzufassen, und eine vergessene fällt erst beim Hinsehen auf.
 
-### 3. Dieselben Zahlen werden an zwei Stellen berechnet oder verschieden geschrieben.
+Vorschlag: eine gemeinsame Grundseite und ein gemeinsamer Baustein für die Fehlerzeile, die Fehlerzeile zuerst. Aufwand für die Fehlerzeile klein, für die Grundseite mittel. Risiko gering: Der Oberflächentest soll nach den Regeln des Repos jede Seite öffnen.
 
-Behoben: #232
+Beleg: Rahmen z. B. `app/qml/ExamPage.qml:19-20`, Lesebreite `app/qml/ExamPage.qml:39`; Fehlerzeile `app/qml/CoursePage.qml:350`, `app/qml/CoursesPage.qml:94`, `app/qml/ExamEndPage.qml:121`, `app/qml/GradesPage.qml:41`, `app/qml/NotebooksPage.qml:32`, `app/qml/NotesPage.qml:117`, `app/qml/RatingRow.qml:29`, `app/qml/TechniquePickerPage.qml:95`, `app/qml/VideosPage.qml:255`
 
-Die Aufteilung der fälligen Techniken in „unsicher“ und „neu“ und die Übungstage der letzten 30 Tage rechnen das Startmenü und die Seite dahinter je selbst aus. Wer eine der Regeln ändert, bekommt sonst im Menü eine andere Zahl als auf der Seite. Der Durchschnitt einer Prüfungsrunde wird einmal berechnet, aber verschieden geschrieben: Ein glatter Wert heißt in der Statistik „3“, im Prüfungsmodus „3,0“.
+### 4. Die Regeln schicken jede neue Seite weiter in den größten Test
 
-Vorschlag: Die Zählregeln stehen einmal in einem Dienst, den Menü und Seiten fragen; der Durchschnitt bekommt eine gemeinsame Schreibweise. Welche gilt, ist eine kleine sichtbare Änderung und zu entscheiden. Aufwand klein bis mittel. Risiko gering; für die Aufteilung auf „Heute üben“ fehlt ein Test.
+Der große Oberflächentest hat 9562 Zeilen und 249 Testfälle. Seit dem letzten Audit gibt es eine gemeinsame Grundlage für kleine Testdateien, die schon elf Dateien nutzen, aber beide Anleitungen des Repos nennen für neue Seiten weiter den großen Test. So wächst er mit jeder Seite, und einen Fehler darin zu finden dauert länger.
 
-Beleg: `app/qml/TodayPage.qml:36-38`, `app/services/startboard.cpp:188-197`, `app/qml/StatsPage.qml:30-36`, `app/services/startboard.cpp:221-233`, `app/qml/StatsPage.qml:44-47`, `app/qml/ExamPage.qml:41-43`
+Vorschlag: In den Anleitungen eine eigene kleine Testdatei je neuer Seite vorschreiben und die alten Fälle nach und nach themenweise herausziehen. Die Änderung in `agent.md` ist eine Regeländerung und braucht die Zustimmung des Eigentümers. Aufwand für die Regel klein, für das Aufteilen groß. Risiko gering bis mittel: Es ändern sich nur Tests, beim Verschieben kann aber ein Fall verloren gehen.
 
-### 4. Welche Felder eine Notiz hat, steht in mehreren Datenbankabfragen einzeln.
-
-Behoben: #228
-
-Bekommt eine Notiz oder ein Hefteintrag ein neues Feld, müssen bei Notizen vier Abfragen gleich geändert werden, bei Einträgen drei und eine gemeinsame Liste, die nur eine Abfrage benutzt.
-
-Vorschlag: Je eine Liste für Einträge und Notizen, die alle Leseabfragen verwenden, wie bei Lehrgängen und Graden. Aufwand klein. Risiko gering, Tests vorhanden.
-
-Beleg: `app/store/coursebook.cpp:19,506,538,552,572`, `app/store/practicelog.cpp:313,327,345,354`
-
-### 5. Speichern und Fehlermeldung sind im Übungsteil dreimal gebaut.
-
-Behoben: #236
-
-Einschätzung, Notiz und Prüfungsrunde setzen, melden und löschen ihren Fehler jeweils selbst. Auch das Übernehmen einer neuen Einschätzung und das Einlesen der Übersicht stehen je zweimal da. Eine Abweichung gibt es schon: Der Zähler für Notizänderungen steigt beim Neuladen nach Abgleich oder Sicherung nicht, obwohl die Beschreibung es zusagt. Die Seiten merken das nicht, weil sie das Signal trotzdem bekommen.
-
-Vorschlag: Je eine Funktion für „gespeichert oder Fehler“, „Einschätzung übernehmen“ und „Übersicht lesen“, nach dem Vorbild des Kursbuchs. Aufwand klein. Risiko gering, Tests vorhanden.
-
-Beleg: `app/services/practice.cpp:98,110,432,440,519,534`, `app/services/practice.cpp:103-109,525-533`, `app/services/practice.cpp:51-54,57-74`, `app/services/practice.h:25`, `app/services/coursedata.cpp:23-34`
-
-### 6. Einige Teile benutzt die App nicht mehr.
-
-Behoben: #235, ohne die Einstellungen der Diagramme (bleiben)
-
-Vier Funktionen ruft nur noch ein Test auf, eine davon hat ein eigenes Zeitbudget im Leistungstest. Zwei Bausteine der Oberfläche ruft nichts auf. Dazu kommen 22 Einstellungen der aus Kante übernommenen Diagramme im Stil Shinki, die niemand setzt.
-
-Vorschlag: Funktionen und Bausteine entfernen und die Tests auf die Wege der App umstellen. Die Einstellungen der Diagramme nur, wenn der Eigentümer zustimmt: Beide Stile sollen dieselbe Schnittstelle haben, und ob die Kopien so bleiben, ist noch offen. Aufwand klein, Diagramme mittel. Risiko gering.
-
-Beleg: `app/store/practicelog.cpp:172,177`, `app/services/practice.cpp:352`, `app/services/bundles.cpp:288`, `app/qml/Look/LookTextArea.qml`, `shinki/qml/Shinki/ShinkiPageTitle.qml`, `shinki/qml/Shinki/ShinkiBarChart.qml:48-84`, `shinki/qml/Shinki/ShinkiHeatGrid.qml:97-113`, `shinki/README.md:266`
-
-### 7. Seiten kennen die Sonderfälle einzelner Sparten beim Namen.
-
-Behoben: #234
-
-Dass bei Shinki Toho nur die Technik gefragt wird, entscheidet die Seite der Prüfungsrunde, die übrigen Prüfungsregeln dieser Sparte stehen im Dienst. Auch woran man ein Lernpaket erkennt, steht in zwei Dateien der Oberfläche und im Katalog. Nach `ARCHITECTURE.md` enthält eine Seite keine Regel. Eine weitere Sparte mit eigener Prüfungsform müsste man auch in der Seite suchen.
-
-Vorschlag: Der Prüfungsdienst sagt, ob nur die Technik gezeigt wird; der Dienst für Lernpakete sagt, ob ein Eintrag aus einem Paket stammt. Aufwand klein. Risiko gering, Tests vorhanden.
-
-Beleg: `app/qml/ExamRoundPage.qml:137`, `app/services/exam.cpp:15,139-157`, `app/qml/TechniqueBody.qml:38-39`, `app/qml/playlists.js:6,15`, `app/catalog/lessons.h:30-31`
-
-### 8. Vier Dienste prüfen jeder für sich, ob sich die Sprache wirklich geändert hat.
-
-Behoben: #231
-
-Ein Sprachwechsel löst mehrere Meldungen aus. Programm, Lehrgänge, Glossar und Videopakete verwerfen Wiederholungen mit demselben Block. Ein neuer Dienst mit übersetzten Daten muss ihn abschreiben.
-
-Vorschlag: Die zentrale Meldestelle bekommt ein zweites Signal, das genau einmal je Wechsel kommt. Das vorhandene bleibt, weil die Namen der Stufen auch die spätere Meldung brauchen. Aufwand klein. Risiko gering bis mittel wegen dieser Reihenfolge, Tests vorhanden.
-
-Beleg: `app/services/programme.cpp:63-67`, `app/services/courses.cpp:79-83`, `app/services/glossary.cpp:40-44`, `app/services/bundles.cpp:81-85`, `app/catalog/catalog.cpp:72-76`, `app/services/practice.cpp:37`
-
-### 9. Jede neue Testdatei der Oberfläche kopiert das Grundgerüst.
-
-Behoben: #238
-
-Das Fenster starten, eine Seite öffnen und warten, bis sie steht, ist in jeder Datei neu geschrieben, und die Kopien weichen ab. Muss das Warten nach einem Update angepasst werden, wird eine vergessene Datei unzuverlässig.
-
-Vorschlag: Ein gemeinsamer Testbaustein; der große Oberflächentest zieht erst mit, wenn dort ohnehin gearbeitet wird. Aufwand klein bis mittel. Risiko gering, es betrifft nur Tests.
-
-Beleg: `app/tests/qml/tst_ui.qml:47-72,136`, `app/tests/qml/tst_keyboard.qml:15-43`, `app/tests/qml/tst_notes.qml:17-58`, `app/tests/qml/tst_sheethost.qml:17-45`, `app/tests/qml-look/tst_gone.qml:25-54`, `app/tests/qml-look/tst_look.qml:32-105`, `app/tests/perf/tst_perf.qml:76-156`
-
-### 10. Eine angefangene Notiz im Videospieler wird an zwei Stellen gehalten und von Hand abgeglichen.
-
-Behoben: #233
-
-Text und Technik liegen im Eingabefeld und noch einmal im Spieler, damit eine Drehung des Telefons sie nicht löscht. Eine dritte Datei gleicht beide ab. Wann gespeichert wird, entscheiden alle drei. Ein Fehler kostet hier Text des Nutzers.
-
-Vorschlag: Der Entwurf liegt nur im Spieler, mit einer Regel zum Speichern; das Feld zeigt ihn an und meldet Änderungen. Aufwand mittel. Risiko mittel, weil es um Text des Nutzers geht; gute Tests sind da.
-
-Beleg: `app/qml/PlayerView.qml:132-149,173-177,194`, `app/qml/PlayerUpright.qml:135-143,157-188`, `app/qml/NoteRow.qml:18-55`
+Beleg: `app/tests/qml/tst_ui.qml`, `app/tests/qml/PageCase.qml`, `ARCHITECTURE.md:78`, `agent.md:50-51`
 
 ## Sicherheit
 
-Entfällt, weil Mitori nur selbst Verbindungen aufbaut und keine von anderen Geräten annimmt.
+Entfällt, weil Mitori nur selbst Verbindungen aufbaut und keine von anderen Geräten annimmt. (Gesucht nach Code, der Verbindungen annimmt: Er kommt nur in Tests vor, die einen Server auf demselben Rechner nachstellen.)
 
 ## Seit dem letzten Audit
 
-Alle sieben Funde vom 23.12.2026 (Stand f08422e) sind am Code nachgeprüft und behoben:
+Alle zehn Funde vom 23.12.2026 (Stand 06cde66) sind am Code nachgeprüft und behoben:
 
-1. Ob ein Video auf dem Gerät liegt, steht an einer Stelle (#208).
-2. Das Verschieben fragt das Laden, ob gerade etwas lädt (#210).
-3. Was auf das Einspielen einer Sicherung folgt, ist an einer Stelle verbunden (#211).
-4. Eingabezeile und Ersatz für unbekannte Techniken sind gemeinsam (#207, #213).
-5. Jede Trefferart der Suche ist eine Beschreibung (#224).
-6. Die eigenen Grade bekommen ihre Daten ohne Sonderrecht (#209).
-7. Die zwei langen Funktionen sind geteilt (#206).
+1. Die Prüfungsseiten fragen vor dem Verlassen nach, auch beim Schließen des Fensters (#229, #230).
+2. Das Ersetzen der eigenen Daten durch eine Sicherung steht an einer Stelle (#227).
+3. Die Aufteilung der fälligen Techniken, die letzten 30 Tage und der Durchschnitt werden an einer Stelle berechnet (#232).
+4. Die Angaben einer Notiz und eines Hefteintrags stehen für alle Leseabfragen einmal da (#228).
+5. Speichern und Neuladen der Übungsdaten laufen über gemeinsame Funktionen (#236).
+6. Die ungenutzten Bausteine sind entfernt (#235). Die ungenutzten Einstellungen der Diagramme sind geblieben, siehe unten.
+7. Die Sonderregeln einzelner Disziplinen fragt die Oberfläche bei den Diensten ab (#234).
+8. Den Wechsel der Datensprache meldet eine Stelle (#231).
+9. Kleine Oberflächentests haben eine gemeinsame Grundlage (#238). Der große Test nutzt sie nicht, wie damals vorgeschlagen.
+10. Die angefangene Notiz im Player liegt an einer Stelle (#233).
 
 Weiter offen, ohne eigenen Fund:
 
-- Ob die drei Diagramme im Stil Shinki Kopien bleiben (siehe Fund 6).
+- Ob die drei Diagramme im Stil Shinki Kopien bleiben, samt ihren ungenutzten Einstellungen.
 - Sechs Dienste schreiben, verschieben oder löschen Dateien selbst, und einige Feldnamen des Katalogs werden außerhalb gelesen. Beides steht als bekannte Abweichung in `ARCHITECTURE.md`.
-- Die Datei für die Suche hat vier Aufgaben: Schreibweisen, Techniknamen in Notizen, Suchindex und Textausschnitt (`app/services/searchkey.h:25,97,266,413`). Aufteilen, wenn dort ohnehin gearbeitet wird.
+- Die Datei für die Suche hat vier Aufgaben (`app/services/searchkey.h`, 471 Zeilen). Aufteilen, wenn dort ohnehin gearbeitet wird.
+- Neu: Die Seite für Sicherung und Abgleich enthält beide Themen (`app/qml/BackupPage.qml`, 566 Zeilen). Den Abgleich in eine eigene Datei ziehen, wenn dort ohnehin gearbeitet wird.
 
 Vom Eigentümer abgelehnt: keiner, soweit das Repo es zeigt.
