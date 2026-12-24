@@ -67,7 +67,7 @@ Beleg: `app/services/practice.cpp:98,110,432,440,519,534`, `app/services/practic
 
 ### 6. Einige Teile benutzt die App nicht mehr.
 
-Behoben: #235
+Behoben: #235, ohne die Einstellungen der Diagramme (bleiben)
 
 Vier Funktionen ruft nur noch ein Test auf, eine davon hat ein eigenes Zeitbudget im Leistungstest. Zwei Bausteine der Oberfläche ruft nichts auf. Dazu kommen 22 Einstellungen der aus Kante übernommenen Diagramme im Stil Shinki, die niemand setzt.
 
