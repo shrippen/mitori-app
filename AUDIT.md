@@ -2,7 +2,7 @@
 
 ## Urteil
 
-Das Repo ist gut wartbar und seit dem letzten Audit etwas besser geworden: Alle zehn Funde von damals sind am Code behoben, und die Bestandsliste ist nicht gewachsen. Die neuen Funde sind weniger und kleiner als beim letzten Mal; keiner spricht vom Aufbau her gegen das Release. Fund 2 trifft Nutzer, aber nur, wenn eine Seite über Mitternacht offen bleibt.
+Das Repo ist gut wartbar und seit dem letzten Audit etwas besser geworden: Alle zehn Funde von damals sind am Code behoben, einer bis auf einen bewusst offenen Rest (die ungenutzten Einstellungen der Diagramme), und die Bestandsliste ist nicht gewachsen. Die neuen Funde sind weniger und kleiner als beim letzten Mal; keiner spricht vom Aufbau her gegen das Release. Fund 2 trifft Nutzer, aber nur, wenn eine Seite über Mitternacht offen bleibt.
 
 Das Audit hat den Code gelesen, nicht gebaut und keine Tests laufen lassen. Vollständig gelesen sind die meisten Dienste und Seiten. Nur überflogen oder nicht gelesen sind Teile der Speicherschicht, das Abspielen von Videos, die Demo, die meisten Shinki-Bausteine und die meisten Testinhalte.
 
@@ -29,7 +29,7 @@ Beleg: Listen `app/store/practicelog.cpp:448`, `app/store/coursebook.cpp:671`; D
 
 ### 2. Welcher Tag heute ist, fragen mehrere Stellen selbst, und nicht alle bemerken den Tageswechsel
 
-Eine Stelle der App meldet, wenn ein neuer Tag beginnt. Die Tage bis zur nächsten Prüfung und bis zu einem Kurs hängen aber nicht daran. Bleibt eine dieser Seiten über Mitternacht offen, zeigt sie nach dem Code weiter die Zahl von gestern, bis sich Kurse oder Grade ändern oder die Seite neu geöffnet wird; das Startmenü rechnet dagegen neu. Das ist aus dem Code gelesen, nicht ausprobiert. Einen Test für diesen Fall habe ich nicht gefunden. Jede neue Anzeige mit „in 5 Tagen“ kann denselben Fehler wieder bekommen.
+Eine Stelle der App meldet, wenn ein neuer Tag beginnt. Die Tage bis zur nächsten Prüfung und bis zu einem Kurs hängen aber nicht daran. Bleibt eine dieser Seiten über Mitternacht offen, zeigt sie nach dem Code weiter die Zahl von gestern oder einen Termin, der schon vorbei ist, bis sich Kurse oder Grade ändern oder die Seite neu geöffnet wird; das Startmenü rechnet dagegen neu. Das ist aus dem Code gelesen, nicht ausprobiert. Einen Test für diesen Fall habe ich nicht gefunden. Jede neue Anzeige mit „in 5 Tagen“ kann denselben Fehler wieder bekommen.
 
 Vorschlag: Alle Berechnungen bekommen den heutigen Tag von der einen Stelle, die den Wechsel meldet, mit einem Test für den Tageswechsel. Aufwand klein bis mittel. Risiko gering bis mittel: Die Berechnungen haben Tests, der Wechsel über Mitternacht bei Prüfungen und Kursen nach meiner Suche nicht.
 
