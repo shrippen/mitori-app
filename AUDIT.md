@@ -97,6 +97,8 @@ Beleg: `app/services/programme.cpp:63-67`, `app/services/courses.cpp:79-83`, `ap
 
 ### 9. Jede neue Testdatei der Oberfläche kopiert das Grundgerüst.
 
+Behoben: #238
+
 Das Fenster starten, eine Seite öffnen und warten, bis sie steht, ist in jeder Datei neu geschrieben, und die Kopien weichen ab. Muss das Warten nach einem Update angepasst werden, wird eine vergessene Datei unzuverlässig.
 
 Vorschlag: Ein gemeinsamer Testbaustein; der große Oberflächentest zieht erst mit, wenn dort ohnehin gearbeitet wird. Aufwand klein bis mittel. Risiko gering, es betrifft nur Tests.
