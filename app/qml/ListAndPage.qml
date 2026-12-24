@@ -134,7 +134,7 @@ Kirigami.Page {
     }
 
     // Back upright leads to the list, a recording beside it finishes first. PageRow has gone back
-    // by then, whatever `accepted` says: the stack returns here (as ExamEndPage).
+    // by then, whatever `accepted` says: the stack returns here (see LeaveDialog).
     onBackRequested: event => {
         const busy = pane.item && pane.item.busy
         if (!showsPage && !busy) {

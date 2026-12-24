@@ -67,7 +67,7 @@ Beleg: `app/services/practice.cpp:98,110,432,440,519,534`, `app/services/practic
 
 ### 6. Einige Teile benutzt die App nicht mehr.
 
-Behoben: #235
+Behoben: #235, ohne die Einstellungen der Diagramme (bleiben)
 
 Vier Funktionen ruft nur noch ein Test auf, eine davon hat ein eigenes Zeitbudget im Leistungstest. Zwei Bausteine der Oberfläche ruft nichts auf. Dazu kommen 22 Einstellungen der aus Kante übernommenen Diagramme im Stil Shinki, die niemand setzt.
 
@@ -96,6 +96,8 @@ Vorschlag: Die zentrale Meldestelle bekommt ein zweites Signal, das genau einmal
 Beleg: `app/services/programme.cpp:63-67`, `app/services/courses.cpp:79-83`, `app/services/glossary.cpp:40-44`, `app/services/bundles.cpp:81-85`, `app/catalog/catalog.cpp:72-76`, `app/services/practice.cpp:37`
 
 ### 9. Jede neue Testdatei der Oberfläche kopiert das Grundgerüst.
+
+Behoben: #238
 
 Das Fenster starten, eine Seite öffnen und warten, bis sie steht, ist in jeder Datei neu geschrieben, und die Kopien weichen ab. Muss das Warten nach einem Update angepasst werden, wird eine vergessene Datei unzuverlässig.
 

@@ -22,7 +22,7 @@ Mitori says when a newer version is out, the glossary speaks in the Flatpak too,
 - The average of an exam round is written with one decimal everywhere: the statistics say "3.0", as the exam page does, not "3", and the axis of their chart is written the same way.
 
 #### Fixed
-- Video player: after you typed a note, erased it and moved on, your next note could land on the earlier technique. A word the keyboard had not finished yet now stays with its technique and is saved there.
+- Video player: after you typed a note, erased it and moved on, your next note could land on the earlier technique. A word the keyboard had not finished yet now stays with its technique and is saved there. Undo (Ctrl+Z) no longer brings erased text back in the next technique's field.
 - Sync: one device whose data on the server is damaged, or comes from a newer Mitori, stopped the sync on all devices. Now the data of the others still comes in; "Backup and sync" names the device and says what helps. Your own data waits until all can be read, so no note is lost that was changed on two devices.
 - Sync: photos and voice notes of deleted notes stayed on the server for ever. Mitori now removes them there once they are 30 days old.
 - Android: "Scan code" said at once that Mitori may not use the camera, without ever asking, while an app such as KDE Connect or a screen reader was reading the screen. Now Android asks. The same for a photo or a voice note with a note.
@@ -35,7 +35,7 @@ Mitori says when a newer version is out, the glossary speaks in the Flatpak too,
 - Practice today: the line on how many techniques have no video on the device follows at once when videos finish loading or are removed while the page is open.
 - Sync: a conflict in a note on a technique no longer in the programme showed its internal id; now it says "Technique no longer in the programme".
 - A note that came by sync for a technique of a package this device never had said "Technique no longer in the programme"; now "Package not on this device".
-- Closing the window during an exam round, or with techniques rated at its end, dropped the round without asking; now it asks first, as Back does.
+- Closing the window during an exam round, or with techniques rated at its end, dropped the round without asking, and so did swiping the page away; now it asks first, as Back does.
 
 All changes: https://github.com/shrippen/mitori-app/compare/v0.4.1...v0.4.2
 
@@ -57,7 +57,7 @@ Mitori meldet, wenn es eine neuere Version gibt, das Glossar spricht auch im Fla
 - Der Durchschnitt einer Prüfungsrunde steht überall mit einer Nachkommastelle: in der Statistik „3,0“ wie auf der Prüfungsseite, nicht „3“; die Achse ihres Diagramms ebenso.
 
 #### Behoben
-- Videoplayer: Wer eine Notiz tippte, wieder löschte und weiterging, fand die nächste Notiz womöglich bei der früheren Technik. Ein Wort, das die Tastatur noch nicht fertig hatte, bleibt jetzt bei seiner Technik und wird dort gespeichert.
+- Videoplayer: Wer eine Notiz tippte, wieder löschte und weiterging, fand die nächste Notiz womöglich bei der früheren Technik. Ein Wort, das die Tastatur noch nicht fertig hatte, bleibt jetzt bei seiner Technik und wird dort gespeichert. Rückgängig (Strg+Z) holt Gelöschtes nicht mehr in das Feld der nächsten Technik.
 - Abgleich: Waren die Daten eines Geräts auf dem Server beschädigt oder kamen von einem neueren Mitori, glich keines der Geräte mehr ab. Jetzt kommen die Daten der anderen trotzdem an; „Sicherung und Abgleich“ nennt das Gerät und sagt, was hilft. Die eigenen Daten warten, bis alle lesbar sind, damit keine auf zwei Geräten geänderte Notiz verloren geht.
 - Abgleich: Fotos und Sprachnotizen gelöschter Notizen blieben für immer auf dem Server. Mitori löscht sie dort jetzt, sobald sie 30 Tage alt sind.
 - Android: „Code scannen“ meldete sofort, Mitori dürfe die Kamera nicht benutzen, ohne je zu fragen, solange eine App wie KDE Connect oder ein Bildschirmleser den Bildschirm mitliest. Jetzt fragt Android. Ebenso bei Foto und Sprachnotiz zu einer Notiz.
@@ -70,7 +70,7 @@ Mitori meldet, wenn es eine neuere Version gibt, das Glossar spricht auch im Fla
 - Heute üben: Die Zeile, wie viele Techniken ohne Video auf dem Gerät sind, stimmt sofort, wenn Videos bei offener Seite fertig laden oder gelöscht werden.
 - Abgleich: Ein Konflikt in einer Notiz zu einer Technik, die nicht mehr im Programm ist, zeigte deren interne Kennung; jetzt steht dort „Technik nicht mehr im Programm“.
 - Eine per Abgleich gekommene Notiz zu einer Technik eines Lernpakets, das nie auf diesem Gerät war, hieß „Technik nicht mehr im Programm“; jetzt „Lernpaket nicht auf diesem Gerät“.
-- Wer das Fenster während einer Prüfungsrunde oder mit eingeschätzten Techniken an ihrem Ende schloss, verlor die Runde ohne Nachfrage; jetzt fragt Mitori zuerst, wie bei Zurück.
+- Wer das Fenster während einer Prüfungsrunde oder mit eingeschätzten Techniken an ihrem Ende schloss, verlor die Runde ohne Nachfrage, ebenso beim Wegwischen der Seite; jetzt fragt Mitori zuerst, wie bei Zurück.
 
 ## [0.4.1] — 2026-11-14
 

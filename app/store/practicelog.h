@@ -69,8 +69,7 @@ public:
     Summary summary() const;
     // The entries rated on each local day from `from` up to `to` (UTC, invalid: no end); a set, so
     // an entry rated several times on a day counts once (statistics: practice days).
-    // `prefix` keeps a discipline's entries only ("aikido/").
-    QHash<QDate, QSet<QString>> practisedOn(const QDateTime &from, const QString &prefix = {}, const QDateTime &to = {}) const;
+    QHash<QDate, QSet<QString>> practisedOn(const QDateTime &from, const QDateTime &to = {}) const;
     // The first rating's time (UTC), or invalid without one.
     QDateTime firstRating() const;
     // Changes when another connection wrote to the log (SQLite's data_version: a sync's or a

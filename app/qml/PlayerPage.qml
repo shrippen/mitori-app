@@ -128,7 +128,7 @@ Kirigami.Page {
     }
 
     // The Back key (Android, Alt+Left) only moves the stack on and would keep the page playing:
-    // it goes at once. Qt 6.12 hands `event` over as a copy (see ExamEndPage), so `accepted` does
+    // it goes at once. Qt 6.12 hands `event` over as a copy (see LeaveDialog), so `accepted` does
     // not arrive; leave() after the step. Not when the page is gone already.
     onBackRequested: event => {
         Qt.callLater(() => {

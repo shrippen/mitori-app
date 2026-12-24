@@ -4,22 +4,16 @@ import Mitori
 
 // Notes and course entries: a note without text is named by what it holds, in every list; the
 // pages by day ask before a begun text goes.
-TestCase {
+PageCase {
     id: test
 
     name: "Notes"
-    when: windowShown
+    startHeight: 900
 
-    property var window: null
     property string course: ""
     readonly property var entry: Programme.entries("aikido", "k5").find(r => r.kind === "entry")
 
-    function initTestCase() {
-        const component = Qt.createComponent("Mitori", "Main")
-        verify(component.status === Component.Ready, component.errorString())
-        window = component.createObject(null, { width: 420, height: 900 })
-        window.show()
-        tryVerify(() => window.pageStack.currentItem !== null)
+    function setUp() {
         Programme.discipline = "aikido"
         PracticeGrade.setGrade("aikido", "k5")
         removeNotes()
@@ -30,31 +24,18 @@ TestCase {
             verify(Courses.addEntry(course, "", media))
         }
     }
-    function cleanupTestCase() {
+    function tearDown() {
         removeNotes()
         Courses.remove(course)
-        window.destroy()
     }
     function cleanup() {
-        while (window.pageStack.depth > 1) {
-            slidIn()
-            window.pageStack.pop()
-        }
-        slidIn()
+        popAll()
     }
 
     function removeNotes() {
         for (const n of Practice.notes(entry.id)) {
             Practice.deleteNote(n.uid)
         }
-    }
-    function slidIn() {
-        tryVerify(() => !window.pageStack.columnView.moving && window.pageStack.currentItem.enabled, 15000, "the page has slid in")
-    }
-    function push(name, properties) {
-        window.pageStack.push(Qt.resolvedUrl("qrc:/qt/qml/Mitori/qml/" + name + ".qml"), properties || {})
-        slidIn()
-        return window.pageStack.currentItem
     }
     function allNamed(item, name) {
         let found = item.objectName === name ? [item] : []
