@@ -13,7 +13,7 @@ app/services/startboard.cpp	programmeTile	ccn=17
 app/store/icsreader.cpp	IcsReader::read	ccn=24 nesting=7
 app/store/tablemerge.cpp	TableMerge::run	ccn=23
 app/store/webdav.cpp	WebDav::list	ccn=18 nesting=7
-app/tests/qml/tst_ui.qml	-	lines=9563
+app/tests/qml/tst_ui.qml	-	lines=9562
 app/tests/qml/tst_ui.qml	test_3d_backup_choices	length=108
 app/tests/qml/tst_ui.qml	test_4t_player_kino	ccn=20
 app/tests/qml/tst_ui.qml	test_4t_player_switches	ccn=25 length=83
@@ -28,20 +28,20 @@ app/tests/qml/tst_ui.qml	test_9_glossary_wide	length=107
 app/tests/qml/tst_ui.qml	test_9e_exam	length=118
 app/tests/qml/tst_ui.qml	test_9k_map	ccn=18 length=140
 app/tests/qml/tst_ui.qml	test_9m_courses	length=103
-app/tests/qml/tst_ui.qml	test_9n_videos_scan	length=121
+app/tests/qml/tst_ui.qml	test_9n_videos_scan	length=120
 app/tests/qml/tst_ui.qml	test_9o_grades	length=127
 app/tests/qml/tst_ui.qml	test_9p_lessons	length=85
 app/tests/qml/tst_ui.qml	test_9p_lessons_subtitles	length=148
 app/tests/tst_backup.cpp	-	lines=962
 app/tests/tst_backup.cpp	TstBackup::linksBackAndForth	length=131
 app/tests/tst_backup.cpp	TstBackup::mergeDevices	length=140
-app/tests/tst_bundles.cpp	-	lines=1130
+app/tests/tst_bundles.cpp	-	lines=1128
 app/tests/tst_export.cpp	TstExport::notebookArchive	length=128
 app/tests/tst_programme.cpp	-	lines=1088
 app/tests/tst_programme.cpp	TstProgramme::searchFindsTechniques	length=84
 app/tests/tst_programme.cpp	TstProgramme::suggestFromText	length=83
 app/tests/tst_sync.cpp	-	lines=1072
-app/tests/tst_sync.cpp	TstSync::replacedData	length=106
+app/tests/tst_sync.cpp	TstSync::replacedData	length=105
 app/tests/tst_ui.cpp	Setup::applicationAvailable	length=98
 shinki/qml/Shinki/ShinkiHeatGrid.qml	-	lines=950
 shinki/qml/Shinki/ShinkiHeatGrid.qml	Keys.onPressed	nesting=6

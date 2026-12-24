@@ -47,7 +47,7 @@ Kirigami.ApplicationWindow {
 
     // Back from Shinki's head: as the Back key (goBack, the page may ask first), then the page
     // left is dropped (a player stops at once). A page that asks takes the stack back a moment
-    // later (ExamEndPage, Qt.callLater before this one); then it stays.
+    // later (LeaveDialog, Qt.callLater before this one); then it stays.
     function back() {
         const leaving = root.pageStack.currentIndex
         root.pageStack.goBack()
@@ -76,8 +76,9 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    // Closing the window (desktop): typed text asks first (LeaveDialog), the top page first, on it
-    // an open note editor (`editAsk`) before the page's field (`leaveAsk`); after Save or Discard
+    // Closing the window (desktop): typed text, an exam round and its ratings ask first
+    // (LeaveDialog), the top page first, on it an open note editor (`editAsk`) before the page's
+    // own question (`leaveAsk`); after Save or Discard
     // the window tries again, the next one may ask. A recording (`busy`) asks nothing: it stops and
     // is kept with the text typed, as on Back, then the window tries again.
     onClosing: close => {

@@ -14,7 +14,7 @@ Library::Library(const Lessons &lessons, QObject *parent)
 {
     connect(&lessons, &Lessons::changed, this, &Library::changed);
     // The packages' texts follow the language.
-    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, &Library::changed);
+    connect(&Catalog::notifier(), &CatalogNotifier::dataLanguageChanged, this, &Library::changed);
 }
 
 QVariantList Library::packages() const
