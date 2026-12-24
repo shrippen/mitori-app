@@ -40,7 +40,6 @@ Bundles::Bundles(QObject *parent)
     : QObject(parent)
     , m_shelf(&BundleShelf::shared())
     , m_download(manifestSource(), manifestFile(*m_shelf), kFreshSeconds, [this](const QByteArray &data) { return takeManifest(data); })
-    , m_language(Catalog::language())
 {
     watchLanguage();
     watchNetwork();
@@ -56,7 +55,6 @@ Bundles::Bundles(const QUrl &manifest, const QString &root, QObject *parent)
     , m_ownShelf(std::make_unique<BundleShelf>(root))
     , m_shelf(m_ownShelf.get())
     , m_download(manifest, manifestFile(*m_shelf), kFreshSeconds, [this](const QByteArray &data) { return takeManifest(data); })
-    , m_language(Catalog::language())
 {
     watchLanguage();
     watchNetwork();
@@ -67,7 +65,6 @@ Bundles::Bundles(const QUrl &manifest, BundleShelf &shelf, QObject *parent)
     : QObject(parent)
     , m_shelf(&shelf)
     , m_download(manifest, manifestFile(*m_shelf), kFreshSeconds, [this](const QByteArray &data) { return takeManifest(data); })
-    , m_language(Catalog::language())
 {
     watchLanguage();
     watchNetwork();
@@ -78,13 +75,7 @@ Bundles::Bundles(const QUrl &manifest, BundleShelf &shelf, QObject *parent)
 // A new language may bring the titles' other one.
 void Bundles::watchLanguage()
 {
-    connect(&Catalog::notifier(), &CatalogNotifier::languageChanged, this, [this] {
-        if (m_language == Catalog::language()) {
-            return;
-        }
-        m_language = Catalog::language();
-        emit changed();
-    });
+    connect(&Catalog::notifier(), &CatalogNotifier::dataLanguageChanged, this, &Bundles::changed);
 }
 
 // Wi-Fi or a cable may come after a bundle began to wait for it (State::Waiting).
@@ -283,11 +274,6 @@ int Bundles::updates() const
         n += b.toMap().value(QStringLiteral("state")).value<State>() == State::Update;
     }
     return n;
-}
-
-bool Bundles::codeValid(const QString &code) const
-{
-    return !BundleCrypto::normalized(code).isEmpty();
 }
 
 QString Bundles::grouped(const QString &code) const

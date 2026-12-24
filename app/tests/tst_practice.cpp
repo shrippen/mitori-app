@@ -37,7 +37,7 @@ private slots:
         QVERIFY(log.add(QStringLiteral("b"), 5, t, QStringLiteral("phone")).uid.isEmpty());
         QVERIFY(log.add(QStringLiteral("b"), 0, t, QStringLiteral("phone")).uid.isEmpty());
 
-        const auto latest = log.latest();
+        const auto latest = log.summary().latest;
         QCOMPARE(latest.size(), 2);
         QCOMPARE(latest.value(QStringLiteral("a")).level, 3);
         QCOMPARE(latest.value(QStringLiteral("a")).device, QStringLiteral("tablet"));
@@ -80,10 +80,10 @@ private slots:
         log.add(QStringLiteral("b"), 1, t.addSecs(120), QStringLiteral("phone"));
         log.add(QStringLiteral("a"), 4, t.addDays(3), QStringLiteral("phone"));
         log.add(QStringLiteral("c"), 4, t.addDays(-40), QStringLiteral("phone"));   // before the range
-        const QHash<QDate, int> days = log.practisedPerDay(t.addDays(-30));
+        const auto days = log.practisedOn(t.addDays(-30));
         QCOMPARE(days.size(), 2);
-        QCOMPARE(days.value(t.toLocalTime().date()), 2);
-        QCOMPARE(days.value(t.addDays(3).toLocalTime().date()), 1);
+        QCOMPARE(days.value(t.toLocalTime().date()).size(), 2);
+        QCOMPARE(days.value(t.addDays(3).toLocalTime().date()).size(), 1);
 
         // The service: {"YYYY-MM-DD": count} for the last days up to today.
         Practice practice(dir.filePath(QStringLiteral("mitori.sqlite")));
@@ -95,9 +95,9 @@ private slots:
         QCOMPARE(map.value(QDate::currentDate().toString(Qt::ISODate)).toInt(), 2);
 
         // A discipline's entries only ("aikido/"), and a calendar year (All years).
-        QCOMPARE(log.practisedPerDay(t.addDays(-30), QStringLiteral("a")).value(t.toLocalTime().date()), 1);
+        QCOMPARE(log.practisedOn(t.addDays(-30), QStringLiteral("a")).value(t.toLocalTime().date()).size(), 1);
         // Up to a day: what came later is not read at all (All years asks per year).
-        QCOMPARE(log.practisedPerDay(t.addDays(-30), {}, t.addDays(1)).size(), 1);
+        QCOMPARE(log.practisedOn(t.addDays(-30), {}, t.addDays(1)).size(), 1);
         QCOMPARE(log.firstRating(), t.addDays(-40));
         practice.rate(QStringLiteral("aikido/k5/x"), 3);
         const int year = QDate::currentDate().year();
@@ -136,11 +136,11 @@ private slots:
         log.add(QStringLiteral("a"), 2, at(26, 0, 0), QStringLiteral("phone"));
         log.add(QStringLiteral("b"), 2, at(26, 0, 1), QStringLiteral("phone"));
         log.add(QStringLiteral("b"), 3, at(26, 9, 0), QStringLiteral("phone"));    // b again that day
-        const QHash<QDate, int> days = log.practisedPerDay(at(20, 0, 0));
+        const auto days = log.practisedOn(at(20, 0, 0));
         QCOMPARE(days.size(), 3);
-        QCOMPARE(days.value(QDate(2026, 10, 24)), 1);
-        QCOMPARE(days.value(QDate(2026, 10, 25)), 2);
-        QCOMPARE(days.value(QDate(2026, 10, 26)), 2);
+        QCOMPARE(days.value(QDate(2026, 10, 24)).size(), 1);
+        QCOMPARE(days.value(QDate(2026, 10, 25)).size(), 2);
+        QCOMPARE(days.value(QDate(2026, 10, 26)).size(), 2);
     }
 
     // The calendars after ratings now, an exam round and a merged log: the same as a fresh read of
@@ -209,7 +209,7 @@ private slots:
         const QDateTime t = QDateTime::currentDateTimeUtc();
         log.add(QStringLiteral("a"), 2, t, QStringLiteral("d"));
         log.add(QStringLiteral("a"), 4, t, QStringLiteral("d"));
-        QCOMPARE(log.latest().value(QStringLiteral("a")).level, 4);
+        QCOMPARE(log.summary().latest.value(QStringLiteral("a")).level, 4);
     }
 
     void reopenKeepsData()
@@ -223,7 +223,7 @@ private slots:
         }
         PracticeLog again;
         QVERIFY(again.open(path));
-        QCOMPARE(again.latest().value(QStringLiteral("a")).level, 3);
+        QCOMPARE(again.summary().latest.value(QStringLiteral("a")).level, 3);
     }
 
     // A log written by a newer Mitori is not touched.
@@ -516,8 +516,8 @@ private slots:
         QCOMPARE(history.at(0).at, day1);
         QCOMPARE(history.at(1).level, 1);
         QCOMPARE(history.at(1).device, QStringLiteral("tablet"));
-        QCOMPARE(log.latest().size(), 2);
-        QCOMPARE(log.latest().value(QStringLiteral("shinkitoho/kiriotoshi")).level, 4);
+        QCOMPARE(log.summary().latest.size(), 2);
+        QCOMPARE(log.summary().latest.value(QStringLiteral("shinkitoho/kiriotoshi")).level, 4);
         QCOMPARE(log.notes(kamae).size(), 2);
         QCOMPARE(log.notes(kamae).last().text, QStringLiteral("Hongaku ruhig"));
         QVERIFY(log.notes(QStringLiteral("shinkitoho/kamae/5")).isEmpty());
@@ -593,21 +593,21 @@ private slots:
     {
         QTemporaryDir dir;
         Practice practice(dir.filePath(QStringLiteral("mitori.sqlite")));
-        QVERIFY(practice.allNotes().isEmpty());
+        QVERIFY(practice.noteRecords().isEmpty());
         practice.addNote(QStringLiteral("a"), QStringLiteral("erste"));
         QTest::qWait(5);
         practice.addNote(QStringLiteral("b"), QStringLiteral("zweite"));
         QTest::qWait(5);
         practice.addNote(QStringLiteral("a"), QStringLiteral("dritte"));
-        QVariantList all = practice.allNotes();
+        QList<PracticeLog::Note> all = practice.noteRecords();
         QCOMPARE(all.size(), 3);
-        QCOMPARE(all.first().toMap().value(QStringLiteral("text")).toString(), QStringLiteral("dritte"));
-        QCOMPARE(all.first().toMap().value(QStringLiteral("entry")).toString(), QStringLiteral("a"));
-        QCOMPARE(all.last().toMap().value(QStringLiteral("text")).toString(), QStringLiteral("erste"));
-        practice.deleteNote(all.at(1).toMap().value(QStringLiteral("uid")).toString());
-        all = practice.allNotes();
+        QCOMPARE(all.first().text, QStringLiteral("dritte"));
+        QCOMPARE(all.first().entry, QStringLiteral("a"));
+        QCOMPARE(all.last().text, QStringLiteral("erste"));
+        practice.deleteNote(all.at(1).uid);
+        all = practice.noteRecords();
         QCOMPARE(all.size(), 2);
-        QVERIFY(all.first().toMap().value(QStringLiteral("created")).toDateTime().isValid());
+        QVERIFY(all.first().created.isValid());
     }
 
     // An exam round: every point's rating goes into the log, the round is kept with its average;

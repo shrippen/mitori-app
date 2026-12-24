@@ -50,6 +50,8 @@ public:
     bool samples() const;
     void setSamples(bool samples);
 
+    // Whether a round shows the technique alone, without group, attack and addition (Shinki Toho).
+    Q_INVOKABLE bool techniqueOnly(const QString &discipline) const;
     // Grades with exam material: {id, name, jp, count} (count = points).
     Q_INVOKABLE QVariantList grades(const QString &discipline) const;
     // `chosen` (the practice grade) if it has material, else the first that has.

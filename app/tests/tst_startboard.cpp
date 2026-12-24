@@ -222,7 +222,7 @@ private slots:
         QCOMPARE(t.value(u"techniques"_s).toInt(), 3);
         QCOMPARE(t.value(u"streak"_s).toInt(), 1);
         const QVariantList cells = t.value(u"cells"_s).toList();
-        QCOMPARE(cells.size(), StartBoard::kDays);
+        QCOMPARE(cells.size(), Practice::kRecentDays);
         QCOMPARE(cells.last().toInt(), 3);
         QCOMPARE(cells.first().toInt(), 0);
     }

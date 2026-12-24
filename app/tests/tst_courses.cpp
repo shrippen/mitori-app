@@ -121,6 +121,44 @@ private slots:
         QVERIFY(book.entryCounts().isEmpty());
     }
 
+    // Every way an entry is read gives all of its fields.
+    void entryReadsKeepFields()
+    {
+        const QDateTime at(QDate(2026, 11, 1), QTime(9, 0), QTimeZone::UTC);
+        CourseBook book;
+        QVERIFY(book.open(m_dir.filePath(u"fields.sqlite"_s)));
+        CourseBook::Course c;
+        c.title = u"Sommer"_s;
+        c.first = QDate(2026, 7, 4);
+        c.last = QDate(2026, 7, 5);
+        const QString course = book.addCourse(c, at, u"laptop"_s).uid;
+        const QString uid = book.addEntry(course, u"alt"_s, at, u"phone"_s, u"photo.jpg"_s).uid;
+        QVERIFY(book.changeEntry(uid, u"neu"_s, at.addSecs(60)));
+        QVERIFY(book.addTag(uid, u"aikido/t1"_s, at, u"phone"_s));
+
+        const QList<CourseBook::Entry> entries = book.entries(course);
+        const QList<CourseBook::Entry> all = book.allEntries();
+        const std::optional<CourseBook::Entry> newest = book.newestEntry();
+        const QList<CourseBook::Linked> linked = book.linkedEntries(u"aikido/t1"_s);
+        QCOMPARE(entries.size(), 1);
+        QCOMPARE(all.size(), 1);
+        QVERIFY(newest);
+        QCOMPARE(linked.size(), 1);
+        for (const CourseBook::Entry &e : {entries.first(), all.first(), *newest, linked.first().entry}) {
+            QCOMPARE(e.uid, uid);
+            QCOMPARE(e.course, course);
+            QCOMPARE(e.text, u"neu"_s);
+            QCOMPARE(e.created, at);
+            QCOMPARE(e.changed, at.addSecs(60));
+            QCOMPARE(e.device, u"phone"_s);
+            QVERIFY(!e.deleted);
+            QCOMPARE(e.media, u"photo.jpg"_s);
+        }
+        QCOMPARE(linked.first().title, u"Sommer"_s);
+        QCOMPARE(linked.first().first, QDate(2026, 7, 4));
+        QCOMPARE(linked.first().last, QDate(2026, 7, 5));
+    }
+
     // A saved entry is written ahead (WAL), not three file syncs of a journal.
     void bookWritesAhead()
     {
@@ -677,6 +715,7 @@ private slots:
         QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
         QCOMPARE(spy.count(), 0);
         Catalog::setLanguage(Catalog::Language::English);
+        QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
         QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
         const QString passed = g.grades().first().toMap().value(u"name"_s).toString();
         const QString step = g.ladder(u"aikido"_s).at(1).toMap().value(u"name"_s).toString();

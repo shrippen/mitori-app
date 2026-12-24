@@ -2,8 +2,7 @@
 
 // The player's list around a technique: its grade's techniques with a video on the device, so that
 // previous and next work from the search, the map and today too (clickdummy "player"). A Lernpaket's
-// technique ("lern/…") has its package's list.
-const LESSON_PREFIX = "lern/"
+// technique (Library.isLesson) has its package's list.
 
 // Whether a row has a video on the device (the rule: Videos.playable). Reading videos.folder makes a
 // binding that calls this follow videos that came or went: a call alone is not evaluated again.
@@ -12,7 +11,7 @@ function playable(videos, row) {
 }
 
 function around(programme, videos, library, entry) {
-    if (String(entry.id).startsWith(LESSON_PREFIX)) {
+    if (library.isLesson(String(entry.id))) {
         return inPackage(videos, library, entry.id)
     }
     const discipline = String(entry.id).split("/")[0]

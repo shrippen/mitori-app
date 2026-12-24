@@ -1,5 +1,8 @@
+#include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QTest>
 
+#include "practice.h"
 #include "schedule.h"
 
 using Schedule::Candidate;
@@ -23,6 +26,11 @@ class TstSchedule : public QObject
     }
 
 private slots:
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);    // Practice writes the device's id
+    }
+
     void intervalsPerLevel()
     {
         const QDate today(2026, 11, 2);
@@ -111,6 +119,35 @@ private slots:
         const QList<Candidate> c{{QStringLiteral("a"), true}};
         QVERIFY(Schedule::due(c, latest, {}, today, Schedule::defaultIntervals()).isEmpty());
         QCOMPARE(Schedule::due(c, latest, {}, today, {1, 1, 1, 3}).size(), 1);
+    }
+
+    // The split of the due ones by level, and the last 30 days: today and the 29 before.
+    void dueSplitAndRecentDays()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("mitori.sqlite"));
+        {
+            PracticeLog log;
+            QVERIFY(log.open(path));
+            const QDateTime now = QDateTime::currentDateTime();
+            log.add(QStringLiteral("a"), 2, now.addDays(1 - Practice::kRecentDays), QStringLiteral("phone"));
+            log.add(QStringLiteral("b"), 2, now.addDays(-Practice::kRecentDays), QStringLiteral("phone"));
+        }
+        Practice practice(path);
+        practice.rate(QStringLiteral("c"), 3);
+        practice.rate(QStringLiteral("d"), 3);
+        const QVariantMap recent = practice.recentPractice();
+        QCOMPARE(recent.value(QStringLiteral("days")).toInt(), 2);
+        QCOMPARE(recent.value(QStringLiteral("techniques")).toInt(), 3);
+
+        QVariantList due;
+        for (const int level : {0, 1, 2, 2, 3, 4, 0, 0, 0}) {
+            due << QVariantMap{{QStringLiteral("level"), level}};
+        }
+        const QVariantMap split = practice.dueSplit(due);
+        QCOMPARE(split.value(QStringLiteral("unsure")).toInt(), 3);
+        QCOMPARE(split.value(QStringLiteral("longAgo")).toInt(), 2);
+        QCOMPARE(split.value(QStringLiteral("fresh")).toInt(), 4);
     }
 };
 

@@ -86,8 +86,6 @@ public:
     // Checks the code (length, check character) at once, then opens its bundle's key (Argon2id,
     // in the background): unlocked(id) or unlockFailed(reason).
     Q_INVOKABLE void unlock(const QString &code);
-    // Whether a code as typed is complete and its check fits (the field's hint).
-    Q_INVOKABLE bool codeValid(const QString &code) const;
     Q_INVOKABLE QString grouped(const QString &code) const;
     // Loads the newest version of an unlocked bundle; with WifiOnly and no Wi-Fi it waits (State::Waiting).
     Q_INVOKABLE void load(const QString &id, Network network = Network::WifiOnly);
@@ -125,7 +123,6 @@ private:
     QNetworkAccessManager *m_network = nullptr;
     StoredDownload m_download;
     QJsonObject m_manifest;
-    Catalog::Language m_language;               // the titles' language, as last shown
     QHash<QString, BundleLoad *> m_loads;
     QHash<QString, State> m_failed;     // Failed or Waiting, until the next load
     bool m_unlocking = false;

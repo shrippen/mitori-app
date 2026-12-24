@@ -22,6 +22,11 @@ QVariantList Library::packages() const
     return m_lessons.packages();
 }
 
+bool Library::isLesson(const QString &id) const
+{
+    return id.startsWith(QLatin1String(Lessons::kPrefix));
+}
+
 QVariantList Library::rows(const QString &package) const
 {
     return m_lessons.rows(package);

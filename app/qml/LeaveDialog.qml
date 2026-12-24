@@ -101,7 +101,7 @@ LookDialog {
     // A step back from the page, however it came, returns here and asks. A pop takes the page off
     // the stack: no question then.
     //   Back key, the head's arrow  goBack: backRequested, then the step (whatever `accepted`
-    //                               says, as ExamEndPage). At once: Main.back pops the page next.
+    //                               says). At once: Main.back pops the page next.
     //   a swipe, anything else      no backRequested; ColumnView steps back again as its slide
     //                               ends, and the finger lifts beside the dialog (closing it): the
     //                               question waits until the view stands.

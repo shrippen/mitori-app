@@ -452,7 +452,7 @@ TestCase {
         verify(findChildren(window.pageStack.currentItem, "styleTile").length >= 3)
     }
 
-    // A note being typed when the window goes is saved (NoteRow); the service is the same one.
+    // A note being typed when the window goes is saved (PlayerView); the service is the same one.
     function test_draft_kept() {
         const id = "draft-entry"
         const count = Practice.notes(id).length
@@ -468,7 +468,7 @@ TestCase {
     }
 
     // A popped page goes when its slide ends, while the app runs: only then is a draft saved
-    // (NoteRow), and the system may kill the app any time after. A new height stops Kirigami's
+    // (PlayerView), and the system may kill the app any time after. A new height stops Kirigami's
     // slide without ending it: Shinki's head on the start menu, the keyboard closing, a turn.
     function test_popped_page_goes_data() {
         return [{ tag: "as it is", height: 800 }, { tag: "new height during the slide", height: 700 }]

@@ -11,6 +11,7 @@
 #include <optional>
 
 #include "practicelog.h"
+#include "schedule.h"
 #include "searchkey.h"
 
 // How well each technique sits, for QML: rate an entry 1..4, read its latest level and when it
@@ -37,6 +38,22 @@ class Practice : public QObject
     Q_PROPERTY(QStringList levelNames READ levelNames NOTIFY levelNamesChanged)
 
 public:
+    // Why techniques are due: unsure (levels 1-2), long unpractised (3-4), new (0).
+    struct DueSplit {
+        int unsure = 0;
+        int longAgo = 0;
+        int fresh = 0;
+    };
+    // The last kRecentDays days up to today: days with practice, techniques practised on them.
+    struct Recent {
+        int days = 0;
+        int techniques = 0;
+    };
+    static constexpr int kRecentDays = 30;
+    // The rules of both, for the pages (below) and for StartBoard's worker thread (C++ only, no state).
+    static DueSplit splitDue(const QList<Schedule::Due> &due);
+    static Recent recent(const QHash<QDate, int> &perDay, const QDate &today);
+
     explicit Practice(QObject *parent = nullptr);
     // For tests: a database file of its own.
     explicit Practice(const QString &path, QObject *parent = nullptr);
@@ -73,6 +90,10 @@ public:
     // Today's practice from candidate rows (Programme.practiceEntries: id, current, …): the due
     // ones in order (Schedule::due), each row with `level` and `days` added.
     Q_INVOKABLE QVariantList due(const QVariantList &candidates) const;
+    // How the rows of due() split: {unsure, longAgo, fresh}.
+    Q_INVOKABLE QVariantMap dueSplit(const QVariantList &due) const;
+    // The last 30 days: {days, techniques}.
+    Q_INVOKABLE QVariantMap recentPractice() const;
 
     // The latest rating of every entry and the day each was rated first, as copies (C++ only: StartBoard
     // hands them to a worker thread; the hashes share their data until this one writes).
@@ -87,9 +108,7 @@ public:
     Q_INVOKABLE QVariantList notesToday(const QString &entry) const;
     // The newest note of an entry ({uid, text, created, changed}), or an empty map.
     Q_INVOKABLE QVariantMap lastNote(const QString &entry) const;
-    // Every note ({uid, entry, text, created, changed}), newest first.
-    Q_INVOKABLE QVariantList allNotes() const;
-    // The same as records, newest first (C++ only: AllNotes builds its rows without maps).
+    // Every note as records, newest first (C++ only: AllNotes builds its rows without maps).
     QList<PracticeLog::Note> noteRecords() const;
     // The number of notes and the newest one, from two small queries (C++ only: StartBoard).
     int noteCount() const;
@@ -135,12 +154,21 @@ signals:
 
 private:
     void load(const QString &path);
-    void noteSaved(bool ok);
+    // Latest and first ratings and the last notes, from the log.
+    void readSummary();
+    // What a write changed, and so which counter grows.
+    enum class Change { Ratings, Notes };
+    // The end of every write: on success counts and tells the change and drops the old error; else
+    // reports `what` (with %1 for the log's error).
+    bool saved(bool ok, const QString &what, Change change);
+    // Sets the error and tells it.
+    void fail(const QString &error);
     // Who was rated on each local day of a year (levels 1..4): read from the log once, then kept
-    // up to date by counted(). The calendars ask on every change, which touches only today.
+    // up to date by takeRating(). The calendars ask on every change, which touches only today.
     using DayEntries = QHash<QDate, QSet<QString>>;
     const DayEntries &yearDays(int year) const;
-    void counted(const PracticeLog::Rating &r);
+    // A rating just written joins what was read from the log.
+    void takeRating(const PracticeLog::Rating &r);
     // Every note with what searchNotes() compares, newest first: read once, until a note changes
     // (the search asks on every keystroke, 3000 notes in five years).
     struct NoteText {

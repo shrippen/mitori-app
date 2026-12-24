@@ -3856,8 +3856,7 @@ TestCase {
         tryCompare(hint, "text", asked, mediaLoads)
 
         // A well-formed code nobody knows: back, the same answer as to a typed one, in the field.
-        const prefix = "0000000000000000000"
-        const unknown = Array.from("0123456789ABCDEFGHJKMNPQRSTVWXYZ").map(c => prefix + c).find(c => Bundles.codeValid(c))
+        const unknown = "00000000000000000000"     // zeros: the check character fits
         showUntil(unknown, () => !onScanPage())
         tryVerify(() => window.pageStack.currentItem === page)
         tryCompare(message, "text", qsTr("This code is not known (or no longer valid)."))
@@ -4946,8 +4945,8 @@ TestCase {
         compare(chart.values.length, 1)
         fuzzyCompare(chart.values[0], sum / n, 0.001)
         compare(chart.gridLines, 4)
-        compare(chart.format(1), "1")
-        compare(chart.format(4), "4")
+        compare(chart.format(1), "1.0")
+        compare(chart.format(4), "4.0")
         chart.hoverIndex = 0
         verify(chart.partNames[0].indexOf("4. Kyu") >= 0 && chart.partNames[0].indexOf(String(n)) >= 0, chart.partNames[0])
         wait(1000)
@@ -4958,13 +4957,13 @@ TestCase {
         stats.discipline = "daitoryu"
         verify(!chart.visible)
         verify(findChild(stats, "examRoundsText").text.length > 0)
-        // A round with average 1 (all "seen") still shows a bar; the read-out says 1.
+        // A round with average 1 (all "seen") still shows a bar; the read-out says 1.0.
         verify(Practice.saveRound("daitoryu", "k5", [{ id: "exam-test-entry", level: 1 }]))
         verify(chart.visible)
         compare(chart.values.length, 1)
         compare(chart.values[0], 1)
         verify(chart.barHeight(0) >= KanteStyle.unit(3), "a bar at average 1: " + chart.barHeight(0))
-        compare(chart.format(chart.values[0]), "1")
+        compare(chart.format(chart.values[0]), "1.0")
         stats.discipline = "aikido"
         popPage()
 
@@ -5068,7 +5067,7 @@ TestCase {
         // The text readable on the dialog's ground (it hangs on the overlay, outside the page's
         // scope; a dark platform scheme gave white on white), Cancel before the main button on
         // every platform.
-        const question = findChild(asked.contentItem, "discardText")
+        const question = findChild(asked.contentItem, "leaveText")
         const ratio = contrast(question.color, asked.background.color)
         verify(ratio >= 4.5, question.color + " on " + asked.background.color + ": " + ratio.toFixed(1) + ":1")
         const cancel = asked.standardButton(QQC2.Dialog.Cancel)

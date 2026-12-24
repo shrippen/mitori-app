@@ -322,7 +322,7 @@ QObject *Appearance::openWindow(QQmlEngine *engine, const QVariantMap &propertie
 // The window anew in the chosen style:
 //
 //   keptPageList()   the pages to come back to; text fields left (they save on leaving)
-//   delete window    pages go, a note being typed is saved (NoteRow), a video stops
+//   delete window    pages go, a note being typed is saved (PlayerView), a video stops
 //   prepare          the file selector: LookButton is now the other file...
 //   clear cache      ...once the compiled one has left the engine's cache
 //   Look.reload      the roles of the style (the singleton itself and the services stay)

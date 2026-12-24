@@ -24,11 +24,8 @@ Flickable {
     clip: true
     QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
 
-    // For the page around: the bar for its keys, the begun note.
+    // For the page around: the bar for its keys.
     readonly property Item bar: transport
-    function keepDraft() {
-        noteRow.keepDraft()
-    }
 
     // The note field while it has the focus (NoteRow), kept in view as the height changes.
     property Item focusedField: null
@@ -243,10 +240,11 @@ Flickable {
                 spacing: controls.spacing
 
                 NoteRow {
-                    id: noteRow
-
                     Layout.fillWidth: true
                     entry: controlsView.view.current
+                    draft: controlsView.view.noteDraft.text
+                    onEdited: text => controlsView.view.editDraft(text)
+                    onAddRequested: controlsView.view.saveDraft()
                     onNotesRequested: controlsView.view.notesRequested(controlsView.view.current)
                     // Above the on-screen keyboard: scroll the field into view when it gets the
                     // focus and again when the keyboard opens (the window shrinks: adjustResize).

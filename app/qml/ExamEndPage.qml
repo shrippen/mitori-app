@@ -25,22 +25,6 @@ Kirigami.ScrollablePage {
     readonly property bool complete: levels.length > 0 && levels.every(l => l > 0)
     readonly property bool started: levels.some(l => l > 0)
 
-    // Back (button, Android, Alt+Left) after a rating asks first: it drops the round. Qt 6.12
-    // hands `event` over as a copy, so Kirigami's goBack() never sees `accepted` and steps back
-    // anyway: the page takes the stack back right after it (the same event, before a frame).
-    onBackRequested: event => {
-        if (!page.started) {
-            return
-        }
-        event.accepted = true
-        const stack = (page.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow).pageStack
-        const index = page.Kirigami.ColumnView.index
-        Qt.callLater(() => {
-            stack.currentIndex = index
-            discardDialog.open()
-        })
-    }
-
     title: qsTr("How did it go?")
 
     function rate(index, level) {
@@ -70,30 +54,20 @@ Kirigami.ScrollablePage {
         stack.push(Qt.resolvedUrl("StatsPage.qml"), { discipline: page.discipline })
     }
 
-    LookDialog {
+    // Back and the window's close after a rating ask first: they drop the round. Discarded: no
+    // second question as the window tries again.
+    property bool dropped: false
+    readonly property LeaveDialog leaveAsk: discardDialog
+    LeaveDialog {
         id: discardDialog
 
         objectName: "discardDialog"
-        parent: QQC2.Overlay.overlay
-        anchors.centerIn: parent
-        modal: true
-        span: LookDialog.Span.Small
-        destructive: true
+        stackPage: page
+        asking: page.started && !page.dropped
+        discard: () => page.dropped = true
         title: qsTr("Discard the round?")
-        standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
-        acceptText: qsTr("Discard")
         rejectText: qsTr("Keep the round")
-        onAccepted: page.Kirigami.PageStack.pop()
-
-        LookLabel {
-            id: discardText
-
-            objectName: "discardText"
-
-            width: parent.width
-            wrapMode: Text.Wrap
-            text: qsTr("Your ratings of this round are not kept.")
-        }
+        text: qsTr("Your ratings of this round are not kept.")
     }
 
     ColumnLayout {

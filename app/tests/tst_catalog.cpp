@@ -1,6 +1,7 @@
 #include <QFile>
 #include <QLocale>
 #include <QRegularExpression>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -184,6 +185,29 @@ private slots:
         QCOMPARE(Catalog::languageOf(QLocale(QStringLiteral("en_GB"))), Catalog::Language::English);
         QCOMPARE(Catalog::languageOf(QLocale(QStringLiteral("fr_FR"))), Catalog::Language::English);
         QCOMPARE(Catalog::languageOf(QLocale::c()), Catalog::Language::English);
+    }
+
+    // dataLanguageChanged once per change of the data's language, languageChanged on every message.
+    void dataLanguageOncePerChange()
+    {
+        QSignalSpy data(&Catalog::notifier(), &CatalogNotifier::dataLanguageChanged);
+        QSignalSpy every(&Catalog::notifier(), &CatalogNotifier::languageChanged);
+        const auto languageChange = [] {
+            QEvent event(QEvent::LanguageChange);
+            QCoreApplication::sendEvent(QCoreApplication::instance(), &event);
+        };
+
+        languageChange();
+        QCOMPARE(data.count(), 0);
+        Catalog::setLanguage(Catalog::Language::English);
+        languageChange();
+        languageChange();
+        QCOMPARE(data.count(), 1);
+        Catalog::setLanguage(Catalog::Language::German);
+        languageChange();
+        languageChange();
+        QCOMPARE(data.count(), 2);
+        QCOMPARE(every.count(), 5);
     }
 
     void missingFileFails()

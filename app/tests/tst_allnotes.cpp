@@ -13,6 +13,7 @@
 #include "catalog.h"
 #include "courses.h"
 #include "practice.h"
+#include "practicelog.h"
 #include "programme.h"
 
 using namespace Qt::StringLiterals;
@@ -77,6 +78,35 @@ private slots:
     void cleanupTestCase()
     {
         QDir(BundleShelf::defaultRoot()).removeRecursively();
+    }
+
+    // Every way a note is read gives all of its fields.
+    void noteReadsKeepFields()
+    {
+        PracticeLog log;
+        QVERIFY(log.open(m_dir.filePath(u"fields.sqlite"_s)));
+        const QDateTime t(QDate(2026, 11, 1), QTime(18, 30), QTimeZone::UTC);
+        const QString uid = log.addNote(u"e"_s, u"alt"_s, t, u"phone"_s, u"photo.jpg"_s).uid;
+        QVERIFY(log.changeNote(uid, u"neu"_s, t.addSecs(60)));
+
+        const QList<PracticeLog::Note> notes = log.notes(u"e"_s);
+        const QList<PracticeLog::Note> all = log.allNotes();
+        const std::optional<PracticeLog::Note> newest = log.newestNote();
+        const QHash<QString, PracticeLog::Note> last = log.lastNotes();
+        QCOMPARE(notes.size(), 1);
+        QCOMPARE(all.size(), 1);
+        QVERIFY(newest);
+        QCOMPARE(last.size(), 1);
+        for (const PracticeLog::Note &n : {notes.first(), all.first(), *newest, last.value(u"e"_s)}) {
+            QCOMPARE(n.uid, uid);
+            QCOMPARE(n.entry, u"e"_s);
+            QCOMPARE(n.text, u"neu"_s);
+            QCOMPARE(n.created, t);
+            QCOMPARE(n.changed, t.addSecs(60));
+            QCOMPARE(n.device, u"phone"_s);
+            QVERIFY(!n.deleted);
+            QCOMPARE(n.media, u"photo.jpg"_s);
+        }
     }
 
     // Both kinds, newest first, each with its title; the filter by discipline and by courses.
