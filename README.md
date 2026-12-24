@@ -1,12 +1,27 @@
 # Mitori 見取り
 
-App für Android und Plasma Mobile: Technik antippen, die Stelle im Prüfungsvideo läuft, in Zeitlupe
-und als Schleife; danach abhaken und einschätzen. Prüfungsprogramme von Aikido Shinki Rengo,
-Daitoryu und Itto-den Shinki Toho. Gedrucktes Heft im Schwester-Repo `mitori-heft`,
-Programmdaten und Stil im Submodul `third_party/mitori-daten`.
+App für Android und Linux (Plasma Mobile, Desktop): Technik antippen, die Stelle im Prüfungsvideo
+läuft, in Zeitlupe und als Schleife; danach abhaken und einschätzen. Prüfungsprogramme von Aikido
+Shinki Rengo, Daitoryu und Itto-den Shinki Toho. Gedrucktes Heft im Schwester-Repo `mitori-heft`,
+Programmdaten im Submodul `third_party/mitori-daten`.
 
 Die Videos sind nicht Teil dieses Repos. Sie gehören zu den DVDs des Shinkiryu-Verbands und werden
 in der App mit dem Code der DVD freigeschaltet.
+
+## Funktionen
+
+- Videostelle je Technik, Zeitlupe, Schleife, Einschätzung, Übungsstand und Statistik.
+- Notizen (auch Foto und Sprache), Prüfungsmodus, Lehrgänge mit Notizbüchern und Graden.
+- Technik-Landkarte, Suche, Glossar mit Aussprache.
+- Lernpakete: zusätzliche Videos mit eigenen Techniken.
+- Sicherung und Abgleich zwischen Geräten über WebDAV.
+- Deutsch und Englisch; Stile Breeze, Material, Kante, Leinen und Shinki.
+
+## Installation
+
+APK (Android 9 oder neuer, 64-Bit-ARM), AppImage (x86_64) und Flatpak (x86_64, aarch64) liegen im
+[neuesten Release](https://github.com/shrippen/mitori-app/releases/latest). Landingpage:
+<https://shrippen.github.io/mitori-app/>.
 
 ## Aufbau
 
@@ -17,9 +32,12 @@ in der App mit dem Code der DVD freigeschaltet.
 | `packaging/` | Flatpak (`io.github.shrippen.Mitori.yml`), AppImage, metainfo, icons |
 | `scripts/` | Build-Skripte: App, Android-App, AppImage, Flatpak, qmllint, Release-Notes, sync-kante |
 | `shinki/` | der Stil Shinki: Bibel, Tokens, QML-Bausteine, Schriften |
-| `tools/` | Werkzeuge von Shinki (Singleton, Schriften) |
+| `tools/` | Werkzeuge von Shinki (Singleton, Schriften), Strukturprüfung |
 | `third_party/mitori-daten/` | Submodul: Programmdaten, Quellen, Video-Bundle-Encoder |
 | `tests/` | Python-Tests (Shinki, Übersetzungen, Android, Icons) |
+| `third_party/phone-camera/` | Submodul: Kamera des Telefons zum Scannen |
+| `docs/` | Landingpage |
+| `qa/` | Testrunden mit Personas |
 
 Andere Repos:
 
@@ -29,12 +47,16 @@ Andere Repos:
 | `third_party/mitori-daten` (Submodul) | Daten, Quellen, Werkzeuge, Bundle-Encoder; Pin auf ein Datentag |
 
 Pläne und Stand: Issues auf Gitea (nicht öffentlich). Regeln für die Arbeit am Repo: [agent.md](agent.md).
+Aufbau und Schichten: [ARCHITECTURE.md](ARCHITECTURE.md).
 Daten-Submodul: [mitori-daten](third_party/mitori-daten/README.md).
 
 ## Bauen
 
+Voraussetzungen: Qt 6.10 oder neuer, KF6 Kirigami, extra-cmake-modules, QtKeychain, CMake 3.21,
+Ninja, Python 3 mit PyYAML.
+
 ```sh
-# Submodul beim ersten Klon:
+# Submodule beim ersten Klon:
 git submodule update --init
 
 ./start.sh                                 # App bauen und starten, Videos aus ../Mitori Videos
